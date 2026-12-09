@@ -8,3 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+# 作業用 git worktree の置き場所（feature ブランチごとに作る。リポジトリの外に置かない）
+.git-worktree/
+
+# 秘密を置くファイル（API キーなど）。コミットしない
+.env
+mise.local.toml
