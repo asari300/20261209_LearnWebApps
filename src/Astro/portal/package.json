@@ -12,7 +12,8 @@
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1",
     "check": "astro check",
-    "test": "node --test test/"
+    "test": "node --test test/",
+    "glossary:seed": "astro build && cp dist/glossary/seed.json ../../../spec/wiki/seed.json"
   },
   "dependencies": {
     "astro": "7.4.14"
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@types/node": "26.6.11",
+    "jsonld": "9.0.0",
     "typescript": "6.0.3",
     "yaml": "2.9.1"
   }

@@ -13,6 +13,7 @@
 | `schema.sql` | SQLite のスキーマ（STRICT、外部キー） |
 | `seed.schema.json` | `seed.json` の JSON Schema |
 | `seed.test.json` | 契約テスト用の固定データ 12 語 |
+| `seed.json` | 第 2 章の用語集の全語（ポータルのビルドの出力の写し。手で直さない）。`mise run glossary:seed` で作り直す |
 | `assets/wiki.css` | 最小の CSS（配色の変数だけ） |
 | `tools/check_spec.py` | 上のデータの整合の検査（`mise run spec:check`） |
 | `tests/*.hurl` | 契約テスト（Hurl）。L0〜L2 の 4 ファイル（13） |
@@ -239,14 +240,14 @@ Content-Type: application/problem+json
 - 各語は、契約の 7 個（`slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`）を持つ。`chapters`・`sources`・`categories` は**読み飛ばす**（ダッシュボードが使う）。それ以外の鍵は schema で拒む。
 - `relations` は保存する 5 種だけ。`related` と `alternative` は `from < to` の 1 行。
 - 読み込みは、全用語を入れてから関係を入れる。読み込みでは検証し直さない（`schema.sql` の制約が最後の守り）。
-- `seed.json` 本体は第 2 章が作る（ポータルのビルドの出力）。ここには置かない。
-- 契約テストは `seed.json` ではなく、手書きの `seed.test.json`（12 語）を使う。用語集が育っても、試験の期待値が動かないように。語は `http`・`https`・`tcp`・`ip`・`tls`・`dns`・`cookie`・`same-origin-policy`・`cors`・`csrf`・`xss`・`content-security-policy`。分類は 3 種（`protocol`・`security`・`infrastructure`）、関係は 5 種すべて（15 行）を含む。**関係は試験の材料であり、用語の内容として正しいとは限らない**（例: `alternative` と `implements`）。
+- `seed.json` は第 2 章が作る（ポータルのビルドの出力。`/glossary/seed.json`）。`spec/wiki/seed.json` はその写しで、手で直さない。原稿（`content/glossary/`）を直したら `mise run glossary:seed`（`pnpm glossary:seed`）で作り直してコミットする。写し忘れは、`pnpm test`（`mise run check` の中）が「今の原稿からの出力との一致」で落とす。
+- 契約テストは `seed.json` ではなく、手書きの `seed.test.json`（12 語）を使う（`seed.json` を `WIKI_SEED` に渡す起動の確認は `run.py seedtest`、13.2）。用語集が育っても、試験の期待値が動かないように。語は `http`・`https`・`tcp`・`ip`・`tls`・`dns`・`cookie`・`same-origin-policy`・`cors`・`csrf`・`xss`・`content-security-policy`。分類は 3 種（`protocol`・`security`・`infrastructure`）、関係は 5 種すべて（15 行）を含む。**関係は試験の材料であり、用語の内容として正しいとは限らない**（例: `alternative` と `implements`）。
 
 ## 11. 検査
 
 `mise run spec:lint`（`openapi.yaml`）と `mise run spec:check`（`tools/check_spec.py`）が、`mise run check` から呼ばれる。`spec:check` は次を確かめる。
 
-- `seed.test.json` が `seed.schema.json` に合う。
+- `seed.test.json` が `seed.schema.json` に合う。`seed.json` があれば、この項目と、次の「関係の先」「SQLite」の 2 項目（`seed.test.json` の 12 語の部分は `seed.json` の語数に読み替える）を `seed.json` にもかける。
 - 関係の先が 12 語の中にある。自分自身を指さない。対称の関係は `from < to`。分類が 11 個のどれか。
 - 分類の 11 個が、`schema.sql`・`seed.schema.json`・`openapi.yaml` で同じ。
 - `schema.sql` が SQLite で通り、`seed.test.json` を入れて外部キーの違反が 0 件。
@@ -308,6 +309,7 @@ state = "done"
 | 命令 | 動き |
 | --- | --- |
 | `test <dir>` | `<dir>/app.toml` を読む。空きポートと一時ディレクトリの `WIKI_DB`（毎回新しい DB）を用意し、`WIKI_SEED` に `seed.test.json` を渡す。`build` があれば実行し、`start` をシェルで新しいプロセスグループとして起動する。`/healthz` を 0.5 秒ごとに最大 60 秒待つ。L0 → L1 → L2 の順に（`level` まで）`hurl --test` を当て、落ちたらそこで止める。最後にプロセスグループごと SIGTERM し、5 秒待って残っていれば SIGKILL する。達したレベルを `<id>: reached L2 (target L2)` の形で出す |
+| `seedtest <dir>` | `test` と同じに起動するが、`WIKI_SEED` に `seed.json` を渡し、Hurl は当てない。`/healthz` が 200 で、`/api/terms` の `total` が `seed.json` の語数と一致すれば 0。`mise run wiki:seedtest <dir>`（`mise run check` は基準実装に対して行う） |
 | `selftest` | Python で書いた検索と関係の導出のモデルを `seed.test.json` に当て、`tests/l1_read.hurl` の期待値（検索の件数と並び、関係の件数と slug）と照合する。契約テストの期待値の書き間違いを、実装なしで見つける |
 
 終了コード: 0 は狙うレベルまで通った。1 は落ちた（起動しない、60 秒で `/healthz` が返らない、Hurl が落ちた、`build` が失敗）。2 は使い方か `app.toml` の誤り、`hurl` が無い、`kind` が `server` でない。サーバの出力は一時ファイルに取り、落ちたときだけ末尾を出す。
@@ -329,4 +331,4 @@ state = "done"
 
 ## English summary
 
-`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.0.1). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format, and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Section 13 defines the per-implementation `app.toml`, the runner `run.py` (`test <dir>` starts an implementation on a free port with a fresh SQLite file and runs the Hurl tests in `tests/` level by level; `selftest` checks the expected values in the tests against a small Python model), and the contract tests themselves. The reference implementation is `src/Python/wiki-stdlib/` (standard library only).
+`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.0.1). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format (`seed.json` is a committed copy of the glossary portal's build output, regenerated with `mise run glossary:seed`), and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Section 13 defines the per-implementation `app.toml`, the runner `run.py` (`test <dir>` starts an implementation on a free port with a fresh SQLite file and runs the Hurl tests in `tests/` level by level; `seedtest <dir>` starts it with `seed.json` and checks that `/api/terms` reports every term; `selftest` checks the expected values in the tests against a small Python model), and the contract tests themselves. The reference implementation is `src/Python/wiki-stdlib/` (standard library only).

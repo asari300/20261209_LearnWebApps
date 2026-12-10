@@ -29,6 +29,16 @@ description = "実装の契約テスト（spec/wiki/run.py test <dir>。<dir> �
 usage = 'arg "<dir>" help="実装のフォルダ（例 src/Python/wiki-stdlib）"'
 run = 'python3 -I spec/wiki/run.py test "${usage_dir?}"'
 
+[tasks."wiki:seedtest"]
+description = "実装を spec/wiki/seed.json（第 2 章の出力）で起動し、/healthz が 200 で /api/terms の total が語数と一致することを確かめる"
+usage = 'arg "<dir>" help="実装のフォルダ（例 src/Python/wiki-stdlib）"'
+run = 'python3 -I spec/wiki/run.py seedtest "${usage_dir?}"'
+
+[tasks."glossary:seed"]
+description = "用語集の原稿から spec/wiki/seed.json を作り直す（ポータルのビルドの出力を写す。pnpm glossary:seed）"
+dir = "src/Astro/portal"
+run = ["pnpm install --frozen-lockfile", "pnpm glossary:seed"]
+
 [tasks."wiki:selftest"]
 description = "契約テストの期待値を Python のモデルと照合する（spec/wiki/run.py selftest）"
 run = "python3 -I spec/wiki/run.py selftest"
@@ -44,10 +54,11 @@ run = [
 ]
 
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、基準実装の wiki:test、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
+description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、基準実装の wiki:test と wiki:seedtest、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
 depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check"]
 run = [
   { task = "wiki:test src/Python/wiki-stdlib" },
+  { task = "wiki:seedtest src/Python/wiki-stdlib" },
   "uv sync --locked",
   "python3 -I .claude/hooks/test_save_session_log.py",
   # 公開用の記録（log/sessions/*.md）があるときだけ、伏せ字の取りこぼしを検査する（CI での最後の確認）

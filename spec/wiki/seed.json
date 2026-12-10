@@ -1,0 +1,1781 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "protocol",
+      "ja": "プロトコルと通信",
+      "en": "Protocols and Communication"
+    },
+    {
+      "id": "rendering",
+      "ja": "ブラウザと描画",
+      "en": "Browsers and Rendering"
+    },
+    {
+      "id": "data-api",
+      "ja": "データと API",
+      "en": "Data and APIs"
+    },
+    {
+      "id": "framework",
+      "ja": "言語とフレームワーク",
+      "en": "Languages and Frameworks"
+    },
+    {
+      "id": "security",
+      "ja": "セキュリティと認証",
+      "en": "Security and Authentication"
+    },
+    {
+      "id": "ui-ux",
+      "ja": "UI/UX とアクセシビリティ",
+      "en": "UI/UX and Accessibility"
+    },
+    {
+      "id": "dev-process",
+      "ja": "開発の流れとテスト",
+      "en": "Development Process and Testing"
+    },
+    {
+      "id": "infrastructure",
+      "ja": "サーバ・コンテナ・クラウド",
+      "en": "Servers, Containers and Cloud"
+    },
+    {
+      "id": "hardware",
+      "ja": "ハードウェア",
+      "en": "Hardware"
+    },
+    {
+      "id": "ai",
+      "ja": "LLM とエージェント",
+      "en": "LLMs and Agents"
+    },
+    {
+      "id": "semantics",
+      "ja": "意味とオントロジー",
+      "en": "Semantics and Ontology"
+    }
+  ],
+  "terms": [
+    {
+      "slug": "accessibility",
+      "ja": "アクセシビリティ",
+      "en": "Web accessibility",
+      "yomi": "あくせしびりてぃ",
+      "aliases": [
+        "Web アクセシビリティ",
+        "a11y"
+      ],
+      "definition": "Web サイトやツール、技術を、障害のある人が使えるように設計し、作ること。人が Web を知覚し、理解し、操作し、参加できるようにする。",
+      "category": "ui-ux",
+      "chapters": [
+        15
+      ],
+      "sources": [
+        {
+          "title": "Introduction to Web Accessibility (W3C WAI)",
+          "url": "https://www.w3.org/WAI/fundamentals/accessibility-intro/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "api",
+      "ja": "API",
+      "en": "Application Programming Interface",
+      "yomi": "えーぴーあい",
+      "aliases": [
+        "アプリケーションプログラミングインターフェース"
+      ],
+      "definition": "あるソフトウェアが、ほかのプログラムから使えるように備えている、機能と呼び出しの規則の集まり。",
+      "category": "data-api",
+      "chapters": [
+        6
+      ],
+      "sources": [
+        {
+          "title": "API | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/API",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "astro",
+      "ja": "Astro",
+      "en": "Astro",
+      "yomi": "あすとろ",
+      "aliases": [],
+      "definition": "コンテンツ中心のサイトを作るための Web フレームワーク。できるだけサーバーで描画し、必要な部分にだけ JavaScript を使う。",
+      "category": "framework",
+      "chapters": [
+        1
+      ],
+      "sources": [
+        {
+          "title": "Why Astro? | Astro Docs",
+          "url": "https://docs.astro.build/en/concepts/why-astro/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "browser",
+      "ja": "ブラウザー",
+      "en": "Web browser",
+      "yomi": "ぶらうざー",
+      "aliases": [
+        "ブラウザ",
+        "ウェブブラウザー"
+      ],
+      "definition": "Web からページを取得して表示するプログラム。利用者がリンクをたどって、ほかのページへ移れるようにする。",
+      "category": "rendering",
+      "chapters": [
+        2,
+        5
+      ],
+      "sources": [
+        {
+          "title": "Browser (ブラウザー) | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/Browser",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "container",
+      "ja": "コンテナー",
+      "en": "Container",
+      "yomi": "こんてなー",
+      "aliases": [
+        "コンテナ"
+      ],
+      "definition": "コンピューター上で、ほかの処理から隔離されて動く、ふつうのプロセス。Node.js のサーバーなどをこの形で動かせる。",
+      "category": "infrastructure",
+      "chapters": [
+        19,
+        21
+      ],
+      "sources": [
+        {
+          "title": "What is a container? | Docker Docs",
+          "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "content-security-policy",
+      "ja": "コンテンツセキュリティポリシー",
+      "en": "Content Security Policy",
+      "yomi": "こんてんつせきゅりてぃぽりしー",
+      "aliases": [
+        "CSP"
+      ],
+      "definition": "ページが読み込み、実行してよいスクリプトや画像などの出どころを、サイト側がブラウザーに限らせる仕組み。主に応答ヘッダーで指示する。",
+      "category": "security",
+      "chapters": [
+        2,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Content Security Policy Level 3 (W3C Working Draft)",
+          "url": "https://www.w3.org/TR/CSP3/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "continuous-integration",
+      "ja": "継続的インテグレーション",
+      "en": "Continuous integration",
+      "yomi": "けいぞくてきいんてぐれーしょん",
+      "aliases": [
+        "CI",
+        "継続的統合"
+      ],
+      "definition": "コードの変更を共有のリポジトリへ頻繁に取り込む開発の習慣。取り込むたびにビルドや試験を自動で動かし、誤りを早く見つける。",
+      "category": "dev-process",
+      "chapters": [
+        0,
+        17
+      ],
+      "sources": [
+        {
+          "title": "Continuous integration - GitHub Docs",
+          "url": "https://docs.github.com/en/actions/get-started/continuous-integration",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "cookie",
+      "ja": "Cookie",
+      "en": "HTTP Cookie",
+      "yomi": "くっきー",
+      "aliases": [
+        "クッキー"
+      ],
+      "definition": "サーバーが応答の中でブラウザーに預けておく小さなデータ。ブラウザーは、同じサーバーへの以降のリクエストに、これを付けて返す。",
+      "category": "protocol",
+      "chapters": [
+        4,
+        14
+      ],
+      "sources": [
+        {
+          "title": "RFC 6265 HTTP State Management Mechanism",
+          "url": "https://www.rfc-editor.org/rfc/rfc6265",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "cors",
+      "ja": "CORS",
+      "en": "Cross-Origin Resource Sharing",
+      "yomi": "こーす",
+      "aliases": [
+        "オリジン間リソース共有"
+      ],
+      "definition": "あるオリジンで動く Web アプリが、別のオリジンのリソースを使ってよいかを、サーバーが HTTP ヘッダーでブラウザーに指示する仕組み。",
+      "category": "security",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "オリジン間リソース共有 (CORS) | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/CORS",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "csrf",
+      "ja": "CSRF",
+      "en": "Cross-Site Request Forgery",
+      "yomi": "しーさーふ",
+      "aliases": [
+        "XSRF",
+        "クロスサイトリクエストフォージェリー"
+      ],
+      "definition": "ログイン中の利用者のブラウザーをだまして、本人の意図しないリクエストを標的のサイトへ送らせる攻撃。",
+      "category": "security",
+      "chapters": [
+        0,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Cross-site request forgery (CSRF) | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/CSRF",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "css",
+      "ja": "CSS",
+      "en": "Cascading Style Sheets",
+      "yomi": "しーえすえす",
+      "aliases": [],
+      "definition": "HTML などの文書に、文字の大きさや色、余白といった見た目を指定するための言語。",
+      "category": "rendering",
+      "chapters": [
+        2,
+        5,
+        15
+      ],
+      "sources": [
+        {
+          "title": "Cascading Style Sheets (W3C)",
+          "url": "https://www.w3.org/Style/CSS/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "database",
+      "ja": "データベース",
+      "en": "Database",
+      "yomi": "でーたべーす",
+      "aliases": [
+        "DB"
+      ],
+      "definition": "データを整理して集め、保存し、検索や構造化、拡張を行いやすくするためのシステム。",
+      "category": "data-api",
+      "chapters": [
+        2,
+        6,
+        11
+      ],
+      "sources": [
+        {
+          "title": "Database | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/Database",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "defined-term",
+      "ja": "DefinedTerm",
+      "en": "DefinedTerm",
+      "yomi": "でぃふぁいんどたーむ",
+      "aliases": [],
+      "definition": "schema.org の型の 1 つで、語、名前、略語、句などに、正式な定義がついたものを表す。用語集の 1 語に当たる。",
+      "category": "semantics",
+      "chapters": [
+        1,
+        2
+      ],
+      "sources": [
+        {
+          "title": "DefinedTerm - schema.org",
+          "url": "https://schema.org/DefinedTerm",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "dns",
+      "ja": "DNS",
+      "en": "Domain Name System",
+      "yomi": "でぃーえぬえす",
+      "aliases": [
+        "ドメインネームシステム"
+      ],
+      "definition": "ドメイン名から IP アドレスなどの情報を引くための、階層構造の名前の体系と、それを分散して管理する仕組み。",
+      "category": "infrastructure",
+      "chapters": [
+        0,
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 1034 Domain Names - Concepts and Facilities",
+          "url": "https://www.rfc-editor.org/rfc/rfc1034",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "dom",
+      "ja": "DOM",
+      "en": "Document Object Model",
+      "yomi": "でぃーおーえむ",
+      "aliases": [
+        "文書オブジェクトモデル"
+      ],
+      "definition": "文書を、要素などのノードの木として表し、スクリプトから読み書きできるようにする、実行環境に依存しないモデル。",
+      "category": "rendering",
+      "chapters": [
+        5
+      ],
+      "sources": [
+        {
+          "title": "DOM Standard (WHATWG)",
+          "url": "https://dom.spec.whatwg.org/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "git",
+      "ja": "Git",
+      "en": "Git",
+      "yomi": "ぎっと",
+      "aliases": [],
+      "definition": "ファイルの変更の履歴を記録して管理する、分散型のバージョン管理システム。小さな規模から大きな規模まで扱える。",
+      "category": "dev-process",
+      "chapters": [
+        0
+      ],
+      "sources": [
+        {
+          "title": "Git",
+          "url": "https://git-scm.com/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "git-worktree",
+      "ja": "Git worktree",
+      "en": "Git worktree",
+      "yomi": "ぎっとわーくつりー",
+      "aliases": [
+        "ワークツリー"
+      ],
+      "definition": "1 つのリポジトリに、作業ツリーを複数つなげる機能。ブランチを別々のフォルダーに同時に取り出して作業できる。",
+      "category": "dev-process",
+      "chapters": [
+        0
+      ],
+      "sources": [
+        {
+          "title": "git-worktree Documentation",
+          "url": "https://git-scm.com/docs/git-worktree",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "gpio",
+      "ja": "GPIO",
+      "en": "General-purpose input/output",
+      "yomi": "じーぴーあいおー",
+      "aliases": [
+        "汎用入出力"
+      ],
+      "definition": "ソフトウェアで制御できる、汎用のデジタル信号。入力にも出力にも使え、スイッチやセンサー、LED などの外部の部品をつなぐのに使う。",
+      "category": "hardware",
+      "chapters": [
+        22
+      ],
+      "sources": [
+        {
+          "title": "Introduction (GPIO) - The Linux Kernel documentation",
+          "url": "https://docs.kernel.org/driver-api/gpio/intro.html",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "Raspberry Pi hardware - GPIO",
+          "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "html",
+      "ja": "HTML",
+      "en": "HyperText Markup Language",
+      "yomi": "えいちてぃーえむえる",
+      "aliases": [],
+      "definition": "Web ページの構造と内容を、要素の入れ子で書き表すマークアップ言語。ブラウザーがこれを読んで画面を作る。",
+      "category": "rendering",
+      "chapters": [
+        2,
+        5
+      ],
+      "sources": [
+        {
+          "title": "HTML Standard (WHATWG)",
+          "url": "https://html.spec.whatwg.org/multipage/introduction.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "http",
+      "ja": "HTTP",
+      "en": "Hypertext Transfer Protocol",
+      "yomi": "えいちてぃーてぃーぴー",
+      "aliases": [
+        "ハイパーテキスト転送プロトコル"
+      ],
+      "definition": "クライアントとサーバーがリクエストとレスポンスをやり取りするための、Web の基本となるプロトコル。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9110 HTTP Semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "http-header",
+      "ja": "HTTP ヘッダー",
+      "en": "HTTP header",
+      "yomi": "えいちてぃーてぃーぴーへっだー",
+      "aliases": [
+        "HTTP ヘッダーフィールド"
+      ],
+      "definition": "リクエストやレスポンスの先頭につけ、名前と値の組で、メッセージについての追加の情報を相手に伝える部分。",
+      "category": "protocol",
+      "chapters": [
+        2,
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "HTTP ヘッダー | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9110 HTTP Semantics",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "http-status-code",
+      "ja": "HTTP ステータスコード",
+      "en": "HTTP status code",
+      "yomi": "えいちてぃーてぃーぴーすてーたすこーど",
+      "aliases": [
+        "ステータスコード"
+      ],
+      "definition": "サーバーがレスポンスで返す 3 桁の数字。リクエストが成功したか、移動したか、失敗したかを、5 つの分類で知らせる。",
+      "category": "protocol",
+      "chapters": [
+        0
+      ],
+      "sources": [
+        {
+          "title": "HTTP レスポンスステータスコード | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "https",
+      "ja": "HTTPS",
+      "en": "HTTP over TLS",
+      "yomi": "えいちてぃーてぃーぴーえす",
+      "aliases": [
+        "HTTP Secure"
+      ],
+      "definition": "HTTP の通信を TLS で暗号化し、盗み見や改ざんを防ぐ形。サーバーの身元も証明書で確かめる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9110 HTTP Semantics (4.2.2 https URI Scheme)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110#name-https-uri-scheme",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "hurl",
+      "ja": "Hurl",
+      "en": "Hurl",
+      "yomi": "はーる",
+      "aliases": [],
+      "definition": "テキストで書いた HTTP リクエストを実行し、応答の状態やヘッダー、本文を検査できる、コマンドラインの道具。",
+      "category": "dev-process",
+      "chapters": [
+        0
+      ],
+      "sources": [
+        {
+          "title": "Hurl - Run and Test HTTP Requests",
+          "url": "https://hurl.dev/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "ip",
+      "ja": "IP",
+      "en": "Internet Protocol",
+      "yomi": "あいぴー",
+      "aliases": [
+        "インターネットプロトコル"
+      ],
+      "definition": "ネットワークをまたいで、パケットと呼ぶデータのかたまりを送り先へ届けるための、アドレスのつけ方と転送の規則を定めたプロトコル。",
+      "category": "protocol",
+      "chapters": [
+        0,
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 791 Internet Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc791",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "iri",
+      "ja": "IRI",
+      "en": "Internationalized Resource Identifier",
+      "yomi": "あいあーるあい",
+      "aliases": [],
+      "definition": "Unicode の文字で書けるリソースの識別子。URI を日本語などの文字に広げたもので、URI への対応づけが決まっている。",
+      "category": "protocol",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "RFC 3987 Internationalized Resource Identifiers (IRIs)",
+          "url": "https://www.rfc-editor.org/rfc/rfc3987",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "islands-architecture",
+      "ja": "アイランドアーキテクチャ",
+      "en": "Islands architecture",
+      "yomi": "あいらんどあーきてくちゃ",
+      "aliases": [],
+      "definition": "ほぼ静的な HTML のページに、対話が要る所だけ小さな部品（島）を置き、その部品にだけ JavaScript を送る設計。",
+      "category": "framework",
+      "chapters": [
+        1,
+        5
+      ],
+      "sources": [
+        {
+          "title": "Islands | Astro Docs",
+          "url": "https://docs.astro.build/en/concepts/islands/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "javascript",
+      "ja": "JavaScript",
+      "en": "JavaScript",
+      "yomi": "じゃばすくりぷと",
+      "aliases": [
+        "JS"
+      ],
+      "definition": "主に Web ページを動的にするために使われてきたプログラミング言語。今は Node.js などの実行環境で、サーバー側でも使われる。",
+      "category": "framework",
+      "chapters": [
+        7
+      ],
+      "sources": [
+        {
+          "title": "JavaScript | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/JavaScript",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "json",
+      "ja": "JSON",
+      "en": "JavaScript Object Notation",
+      "yomi": "じぇいそん",
+      "aliases": [],
+      "definition": "構造のあるデータをテキストで表す、軽くて言語に依存しない形式。オブジェクト、配列、文字列、数、真偽値を書ける。",
+      "category": "data-api",
+      "chapters": [
+        2,
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 8259 The JavaScript Object Notation (JSON) Data Interchange Format",
+          "url": "https://www.rfc-editor.org/rfc/rfc8259",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "json-ld",
+      "ja": "JSON-LD",
+      "en": "JSON-LD",
+      "yomi": "じぇいそんえるでぃー",
+      "aliases": [
+        "JSON for Linking Data"
+      ],
+      "definition": "JSON の形で Linked Data を書くための形式。@context で各キーを IRI に対応づけ、RDF のグラフとして読めるようにする。",
+      "category": "semantics",
+      "chapters": [
+        1,
+        2
+      ],
+      "sources": [
+        {
+          "title": "JSON-LD 1.1 (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/json-ld11/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "json-schema",
+      "ja": "JSON Schema",
+      "en": "JSON Schema",
+      "yomi": "じぇいそんすきーま",
+      "aliases": [],
+      "definition": "JSON のデータが満たすべき形を、JSON で書いて記述し、検査するための語彙。",
+      "category": "data-api",
+      "chapters": [
+        0
+      ],
+      "sources": [
+        {
+          "title": "JSON Schema",
+          "url": "https://json-schema.org/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "linked-data",
+      "ja": "Linked Data",
+      "en": "Linked Data",
+      "yomi": "りんくとでーた",
+      "aliases": [
+        "リンクトデータ"
+      ],
+      "definition": "データに URI で名前を付け、HTTP で引けるようにし、ほかのデータへのリンクを含めて、Web 上でデータどうしをつなげる公開のやり方。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "Linked Data - Design Issues (Tim Berners-Lee)",
+          "url": "https://www.w3.org/DesignIssues/LinkedData.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "mcp",
+      "ja": "MCP",
+      "en": "Model Context Protocol",
+      "yomi": "えむしーぴー",
+      "aliases": [
+        "モデルコンテキストプロトコル"
+      ],
+      "definition": "AI アプリケーションを、外部のデータ、ツール、手順につなぐためのオープンソースの標準。AI アプリが、サーバーの公開するものを使えるようにする。",
+      "category": "ai",
+      "chapters": [
+        24
+      ],
+      "sources": [
+        {
+          "title": "What is the Model Context Protocol (MCP)?",
+          "url": "https://modelcontextprotocol.io/docs/getting-started/intro",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "nginx",
+      "ja": "nginx",
+      "en": "nginx",
+      "yomi": "えんじんえっくす",
+      "aliases": [],
+      "definition": "HTTP サーバーとして、またリバースプロキシ、ロードバランサー、キャッシュ、メールや TCP・UDP のプロキシとして動くソフトウェア。",
+      "category": "infrastructure",
+      "chapters": [
+        18
+      ],
+      "sources": [
+        {
+          "title": "nginx",
+          "url": "https://nginx.org/en/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "ontology",
+      "ja": "オントロジー",
+      "en": "Ontology",
+      "yomi": "おんとろじー",
+      "aliases": [],
+      "definition": "ある分野の語彙を、用語どうしの関係とともに形式的に定め、利用者の間で共有できるようにしたもの。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "OWL 2 Web Ontology Language Document Overview (Second Edition)",
+          "url": "https://www.w3.org/TR/owl2-overview/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "openapi",
+      "ja": "OpenAPI",
+      "en": "OpenAPI Specification",
+      "yomi": "おーぷんえーぴーあい",
+      "aliases": [
+        "OAS"
+      ],
+      "definition": "HTTP で提供する API の中身を、言語に依存しない標準の書式で、人にも機械にも読める形に記述するための仕様。",
+      "category": "data-api",
+      "chapters": [
+        0,
+        6
+      ],
+      "sources": [
+        {
+          "title": "OpenAPI Specification",
+          "url": "https://spec.openapis.org/oas/latest.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "owl",
+      "ja": "OWL",
+      "en": "Web Ontology Language",
+      "yomi": "おうる",
+      "aliases": [],
+      "definition": "意味がはっきり決まったオントロジーを、Web 上で書くための言語。クラス、プロパティ、個体を表せる。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "OWL 2 Web Ontology Language Document Overview (Second Edition)",
+          "url": "https://www.w3.org/TR/owl2-overview/",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "OWL 2 Web Ontology Language Primer (Second Edition)",
+          "url": "https://www.w3.org/TR/owl2-primer/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "problem-details",
+      "ja": "Problem Details",
+      "en": "Problem Details for HTTP APIs",
+      "yomi": "ぷろぶれむでぃーているず",
+      "aliases": [
+        "RFC 9457"
+      ],
+      "definition": "HTTP の応答に、エラーの詳細を機械が読める形で載せるための、決まった形の本文。API ごとに独自の形を作らずに済む。",
+      "category": "data-api",
+      "chapters": [
+        0,
+        6
+      ],
+      "sources": [
+        {
+          "title": "RFC 9457 Problem Details for HTTP APIs",
+          "url": "https://www.rfc-editor.org/rfc/rfc9457",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "rdf",
+      "ja": "RDF",
+      "en": "Resource Description Framework",
+      "yomi": "あーるでぃーえふ",
+      "aliases": [],
+      "definition": "情報を「主語・述語・目的語」の 3 つ組の集まりとして、グラフの形で Web 上に表すための枠組み。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "RDF 1.1 Concepts and Abstract Syntax (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/rdf11-concepts/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "rdf-triple",
+      "ja": "トリプル",
+      "en": "RDF Triple",
+      "yomi": "とりぷる",
+      "aliases": [
+        "3 つ組"
+      ],
+      "definition": "RDF で 1 つの事実を表す、主語・述語・目的語の組。主語は IRI か空白ノード、述語は IRI、目的語は IRI、リテラル、空白ノードのどれか。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "RDF 1.1 Concepts and Abstract Syntax (3.1 Triples)",
+          "url": "https://www.w3.org/TR/rdf11-concepts/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "rdfs",
+      "ja": "RDF スキーマ",
+      "en": "RDF Schema",
+      "yomi": "あーるでぃーえふすきーま",
+      "aliases": [
+        "RDFS"
+      ],
+      "definition": "RDF のデータに、クラスやプロパティといった語彙を決めるための、基本となる語彙。RDF の語彙を広げたもの。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "RDF Schema 1.1 (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/rdf-schema/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "same-origin-policy",
+      "ja": "同一オリジンポリシー",
+      "en": "Same-Origin Policy",
+      "yomi": "どういつおりじんぽりしー",
+      "aliases": [
+        "SOP"
+      ],
+      "definition": "あるオリジンから読み込まれた文書やスクリプトが、別のオリジンのリソースに触れられる範囲を制限する、ブラウザーの基本のセキュリティの規則。",
+      "category": "security",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "同一オリジンポリシー | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/Security/Same-origin_policy",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "schema-org",
+      "ja": "schema.org",
+      "en": "schema.org",
+      "yomi": "すきーまどっとおーあーるじー",
+      "aliases": [],
+      "definition": "Web ページの内容を機械に伝えるために、サイトの作り手が使える、型と属性の共通の語彙の集まり。",
+      "category": "semantics",
+      "chapters": [
+        1,
+        2
+      ],
+      "sources": [
+        {
+          "title": "Getting started with schema.org",
+          "url": "https://schema.org/docs/gs.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "semantic-versioning",
+      "ja": "セマンティックバージョニング",
+      "en": "Semantic Versioning",
+      "yomi": "せまんてぃっくばーじょにんぐ",
+      "aliases": [
+        "SemVer"
+      ],
+      "definition": "版番号を 3 つの数字（MAJOR.MINOR.PATCH）で表し、互換性を壊す変更か、足しただけか、修正かで、上げる桁を決める規則。",
+      "category": "dev-process",
+      "chapters": [
+        0
+      ],
+      "sources": [
+        {
+          "title": "Semantic Versioning 2.0.0",
+          "url": "https://semver.org/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "server-side-rendering",
+      "ja": "サーバーサイドレンダリング",
+      "en": "Server-side rendering",
+      "yomi": "さーばーさいどれんだりんぐ",
+      "aliases": [
+        "SSR",
+        "サーバー側レンダリング"
+      ],
+      "definition": "HTML をサーバーで作り、クライアントへ送るやり方。クライアントが JavaScript で HTML を作るやり方と対になる。",
+      "category": "framework",
+      "chapters": [
+        1,
+        5
+      ],
+      "sources": [
+        {
+          "title": "Server-side rendering (SSR) | MDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/SSR",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "skos",
+      "ja": "SKOS",
+      "en": "Simple Knowledge Organization System",
+      "yomi": "すこす",
+      "aliases": [],
+      "definition": "シソーラスや分類表のような知識の整理の体系を、Web で共有し、つなぐためのデータモデル。概念どうしの上位、下位、関連を表せる。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "SKOS Simple Knowledge Organization System Reference (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/skos-reference/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "sparql",
+      "ja": "SPARQL",
+      "en": "SPARQL Protocol and RDF Query Language",
+      "yomi": "すぱーくる",
+      "aliases": [],
+      "definition": "RDF のグラフに対する問い合わせ言語。トリプルの形のパターンを書き、当てはまるデータを取り出す。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "SPARQL 1.1 Query Language (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/sparql11-query/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "sql",
+      "ja": "SQL",
+      "en": "Structured Query Language",
+      "yomi": "えすきゅーえる",
+      "aliases": [],
+      "definition": "表の形で持つデータベースの中のデータを、更新、取得、計算するために作られた、宣言的な問い合わせの言語。",
+      "category": "data-api",
+      "chapters": [
+        6
+      ],
+      "sources": [
+        {
+          "title": "SQL | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/SQL",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "sqlite",
+      "ja": "SQLite",
+      "en": "SQLite",
+      "yomi": "えすきゅーえるらいと",
+      "aliases": [],
+      "definition": "別のサーバーのプロセスを立てず、アプリケーションに組み込んで使い、ふつうのファイルに直接読み書きする、SQL のデータベースエンジン。",
+      "category": "data-api",
+      "chapters": [
+        0,
+        6,
+        21
+      ],
+      "sources": [
+        {
+          "title": "About SQLite",
+          "url": "https://www.sqlite.org/about.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "static-site-generation",
+      "ja": "静的サイト生成",
+      "en": "Static site generation",
+      "yomi": "せいてきさいとせいせい",
+      "aliases": [
+        "SSG",
+        "静的サイトジェネレーター"
+      ],
+      "definition": "サイトのページを、公開する前に、あらかじめ HTML などのファイルとして作っておくやり方。どの利用者にも同じ内容を返す。",
+      "category": "framework",
+      "chapters": [
+        1,
+        5
+      ],
+      "sources": [
+        {
+          "title": "Static site generator (SSG) | MDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/SSG",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "tcp",
+      "ja": "TCP",
+      "en": "Transmission Control Protocol",
+      "yomi": "てぃーしーぴー",
+      "aliases": [
+        "伝送制御プロトコル"
+      ],
+      "definition": "ネットワーク上の 2 つの端末の間で、データを順序どおりに、欠けなく届けるための接続型のプロトコル。Web の通信の多くはこの上で行われる。",
+      "category": "protocol",
+      "chapters": [
+        0,
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9293 Transmission Control Protocol (TCP)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "tls",
+      "ja": "TLS",
+      "en": "Transport Layer Security",
+      "yomi": "てぃーえるえす",
+      "aliases": [
+        "SSL"
+      ],
+      "definition": "通信の盗み見、改ざん、なりすましを防ぐために、暗号化と相手の確認を行うプロトコル。HTTPS の土台になる。",
+      "category": "protocol",
+      "chapters": [
+        0,
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc8446",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "turtle",
+      "ja": "Turtle",
+      "en": "Terse RDF Triple Language",
+      "yomi": "たーとる",
+      "aliases": [],
+      "definition": "RDF のグラフを、短く、人が読み書きしやすい文字列で書き表すための構文。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "RDF 1.1 Turtle (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/turtle/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "typescript",
+      "ja": "TypeScript",
+      "en": "TypeScript",
+      "yomi": "たいぷすくりぷと",
+      "aliases": [
+        "TS"
+      ],
+      "definition": "JavaScript をもとにした、型を持つプログラミング言語。型の誤りを、プログラムを動かす前に検査できる。",
+      "category": "framework",
+      "chapters": [
+        7
+      ],
+      "sources": [
+        {
+          "title": "TypeScript: JavaScript With Syntax For Types",
+          "url": "https://www.typescriptlang.org/",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "TypeScript Handbook: The TypeScript Handbook",
+          "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "uri",
+      "ja": "URI",
+      "en": "Uniform Resource Identifier",
+      "yomi": "ゆーあーるあい",
+      "aliases": [],
+      "definition": "リソースを短い文字の並びで指し示すための識別子の形式。リソースの置き場を示す URL は、その中の 1 つの種類にあたる。",
+      "category": "protocol",
+      "chapters": [
+        2,
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 3986 Uniform Resource Identifier (URI): Generic Syntax",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "url",
+      "ja": "URL",
+      "en": "Uniform Resource Locator",
+      "yomi": "ゆーあーるえる",
+      "aliases": [],
+      "definition": "リソースを指し示すだけでなく、その置き場も分かる URI の種類。Web ページのアドレスとして使う。",
+      "category": "protocol",
+      "chapters": [
+        4,
+        14
+      ],
+      "sources": [
+        {
+          "title": "RFC 3986 Uniform Resource Identifier (URI): Generic Syntax (1.1.3 URI, URL, and URN)",
+          "url": "https://www.rfc-editor.org/rfc/rfc3986",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "URL Standard (WHATWG)",
+          "url": "https://url.spec.whatwg.org/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "wai-aria",
+      "ja": "WAI-ARIA",
+      "en": "Accessible Rich Internet Applications",
+      "yomi": "うぇいありあ",
+      "aliases": [
+        "ARIA"
+      ],
+      "definition": "画面の部品の役割、状態、性質を支援技術に伝えるために、マークアップへ足せる語彙。",
+      "category": "ui-ux",
+      "chapters": [
+        15
+      ],
+      "sources": [
+        {
+          "title": "Accessible Rich Internet Applications (WAI-ARIA) 1.2 (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/wai-aria-1.2/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "wcag",
+      "ja": "WCAG",
+      "en": "Web Content Accessibility Guidelines",
+      "yomi": "だぶりゅーしーえーじー",
+      "aliases": [],
+      "definition": "視覚、聴覚、運動などに障害のある人にも Web のコンテンツを使いやすくするため、検証できる達成基準と、A・AA・AAA の適合の度合いを定める W3C の指針。",
+      "category": "ui-ux",
+      "chapters": [
+        15
+      ],
+      "sources": [
+        {
+          "title": "Web Content Accessibility Guidelines (WCAG) 2.2 (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/WCAG22/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "web-framework",
+      "ja": "Web フレームワーク",
+      "en": "Web framework",
+      "yomi": "うぇぶふれーむわーく",
+      "aliases": [
+        "ウェブフレームワーク",
+        "Web アプリケーションフレームワーク"
+      ],
+      "definition": "Web アプリの作り方の型を決め、URL に応じた処理の振り分けや画面の更新など、定番の仕事を引き受ける枠組み。サーバー側にもクライアント側にもある。",
+      "category": "framework",
+      "chapters": [
+        2,
+        7
+      ],
+      "sources": [
+        {
+          "title": "Server-side web frameworks | MDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Web_frameworks",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "Introduction to client-side frameworks | MDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Frameworks_libraries/Introduction",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "web-server",
+      "ja": "ウェブサーバー",
+      "en": "Web server",
+      "yomi": "うぇぶさーばー",
+      "aliases": [
+        "Web サーバー",
+        "Web サーバ"
+      ],
+      "definition": "Web サイトのファイルを預かり、利用者の求めに応じて返すハードウェアまたはソフトウェア。ソフトウェアの面では、最低でも HTTP サーバーを含む。",
+      "category": "infrastructure",
+      "chapters": [
+        4,
+        18
+      ],
+      "sources": [
+        {
+          "title": "ウェブサーバーとは | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "xss",
+      "ja": "クロスサイトスクリプティング",
+      "en": "Cross-Site Scripting",
+      "yomi": "くろすさいとすくりぷてぃんぐ",
+      "aliases": [
+        "XSS"
+      ],
+      "definition": "攻撃者が細工したコードを、標的のサイトの一部であるかのように、ほかの利用者のブラウザーで実行させる攻撃。",
+      "category": "security",
+      "chapters": [
+        13
+      ],
+      "sources": [
+        {
+          "title": "Cross-site scripting (クロスサイトスクリプティング) | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/Cross-site_scripting",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "yaml",
+      "ja": "YAML",
+      "en": "YAML",
+      "yomi": "やむる",
+      "aliases": [],
+      "definition": "人が読み書きしやすいことを目指した、言語に依存しないデータ直列化のためのテキスト形式。",
+      "category": "data-api",
+      "chapters": [
+        2,
+        3
+      ],
+      "sources": [
+        {
+          "title": "YAML Ain't Markup Language (YAML) Version 1.2.2",
+          "url": "https://yaml.org/spec/1.2.2/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "zod",
+      "ja": "Zod",
+      "en": "Zod",
+      "yomi": "ぞっど",
+      "aliases": [],
+      "definition": "TypeScript を前提にした、スキーマによる検査のためのライブラリ。スキーマから、データの静的な型を導ける。",
+      "category": "framework",
+      "chapters": [
+        1,
+        2
+      ],
+      "sources": [
+        {
+          "title": "Zod: Intro",
+          "url": "https://zod.dev/",
+          "checked": "2026-12-10"
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "astro",
+      "type": "broader",
+      "to": "web-framework"
+    },
+    {
+      "from": "astro",
+      "type": "related",
+      "to": "islands-architecture"
+    },
+    {
+      "from": "browser",
+      "type": "implements",
+      "to": "css"
+    },
+    {
+      "from": "browser",
+      "type": "implements",
+      "to": "dom"
+    },
+    {
+      "from": "browser",
+      "type": "implements",
+      "to": "html"
+    },
+    {
+      "from": "content-security-policy",
+      "type": "related",
+      "to": "xss"
+    },
+    {
+      "from": "content-security-policy",
+      "type": "requires",
+      "to": "http-header"
+    },
+    {
+      "from": "content-security-policy",
+      "type": "requires",
+      "to": "same-origin-policy"
+    },
+    {
+      "from": "continuous-integration",
+      "type": "related",
+      "to": "git"
+    },
+    {
+      "from": "cookie",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "cors",
+      "type": "requires",
+      "to": "same-origin-policy"
+    },
+    {
+      "from": "csrf",
+      "type": "related",
+      "to": "xss"
+    },
+    {
+      "from": "csrf",
+      "type": "requires",
+      "to": "cookie"
+    },
+    {
+      "from": "css",
+      "type": "requires",
+      "to": "html"
+    },
+    {
+      "from": "defined-term",
+      "type": "broader",
+      "to": "schema-org"
+    },
+    {
+      "from": "dns",
+      "type": "requires",
+      "to": "ip"
+    },
+    {
+      "from": "dom",
+      "type": "requires",
+      "to": "html"
+    },
+    {
+      "from": "git-worktree",
+      "type": "broader",
+      "to": "git"
+    },
+    {
+      "from": "http-header",
+      "type": "broader",
+      "to": "http"
+    },
+    {
+      "from": "http-status-code",
+      "type": "broader",
+      "to": "http"
+    },
+    {
+      "from": "https",
+      "type": "broader",
+      "to": "http"
+    },
+    {
+      "from": "https",
+      "type": "requires",
+      "to": "tls"
+    },
+    {
+      "from": "hurl",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "iri",
+      "type": "requires",
+      "to": "uri"
+    },
+    {
+      "from": "islands-architecture",
+      "type": "requires",
+      "to": "html"
+    },
+    {
+      "from": "islands-architecture",
+      "type": "requires",
+      "to": "javascript"
+    },
+    {
+      "from": "json",
+      "type": "alternative",
+      "to": "yaml"
+    },
+    {
+      "from": "json-ld",
+      "type": "alternative",
+      "to": "turtle"
+    },
+    {
+      "from": "json-ld",
+      "type": "related",
+      "to": "schema-org"
+    },
+    {
+      "from": "json-ld",
+      "type": "requires",
+      "to": "json"
+    },
+    {
+      "from": "json-ld",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
+      "from": "json-schema",
+      "type": "related",
+      "to": "openapi"
+    },
+    {
+      "from": "json-schema",
+      "type": "related",
+      "to": "zod"
+    },
+    {
+      "from": "json-schema",
+      "type": "requires",
+      "to": "json"
+    },
+    {
+      "from": "linked-data",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "linked-data",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
+      "from": "linked-data",
+      "type": "requires",
+      "to": "uri"
+    },
+    {
+      "from": "mcp",
+      "type": "requires",
+      "to": "api"
+    },
+    {
+      "from": "nginx",
+      "type": "broader",
+      "to": "web-server"
+    },
+    {
+      "from": "nginx",
+      "type": "implements",
+      "to": "http"
+    },
+    {
+      "from": "ontology",
+      "type": "related",
+      "to": "owl"
+    },
+    {
+      "from": "ontology",
+      "type": "related",
+      "to": "skos"
+    },
+    {
+      "from": "openapi",
+      "type": "requires",
+      "to": "api"
+    },
+    {
+      "from": "openapi",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "owl",
+      "type": "related",
+      "to": "rdfs"
+    },
+    {
+      "from": "problem-details",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "problem-details",
+      "type": "requires",
+      "to": "json"
+    },
+    {
+      "from": "rdf",
+      "type": "requires",
+      "to": "iri"
+    },
+    {
+      "from": "rdf-triple",
+      "type": "broader",
+      "to": "rdf"
+    },
+    {
+      "from": "rdf-triple",
+      "type": "related",
+      "to": "sparql"
+    },
+    {
+      "from": "rdfs",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
+      "from": "same-origin-policy",
+      "type": "requires",
+      "to": "browser"
+    },
+    {
+      "from": "semantic-versioning",
+      "type": "requires",
+      "to": "api"
+    },
+    {
+      "from": "server-side-rendering",
+      "type": "alternative",
+      "to": "static-site-generation"
+    },
+    {
+      "from": "server-side-rendering",
+      "type": "requires",
+      "to": "html"
+    },
+    {
+      "from": "skos",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
+      "from": "sparql",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
+      "from": "sql",
+      "type": "requires",
+      "to": "database"
+    },
+    {
+      "from": "sqlite",
+      "type": "broader",
+      "to": "database"
+    },
+    {
+      "from": "sqlite",
+      "type": "implements",
+      "to": "sql"
+    },
+    {
+      "from": "static-site-generation",
+      "type": "requires",
+      "to": "html"
+    },
+    {
+      "from": "tcp",
+      "type": "requires",
+      "to": "ip"
+    },
+    {
+      "from": "tls",
+      "type": "requires",
+      "to": "tcp"
+    },
+    {
+      "from": "turtle",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
+      "from": "typescript",
+      "type": "requires",
+      "to": "javascript"
+    },
+    {
+      "from": "url",
+      "type": "broader",
+      "to": "uri"
+    },
+    {
+      "from": "wai-aria",
+      "type": "related",
+      "to": "wcag"
+    },
+    {
+      "from": "wai-aria",
+      "type": "requires",
+      "to": "accessibility"
+    },
+    {
+      "from": "wai-aria",
+      "type": "requires",
+      "to": "html"
+    },
+    {
+      "from": "wcag",
+      "type": "requires",
+      "to": "accessibility"
+    },
+    {
+      "from": "web-framework",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "web-server",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "xss",
+      "type": "requires",
+      "to": "javascript"
+    },
+    {
+      "from": "zod",
+      "type": "requires",
+      "to": "typescript"
+    }
+  ]
+}

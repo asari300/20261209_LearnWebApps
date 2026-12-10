@@ -1,6 +1,7 @@
 """契約テストの実行器（標準ライブラリだけ。`python3 -I spec/wiki/run.py …`）。
 
   run.py test <dir>   <dir>/app.toml を読み、実装を起動して Hurl の契約テスト（tests/*.hurl）を L0 → L1 → L2 の順に当てる
+  run.py seedtest <dir>  実装を seed.json（第 2 章の出力）で起動し、/healthz が 200 で /api/terms の total が語数と一致することを確かめる
   run.py selftest     Python で書いた検索と関係の導出の規則を seed.test.json に当て、tests/l1_read.hurl の期待値と照合する
 
 終了コード: 0 = 狙うレベルまで通った、1 = 落ちた、2 = 使い方や app.toml の誤り。
@@ -68,7 +69,8 @@ def stop(proc):
     proc.wait()
 
 
-def cmd_test(app_dir):
+def cmd_test(app_dir, seed_only=False):
+    """seed_only: seed.json で起動して語数だけを確かめる（Hurl は当てない）。"""
     app_dir = Path(app_dir).resolve()
     try:
         app = tomllib.loads((app_dir / "app.toml").read_text(encoding="utf-8"))
@@ -85,7 +87,7 @@ def cmd_test(app_dir):
         print(f"kind = {app['kind']!r} は契約テストの対象外（server だけ）", file=sys.stderr)
         return 2
     hurl = shutil.which("hurl")
-    if not hurl:
+    if not hurl and not seed_only:
         print("hurl が見つからない（mise install --locked hurl）", file=sys.stderr)
         return 2
 
@@ -94,7 +96,7 @@ def cmd_test(app_dir):
     reached, failed = None, False
     with tempfile.TemporaryDirectory(prefix="wiki-test-") as tmp:
         env = dict(os.environ, PORT=str(port), HOST="127.0.0.1", WIKI_DB=f"{tmp}/wiki.db",
-                   WIKI_SEED=str(WIKI / "seed.test.json"))
+                   WIKI_SEED=str(WIKI / ("seed.json" if seed_only else "seed.test.json")))
         log_path = Path(tmp) / "server.log"
         if app.get("build"):
             print(f"build: {app['build']}")
@@ -113,6 +115,12 @@ def cmd_test(app_dir):
                     print(f"{why}。サーバのログ:\n{log_path.read_text(errors='replace')[-2000:]}", file=sys.stderr)
                     return 1
                 time.sleep(0.5)
+            if seed_only:
+                expected = len(json.loads((WIKI / "seed.json").read_text(encoding="utf-8"))["terms"])
+                with urllib.request.urlopen(base + "/api/terms?limit=1", timeout=5) as r:
+                    total = json.load(r)["total"]
+                print(f"{app['id']}: seed.json {expected} 語で起動、/api/terms の total = {total}")
+                return 0 if total == expected else 1
             for level in LEVELS:
                 files = [str(WIKI / "tests" / f"{n}.hurl") for n in LEVELS[level]]
                 print(f"== {level}: {' '.join(LEVELS[level])}", flush=True)
@@ -200,6 +208,8 @@ def cmd_selftest():
 def main(argv):
     if len(argv) == 3 and argv[1] == "test":
         return cmd_test(argv[2])
+    if len(argv) == 3 and argv[1] == "seedtest":
+        return cmd_test(argv[2], seed_only=True)
     if len(argv) == 2 and argv[1] == "selftest":
         return cmd_selftest()
     print(__doc__, file=sys.stderr)

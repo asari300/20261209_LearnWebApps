@@ -37,7 +37,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `.github/workflows/` | CI | ○ |
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
 | `src/<言語>/…` | 実装。今は `src/Python/wiki-stdlib/`（契約の基準実装）と `src/Astro/portal/`（ポータル。`kind = "static"`）。各実装は `app.toml` を置く（契約の 13） | ○ |
-| `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ、契約テスト `tests/*.hurl`、実行器 `run.py`） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
+| `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ、契約テスト `tests/*.hurl`、実行器 `run.py`）。`seed.json` は用語集の全語で、ポータルのビルドの出力の写し（手で直さない。原稿を直したら `mise run glossary:seed` で作り直す。ずれると `portal:check` が落ちる） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
 | `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今は 63 語（S009） | ○ |
 | `content/chapters/` | 章の解説の下書き（`01-astro-portal/`、`02-glossary-ontology/`）。Anki の原稿 `content/cards/` はまだ無い | ○ |
 
@@ -55,13 +55,13 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す。今は `spec:check` が使う `jsonschema` と `pyyaml`）。
 - ロックファイルはすべてコミットする。
 - ポータルの `astro dev`・`astro build` が使う利用状況の送信は、根の `mise.toml` の `[env]`（`ASTRO_TELEMETRY_DISABLED=1`）で止めている。mise の外で動かすときは自分で付ける。
-- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`spec:lint`、`spec:check`、`wiki:selftest`、`portal:check`、基準実装の `wiki:test`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）、`md:lint`、`spec:lint`（`spec/wiki/openapi.yaml` の lint）、`spec:check`（`spec/wiki/` の試験データと SQL の整合）、`wiki:test <dir>`（実装の契約テスト。`<dir>` の `app.toml` を読み、起動して L0 → L2 の Hurl を当てる）、`wiki:selftest`（契約テストの期待値を Python のモデルと照合する）、`portal:check`（ポータルの `pnpm install --frozen-lockfile`・`astro check`・`astro build`・`dist/` の試験）。
+- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`spec:lint`、`spec:check`、`wiki:selftest`、`portal:check`、基準実装の `wiki:test` と `wiki:seedtest`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）、`md:lint`、`spec:lint`（`spec/wiki/openapi.yaml` の lint）、`spec:check`（`spec/wiki/` の試験データと SQL の整合）、`wiki:test <dir>`（実装の契約テスト。`<dir>` の `app.toml` を読み、起動して L0 → L2 の Hurl を当てる）、`wiki:selftest`（契約テストの期待値を Python のモデルと照合する）、`portal:check`（ポータルの `pnpm install --frozen-lockfile`・`astro check`・`astro build`・`dist/` の試験。`spec/wiki/seed.json` が今の原稿からの出力と一致することも見る）、`wiki:seedtest <dir>`（実装を `seed.json` で起動して `total` を確かめる。`check` は基準実装に対して行う）、`glossary:seed`（原稿から `spec/wiki/seed.json` を作り直す）。
 - 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node pnpm hurl npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
 - Hurl の配布のバイナリは `libxml2.so.2` を要する。`libxml2.so.16` しか無い OS（Ubuntu 26.04 など）では動かないので、その環境ではユーザーが用意する（CI の ubuntu-24.04 は動く）。
 
 ## 4. 共通お題の契約
 
-用語集 Wiki の契約（API・SQLite・画面・初期データ）は [spec/wiki/README.md](spec/wiki/README.md)（契約の版 1.0.1。正典）と、同じフォルダの `openapi.yaml`・`schema.sql`・`seed.schema.json`・`seed.test.json` にある。契約テスト（Hurl）は `spec/wiki/tests/`、実行器は `spec/wiki/run.py`、基準実装は `src/Python/wiki-stdlib/`。`app.toml` の形は README の 13。
+用語集 Wiki の契約（API・SQLite・画面・初期データ）は [spec/wiki/README.md](spec/wiki/README.md)（契約の版 1.0.1。正典）と、同じフォルダの `openapi.yaml`・`schema.sql`・`seed.schema.json`・`seed.test.json`（契約テスト用の 12 語）・`seed.json`（用語集の全語。第 2 章の出力の写し）にある。契約テスト（Hurl）は `spec/wiki/tests/`、実行器は `spec/wiki/run.py`、基準実装は `src/Python/wiki-stdlib/`。`app.toml` の形は README の 13。
 
 - 項目の名前は第 2 章に揃える（[doc/plan/README.md](doc/plan/README.md) の 7.1）。契約に入れるのは `slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`・`relations`（`broader`・`related`・`requires`・`alternative`・`implements`）だけ。第 0 章のプランの 4 章の古い名前（`title`・`reading`・`summary`・`body`・`specs`・`prerequisite`）は使わない。
 - **契約を変えたら `info.version`（`openapi.yaml`）と `spec/wiki/README.md` の版を上げ、全実装の試験をやり直す。** 上げ方は README の 12。
