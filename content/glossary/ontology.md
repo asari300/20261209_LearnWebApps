@@ -3,7 +3,7 @@ ja: "オントロジー"
 en: "Ontology"
 yomi: おんとろじー
 aliases: []
-definition: "ある分野の用語と、用語どうしの関係を、はっきりした形で定め、共有できるように整理したもの。意味を機械にも読めるようにする。"
+definition: "ある分野の語彙を、用語どうしの関係とともに形式的に定め、利用者の間で共有できるようにしたもの。"
 category: semantics
 chapters: [2]
 sources:

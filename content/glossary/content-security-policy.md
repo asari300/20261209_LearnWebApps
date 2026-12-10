@@ -3,7 +3,7 @@ ja: "コンテンツセキュリティポリシー"
 en: "Content Security Policy"
 yomi: こんてんつせきゅりてぃぽりしー
 aliases: ["CSP"]
-definition: "ページが読み込み、実行してよいスクリプトや画像などの出どころを、サイト側がブラウザーに限らせる仕組み。応答ヘッダーで指示する。"
+definition: "ページが読み込み、実行してよいスクリプトや画像などの出どころを、サイト側がブラウザーに限らせる仕組み。主に応答ヘッダーで指示する。"
 category: security
 relations:
   related: [xss]

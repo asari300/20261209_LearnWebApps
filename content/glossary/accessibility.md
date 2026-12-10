@@ -3,7 +3,7 @@ ja: "アクセシビリティ"
 en: "Web accessibility"
 yomi: あくせしびりてぃ
 aliases: ["Web アクセシビリティ", "a11y"]
-definition: "障害のある人も含め、だれもが Web を知覚し、操作し、理解し、参加できるように、サイトやツールを設計し、作ること。"
+definition: "Web サイトやツール、技術を、障害のある人が使えるように設計し、作ること。人が Web を知覚し、理解し、操作し、参加できるようにする。"
 category: ui-ux
 chapters: [15]
 sources:

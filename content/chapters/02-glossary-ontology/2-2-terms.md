@@ -19,7 +19,7 @@
 
 出典に書いてあることを、自分の言葉で言い直す。たとえば `nginx` は、nginx.org の機能の列挙（HTTP サーバー、リバースプロキシ、メール、TCP・UDP のプロキシ）を、1 文に畳んである。「高速」「軽量」のような評価は書かない。
 
-仕様の状態や版は、定義に書かない。`wcag` の定義は「2.2 版」ではなく「推奨事項をまとめた W3C の指針」で、版は出典のタイトルに出す。
+仕様の状態や版は、定義に書かない。`wcag` の定義は「2.2 版」とは書かず、「検証できる達成基準と、A・AA・AAA の適合の度合いを定める W3C の指針」と性質を書く。版は出典のタイトルに出す。
 
 ## 出典の付け方
 
@@ -34,8 +34,8 @@
 | 鍵 | 問い | 実例 |
 | --- | --- | --- |
 | `broader` | 「X は Y の一種か一部」と言えるか | `url` → `uri`、`nginx` → `web-server`、`rdf-triple` → `rdf` |
-| `requires` | X を学ぶ前に Y を知っておくか | `csrf` → `cookie`、`cors` → `same-origin-policy`、`owl` → `rdfs` |
-| `related` | 階層でも前提でもない連想か | `csrf` ↔ `xss`、`json-ld` ↔ `schema-org` |
+| `requires` | X を学ぶ前に Y を知っておくか | `csrf` → `cookie`、`cors` → `same-origin-policy`、`iri` → `uri` |
+| `related` | 階層でも前提でもない連想か | `csrf` ↔ `xss`、`json-ld` ↔ `schema-org`、`owl` ↔ `rdfs` |
 | `alternative` | 同じ目的に使える別の選択肢か | `json-ld` ↔ `turtle`、`static-site-generation` ↔ `server-side-rendering` |
 | `implements` | X は、仕様 Y を実装したソフトウェアか機能か | `nginx` → `http`、`browser` → `html`・`css`・`dom` |
 
@@ -50,4 +50,4 @@
 
 ## 見直し
 
-書いたあとで、プランの 3.10 の観点（定義・出典・`broader`・`requires`・分類）で 1 語ずつ見直し、表に残した。書いた本人の見直しでは同じ見落としをするので、別のエージェントによる見直しを、検収で行う。
+書いたあとで、プランの 3.10 の観点（定義・出典・`broader`・`requires`・分類）で 1 語ずつ見直し、表に残した。書いた本人の見直しでは同じ見落としをするので、別のエージェントにも査読してもらった。指摘の例: `http` の `requires: [tcp]` は、HTTP/3 が QUIC の上で動くので外した（`requires` は、特定の版に限らず、学習の順序として自然な前提に使う）。`web-framework` の定義は、サーバー側だけを指していたので、クライアント側も含めて広げた（下位の語 `astro` が `broader` に挙げていたため）。
