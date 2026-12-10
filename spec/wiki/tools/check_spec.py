@@ -5,6 +5,7 @@
 3. 分類の 11 個が、schema.sql・seed.schema.json・openapi.yaml で同じ
 4. schema.sql が SQLite で通り、seed.test.json を読み込んで外部キーの違反が 0 件
 5. 実装のフォルダ（src/*/*/）にある schema.sql・wiki.css の写しが、正（spec/wiki/）と同じ内容
+6. 用語集の原稿の分類（content/glossary/categories.json）が、seed.test.json の categories と同じ（id・ja・en・順）で、id が 11 個と一致
 """
 
 import json
@@ -75,6 +76,12 @@ def main() -> list[str]:
         errors.append(f"SQLite への読み込みに失敗: {e}")
     if violations:
         errors.append(f"外部キーの違反 {len(violations)} 件")
+    # 原稿の分類（第 2 章）が契約と同じか。契約を変えたら原稿の側も直す
+    manuscript = json.loads((WIKI.parent.parent / "content" / "glossary" / "categories.json").read_text())
+    if manuscript != seed["categories"]:
+        errors.append("content/glossary/categories.json が seed.test.json の categories と違う（id・ja・en・順）")
+    if {c["id"] for c in manuscript} != CATEGORIES:
+        errors.append("content/glossary/categories.json の id が分類の 11 個と違う")
     # 写しの取り忘れを見つける。実装のフォルダの名前は、正の名前（schema.sql、assets/wiki.css）の末尾と同じ
     for src in (WIKI / "schema.sql", WIKI / "assets" / "wiki.css"):
         for copy in sorted((WIKI.parent.parent / "src").glob(f"*/*/{src.name}")):

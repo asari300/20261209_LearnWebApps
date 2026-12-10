@@ -1,0 +1,57 @@
+[
+  {
+    "id": "protocol",
+    "ja": "プロトコルと通信",
+    "en": "Protocols and Communication"
+  },
+  {
+    "id": "rendering",
+    "ja": "ブラウザと描画",
+    "en": "Browsers and Rendering"
+  },
+  {
+    "id": "data-api",
+    "ja": "データと API",
+    "en": "Data and APIs"
+  },
+  {
+    "id": "framework",
+    "ja": "言語とフレームワーク",
+    "en": "Languages and Frameworks"
+  },
+  {
+    "id": "security",
+    "ja": "セキュリティと認証",
+    "en": "Security and Authentication"
+  },
+  {
+    "id": "ui-ux",
+    "ja": "UI/UX とアクセシビリティ",
+    "en": "UI/UX and Accessibility"
+  },
+  {
+    "id": "dev-process",
+    "ja": "開発の流れとテスト",
+    "en": "Development Process and Testing"
+  },
+  {
+    "id": "infrastructure",
+    "ja": "サーバ・コンテナ・クラウド",
+    "en": "Servers, Containers and Cloud"
+  },
+  {
+    "id": "hardware",
+    "ja": "ハードウェア",
+    "en": "Hardware"
+  },
+  {
+    "id": "ai",
+    "ja": "LLM とエージェント",
+    "en": "LLMs and Agents"
+  },
+  {
+    "id": "semantics",
+    "ja": "意味とオントロジー",
+    "en": "Semantics and Ontology"
+  }
+]

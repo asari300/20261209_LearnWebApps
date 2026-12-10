@@ -58,7 +58,7 @@
 | `alternative` | 代替 | 代替 | 同じ目的に使える別の選択肢。対称 | `lwa:alternative`（`skos:related` の下位） |
 | `implements` | 仕様 | 実装 | X は仕様 Y を実装したソフトウェアか機能 | `lwa:implements` / `lwa:implementedBy`（`owl:inverseOf`） |
 
-検査（`validate.ts`、ビルドで throw）: 参照先が存在する、自分自身を指さない、`broader` と `requires` に閉路が無い、`related` と `broader` の推移閉包が重ならない（SKOS の整合条件）、`ja`・`en` が正規化後に重複しない。`aliases` の重複は警告として一覧を出すだけにする（同名異義があるため）。
+検査（`validate.ts`、ビルドで throw）: 参照先が存在する、自分自身を指さない、`broader` と `requires` に閉路が無い、`related` と `broader` の推移閉包が重ならない（SKOS の整合条件）、`ja`・`en` が正規化後に重複しない。`aliases` の重複（別名どうし、別名と他の語の `ja`・`en`）は、S008 で警告から違反に改めた（同名異義の語は片方の別名から外し、分野で修飾した別の slug にする）。対称の `related`・`alternative` を両側に書くのは違反にしない（出力で `from < to` にまとめる）。
 
 ### 3.3 分類（最上位、11 個で固定）
 
@@ -135,7 +135,7 @@ const glossary = defineCollection({
 });
 ```
 
-分類の一覧を画面で引くときは、同じ JSON を `file()` ローダーの別コレクションにせず、そのまま import して使う。`reference()` は参照先の存在をビルド時には確かめない（公式の文書では「`getEntry()` か `getEntries()` を呼んだときに検証する」）。そこで `validate.ts` が全語の参照を `getEntries()` で解決し、`undefined` が 1 つでもあれば throw する。Wiki の索引ページと `seed.json` のエンドポイントの両方がこれを呼ぶので、参照切れは `pnpm build` で必ず落ちる。
+分類の一覧を画面で引くときは、同じ JSON を `file()` ローダーの別コレクションにせず、そのまま import して使う。`reference()` は参照先の存在をビルド時には確かめない（公式の文書では「`getEntry()` か `getEntries()` を呼んだときに検証する」）。そこで `validate.ts` が全語の参照を検査し、違反が 1 件でもあれば throw する。**S008 で次のように変えた**: `reference()` は使わず、関係を slug の文字列の配列にした（`schema.ts` を `astro:content` に依存させず、Node の試験で読むため）。`validate.ts` は Astro に依存しない関数で、`content.config.ts` の `glob` ローダーを包んだ読み込みの中で全語に対して 1 度呼ばれる（`getEntries()` は使わない）ので、参照切れは `astro build` と `astro check` で必ず落ちる。
 
 ### 3.7 機械可読な出力
 
@@ -200,7 +200,7 @@ cards:
 
 ## 9. 前提と環境
 
-- 要るもの（すべて手元にある）: node 24、pnpm、uv。足すのは portal の devDependency の `jsonld`（JSON-LD を展開して N-Quads にできるかのテスト用）だけ。SPARQL は `uv run --with pyoxigraph scripts/glossary/sparql.py`（インメモリ。常駐しない）。RAM 7 GB でも、600 語規模の Astro のビルドと pyoxigraph は軽い。
+- 要るもの（すべて手元にある）: node 24、pnpm、uv。S008 で portal の devDependency に `yaml`（試験が fixtures の frontmatter を読む）と `@types/node`（`content.config.ts` の `process.env`）を足した。このあと足すのは portal の devDependency の `jsonld`（JSON-LD を展開して N-Quads にできるかのテスト用）だけ。SPARQL は `uv run --with pyoxigraph scripts/glossary/sparql.py`（インメモリ。常駐しない）。RAM 7 GB でも、600 語規模の Astro のビルドと pyoxigraph は軽い。
 - **エージェントができること**: 上のすべて。外部の URL の確認は読み取りだけ。
 - **ユーザーが行うこと**: なし（公開先の IRI を決めることだけ。13 節）。
 
@@ -231,7 +231,7 @@ cards:
 
 ## 13. リスクと未決事項
 
-- Astro 7 で `glob` の `base` に portal の外（`../../../content/`）を指したとき、dev サーバーの `fs.allow` に掛かるか【未確認】。セッション 1 の最初に確かめ、だめなら Vite の `server.fs.allow` に足す。`reference()` が参照切れをビルド時に落とさないことは公式の文書の記述から読んだが、Astro 7 での実際の動きは未検証。3.6 の `validate.ts` で補うので、どちらでも成り立つ。
+- Astro 7 で `glob` の `base` に portal の外（`../../../content/`）を指したとき、dev サーバーの `fs.allow` に掛かるか。S008 で、build と check は通り、dev は起動して `/` が 200 を返すことを確かめた。原稿の本文を dev のページで描くところは【未確認】（2.3 で確かめ、だめなら Vite の `server.fs.allow` に足す）。`reference()` が参照切れをビルド時に落とさないことは公式の文書の記述から読んだが、Astro 7 での実際の動きは未検証。3.6 の `validate.ts` で補うので、どちらでも成り立つ。
 - ユーザーに聞くこと:
   1. ポータルを公開する場合のドメイン（JSON-LD の `@id` の基になる）。決まるまで `http://localhost:4321` で出す。
   2. 定義は日本語だけでよいか（英語の定義も要るなら `definitionEn` を足す）。
