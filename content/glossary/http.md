@@ -3,7 +3,7 @@ ja: HTTP
 en: Hypertext Transfer Protocol
 yomi: えいちてぃーてぃーぴー
 aliases: [ハイパーテキスト転送プロトコル]
-definition: ブラウザーとサーバーがリクエストとレスポンスをやり取りするための、Web の基本となるプロトコル。
+definition: クライアントとサーバーがリクエストとレスポンスをやり取りするための、Web の基本となるプロトコル。
 category: protocol
 chapters: [4]
 sources:
