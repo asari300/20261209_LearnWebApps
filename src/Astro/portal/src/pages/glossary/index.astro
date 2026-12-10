@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import categories from '../../../../../../content/glossary/categories.json';
+import TermList from '../../components/TermList.astro';
+import { groupByAbc, groupByCategory, groupByKana } from '../../glossary/groups.ts';
+import Base from '../../layouts/Base.astro';
+
+const terms = (await getCollection('glossary')).map((e) => ({ slug: e.id, ...e.data }));
+const kana = groupByKana(terms), abc = groupByAbc(terms), byCategory = groupByCategory(terms, categories);
+---
+
+<Base title="用語集" description={`Web アプリの用語 ${terms.length} 語を、五十音・ABC・分類から引ける用語集。`}>
+  <h1>用語集</h1>
+  <p>{terms.length} 語。各ページで、定義・出典・関係のある語を読める。JavaScript なしで使える（3 つの見方を同じページに並べている）。</p>
+  <nav aria-label="見方">
+    <ul class="inline">
+      <li><a href="#gojuon">五十音</a></li>
+      <li><a href="#abc">ABC</a></li>
+      <li><a href="#category">分類</a></li>
+    </ul>
+  </nav>
+
+  <section aria-labelledby="gojuon">
+    <h2 id="gojuon">五十音</h2>
+    <nav aria-label="五十音の行">
+      <ul class="inline">{kana.map(({ group }) => <li><a href={`#gojuon-${group.id}`}>{group.label}</a></li>)}</ul>
+    </nav>
+    {kana.map(({ group, items }) => (
+      <section aria-labelledby={`gojuon-${group.id}`}>
+        <h3 id={`gojuon-${group.id}`}>{group.label}</h3>
+        <TermList items={items} />
+      </section>
+    ))}
+  </section>
+
+  <section aria-labelledby="abc">
+    <h2 id="abc">ABC</h2>
+    <p>英語名の 1 文字目で分ける。英字でないものは「#」。</p>
+    <nav aria-label="ABC の文字">
+      <ul class="inline">{abc.map(({ group }) => <li><a href={`#abc-${group.id}`}>{group.label}</a></li>)}</ul>
+    </nav>
+    {abc.map(({ group, items }) => (
+      <section aria-labelledby={`abc-${group.id}`}>
+        <h3 id={`abc-${group.id}`}>{group.label}</h3>
+        <TermList items={items} by="en" />
+      </section>
+    ))}
+  </section>
+
+  <section aria-labelledby="category">
+    <h2 id="category">分類</h2>
+    <nav aria-label="分類の一覧">
+      <ul class="inline">{byCategory.map(({ category }) => <li><a href={`#category-${category.id}`}>{category.ja}</a></li>)}</ul>
+    </nav>
+    {byCategory.map(({ category, items }) => (
+      <section aria-labelledby={`category-${category.id}`}>
+        <h3 id={`category-${category.id}`}>{category.ja}（<span lang="en">{category.en}</span>）</h3>
+        <TermList items={items} />
+      </section>
+    ))}
+  </section>
+</Base>

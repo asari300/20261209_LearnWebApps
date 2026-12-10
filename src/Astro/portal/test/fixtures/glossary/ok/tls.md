@@ -11,3 +11,7 @@ chapters: [4, 18]
 sources:
   - { title: テスト用の出典, url: "https://example.com/spec", checked: 2026-12-10 }
 ---
+
+# 試験用の本文
+
+Markdown の本文は、詳細ページの「解説」に描かれる。

@@ -1,0 +1,93 @@
+---
+import { getCollection, render } from 'astro:content';
+import categories from '../../../../../../content/glossary/categories.json';
+import Neighborhood from '../../components/Neighborhood.astro';
+import TermLink from '../../components/TermLink.astro';
+import { buildJsonLd, termJsonLd } from '../../glossary/jsonld.ts';
+import { langOf } from '../../glossary/lang.ts';
+import { KEYS, LABELS, deriveRelations, type RelationKey } from '../../glossary/relations.ts';
+import { buildSeed } from '../../glossary/seed.ts';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('glossary');
+  const terms = entries.map((e) => ({ slug: e.id, ...e.data }));
+  const derived = deriveRelations(terms);
+  const names = Object.fromEntries(terms.map((t) => [t.slug, t.ja]));
+  // JSON-LD は /glossary/terms.jsonld と同じ関数・同じ入力から作る（1 度だけ）
+  const doc = buildJsonLd(buildSeed(entries.map((e) => ({ slug: e.id, data: e.data })), categories), import.meta.env.SITE);
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, derived: derived.get(entry.id)!, names, jsonld: termJsonLd(doc, entry.id) },
+  }));
+}
+
+const { entry, derived, names, jsonld } = Astro.props;
+const t = entry.data;
+const category = categories.find((c) => c.id === t.category)!;
+const Body = entry.body?.trim() ? (await render(entry)).Content : undefined;
+// 保存する向き（5 種）と、ほかの語の記述から導いた逆向き（3 種）。空の種類は出さない
+const groups = ([
+  { heading: 'この語から見た関係', keys: ['broader', 'related', 'requires', 'alternative', 'implements'] },
+  { heading: '逆向きの関係（ほかの語の記述から導いた）', keys: ['narrower', 'required_by', 'implemented_by'] },
+] as { heading: string; keys: RelationKey[] }[]).map((g) => ({ ...g, keys: g.keys.filter((k) => derived[k].length) })).filter((g) => g.keys.length);
+const hasRelations = KEYS.some((k) => derived[k].length);
+// </script> で閉じられないよう < を escape する（JSON としては同じ値）
+const ld = JSON.stringify(jsonld).replace(/</g, '\\u003c');
+---
+
+<Base title={`${t.ja} - 用語集`} description={t.definition}>
+  <nav aria-label="パンくず"><a href="/glossary/">用語集</a> &gt; <span aria-current="page">{t.ja}</span></nav>
+  <h1 lang={langOf(t.ja)}>{t.ja}</h1>
+  <dl class="meta">
+    <dt>英語名</dt><dd lang="en">{t.en}</dd>
+    <dt>読み</dt><dd>{t.yomi}</dd>
+    {t.aliases.length > 0 && <><dt>別名</dt><dd>{t.aliases.map((a, i) => <>{i > 0 && '、'}<span lang={langOf(a)}>{a}</span></>)}</dd></>}
+    <dt>分類</dt><dd><a href={`/glossary/#category-${category.id}`}>{category.ja}</a></dd>
+  </dl>
+
+  <h2>定義</h2>
+  <p>{t.definition}</p>
+
+  {Body && <section aria-label="解説"><Body /></section>}
+
+  <h2>関係</h2>
+  {!hasRelations && <p>つながる語はまだ無い。</p>}
+  {groups.map((g) => (
+    <>
+      <h3>{g.heading}</h3>
+      <dl class="relations">
+        {g.keys.map((k) => (
+          <>
+            <dt>{LABELS[k].label}</dt>
+            <dd>
+              <ul data-rel={k} class="inline">
+                {derived[k].map((s) => <li><TermLink slug={s} name={names[s]} /></li>)}
+              </ul>
+            </dd>
+          </>
+        ))}
+      </dl>
+    </>
+  ))}
+
+  {hasRelations && (
+    <>
+      <h2>近傍の図</h2>
+      <p>この語と、関係でつながる語。線の色・形と、点のそばの文字が、関係の種類を表す。同じ内容は上の「関係」に文字で書いてある。</p>
+      <Neighborhood center={t.ja} derived={derived} names={names} />
+    </>
+  )}
+
+  <h2>出てくる章</h2>
+  <p>{t.chapters.map((n) => `第 ${n} 章`).join('、')}</p>
+
+  <h2>出典</h2>
+  <ul>
+    {t.sources.map((s) => (
+      <li><a href={s.url}>{s.title}</a>（確認日 <time datetime={s.checked.toISOString().slice(0, 10)}>{s.checked.toISOString().slice(0, 10)}</time>）</li>
+    ))}
+  </ul>
+
+  <script type="application/ld+json" set:html={ld} />
+</Base>

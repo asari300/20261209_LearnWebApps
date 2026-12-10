@@ -21,3 +21,41 @@ header, footer { padding: 0.5rem 0; }
 header { border-bottom: 1px solid var(--fg); }
 footer { border-top: 1px solid var(--fg); font-size: 0.875rem; }
 .error { color: var(--err); }
+
+/* ページ内リンクとヘッダー */
+.skip-link { position: absolute; left: -999px; }
+.skip-link:focus { left: 0.5rem; top: 0.5rem; background: var(--bg); padding: 0.25rem 0.5rem; }
+header nav { display: flex; gap: 1rem; }
+ul.inline { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; list-style: none; padding: 0; }
+ul.terms { columns: 16rem; padding-left: 1.25rem; }
+.sub { font-size: 0.875rem; }
+dl.meta, dl.relations { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+dl.meta dd, dl.relations dd { margin: 0; }
+dl.relations ul { margin: 0; }
+
+/* 近傍の図: 種類は、色・線の形・点のそばの文字の 3 つで区別する（色だけに頼らない） */
+:root {
+  --rel-broader: #0b5cad; --rel-narrower: #5a32a3; --rel-related: #1a7f37; --rel-requires: #a04a00;
+  --rel-required_by: #a40e26; --rel-alternative: #0e7490; --rel-implements: #6b5200; --rel-implemented_by: #7a3b8f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rel-broader: #58a6ff; --rel-narrower: #b392f0; --rel-related: #56d364; --rel-requires: #f0883e;
+    --rel-required_by: #ff7b72; --rel-alternative: #39c5cf; --rel-implements: #d4a72c; --rel-implemented_by: #e08cf0;
+  }
+}
+.neighborhood { width: 100%; height: auto; }
+.neighborhood .rel { stroke-width: 2.5; }
+.neighborhood .rel-broader { stroke: var(--rel-broader); fill: var(--rel-broader); }
+.neighborhood .rel-narrower { stroke: var(--rel-narrower); fill: var(--rel-narrower); stroke-dasharray: 10 5; }
+.neighborhood .rel-related { stroke: var(--rel-related); fill: var(--rel-related); stroke-dasharray: 2 5; stroke-linecap: round; }
+.neighborhood .rel-requires { stroke: var(--rel-requires); fill: var(--rel-requires); stroke-dasharray: 14 4 2 4; }
+.neighborhood .rel-required_by { stroke: var(--rel-required_by); fill: var(--rel-required_by); stroke-dasharray: 6 3 6 3 2 3; }
+.neighborhood .rel-alternative { stroke: var(--rel-alternative); fill: var(--rel-alternative); stroke-dasharray: 4 4; }
+.neighborhood .rel-implements { stroke: var(--rel-implements); fill: var(--rel-implements); stroke-dasharray: 16 3 3 3 3 3; }
+.neighborhood .rel-implemented_by { stroke: var(--rel-implemented_by); fill: var(--rel-implemented_by); stroke-dasharray: 8 3 2 3; }
+.neighborhood .dot { stroke: none; }
+.neighborhood .center { fill: var(--fg); }
+.neighborhood text { fill: var(--fg); font: 17px system-ui, sans-serif; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+.neighborhood .center-name { font-weight: 700; }
+.neighborhood text.tag { font-size: 14px; stroke: var(--bg); }

@@ -37,7 +37,7 @@
 | 1.2 content collections | `src/content.config.ts`（`glossary`・`chapters`・`showcase`）、`src/lib/relations.ts`（参照の検査。純粋な関数）、`test/fixtures/content/` | `glob({ base, pattern })`、`astro/zod` のスキーマ、`reference()`、`getCollection`・`getEntry`・`render`。`reference()` の存在確認は実行時にしか行われないので、自前の検査で止める | astro 7.4.14（`astro:content`、`astro/loaders`） |
 | 1.3 ギャラリーと達成度 | `src/components/Card.astro`・`StatusBadge.astro`・`Progress.astro`、`scripts/shoot.py`（サムネイル撮影） | 静的な HTML だけで作る一覧、`image()` スキーマと `<Image />` による画像の最適化、ビルド時の集計 | astro 7.4.14、Python の playwright 1.65.3（uv） |
 | 1.4 島と混在 | `src/islands/GalleryFilter.svelte`（絞り込み）、`src/islands/CopyCommand.tsx`（React。起動のコマンドの複写）、`src/pages/lab/directives.astro`、`src/components/IslandFrame.astro`、`src/components/DevEmbed.astro` | client ディレクティブ 5 種の比較、Svelte と React の混在、島どうしの状態の共有（nanostores は使わず `CustomEvent` で足りる範囲に留める）、`client:only` が要る場面（WebGL） | @astrojs/svelte 9.1.6・svelte 5.60.2、@astrojs/react 7.1.9・react 19.3.1 |
-| 1.5 Wiki・章・検索 | `src/pages/wiki/index.astro`・`wiki/[slug].astro`、`src/pages/chapters/[slug].astro`、`src/pages/search.astro`、`<ClientRouter />` | 動的ルートと `getStaticPaths`、JSON-LD（`DefinedTerm`・`DefinedTermSet`）、Pagefind の後処理、View Transitions（`transition:name`・`transition:persist`） | pagefind 1.6.0（CLI。Component UI は 1.5.0 から）、`astro:transitions` |
+| 1.5 Wiki・章・検索（**Wiki のページの分は S011 で第 2 章の 2.3 が作った。URL は `/glossary/`。README 7.4**） | ~~`src/pages/wiki/index.astro`・`wiki/[slug].astro`~~ → `src/pages/glossary/`、`src/pages/chapters/[slug].astro`、`src/pages/search.astro`、`<ClientRouter />` | 動的ルートと `getStaticPaths`、JSON-LD（`DefinedTerm`・`DefinedTermSet`）、Pagefind の後処理、View Transitions（`transition:name`・`transition:persist`） | pagefind 1.6.0（CLI。Component UI は 1.5.0 から）、`astro:transitions` |
 | 1.6 SSR・アダプタ・アクション | `src/pages/lab/ssr.astro`（`export const prerender = false`）、`src/actions/index.ts`（`markRead`）、`src/pages/lab/actions.astro` | `output: 'static'` のまま一部だけ要求時に描く、アダプタの役割、`defineAction({ accept: 'form', input, handler })` と入力の検証、Cookie への保存 | @astrojs/node 11.1.15（peer は astro `^7.2.1`） |
 
 ### 3.1 置き場所と設定の決まり
@@ -80,7 +80,7 @@
 ## 4. 共通お題との関係
 
 - ポータル自身は共通お題の実装ではない。ただし L0 の約束に合わせて `/healthz`（静的なテキスト `ok`）とトップのフレームワーク名（Astro）を出し、契約テストの L0 だけを当てられるようにする。
-- L1（読む）の Wiki のページを、各実装と同じ URL の形（`/wiki/`、`/wiki/<slug>/`）で静的に出す。各実装と見比べる「基準の見た目」になる。
+- L1（読む）の Wiki のページを、静的に出す。URL は `/glossary/`、`/glossary/<slug>/`（S011 の裁定。当初の `/wiki/` は使わない。README 7.4）。各実装と見比べる「基準の見た目」になる。
 - 各実装は `content/showcase/wiki-<framework>.yaml` を足すだけでギャラリーに載る。`level` は契約テストの結果から書く（17 章に依頼）。
 
 ## 5. ポータルへの載せ方
@@ -178,7 +178,7 @@ slug と日本語名（30 個）:
 - `pnpm install --frozen-lockfile && pnpm check && pnpm build` が終了コード 0。`astro check` の error が 0 件。
 - `pnpm test` が通る。少なくとも `relations.ts`（参照切れを全件まとめて返す、自己参照・重複の検出）、`showcase` の集計（達成度の割合）、URL の許可（`localhost` 以外を拒む）の試験がある。
 - `test/fixtures/content/` に壊れた参照を 1 つ入れた版で `pnpm build` が 0 以外で終わる（試験の中で `PORTAL_CONTENT_DIR` を差し替えて確かめる）。
-- `dist/client/pagefind/pagefind.js` が存在する。`dist/client/wiki/<slug>/index.html` に `"@type":"DefinedTerm"` の JSON-LD がある。
+- `dist/client/pagefind/pagefind.js` が存在する。`dist/glossary/<slug>/index.html`（当初の `dist/client/wiki/` から読み替え）に `"@type":"DefinedTerm"` の JSON-LD がある（S011 で試験を足した）。
 - ビルド後の内部リンクの切れが 0 件（`test/links.test.mjs` が `dist/client/**/*.html` の `href` を数える）。
 - `pnpm preview` を起こし、`uv run pytest tests/` の Playwright の試験が通る: トップにカードが 1 枚以上、絞り込みで枚数が減る、`/search` で用語が 1 件以上出る、`/lab/actions` のフォーム送信で Cookie が付く、`/healthz` が `ok`。
 - markdownlint が `content/chapters/01-astro-portal/` で警告 0 件。カードの検証の ERROR が 0 件（第 3 章の検証器）。

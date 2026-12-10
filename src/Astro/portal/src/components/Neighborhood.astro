@@ -1,0 +1,29 @@
+---
+// 1 段の近傍の静的 SVG。座標はビルド時に計算する（src/glossary/neighborhood.ts）。種類は、色・線の形・文字の 3 つで区別する。
+import { H, W, describeNeighborhood, layoutNeighborhood } from '../glossary/neighborhood.ts';
+import { LABELS, type Derived } from '../glossary/relations.ts';
+
+interface Props { center: string; derived: Derived; names: Record<string, string> }
+const { center, derived, names } = Astro.props;
+const nameOf = (slug: string) => names[slug];
+const { nodes, center: c } = layoutNeighborhood(derived, nameOf);
+const desc = describeNeighborhood(center, derived, nameOf);
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="nb-title nb-desc" class="neighborhood">
+  <title id="nb-title">「{center}」の近傍の図</title>
+  <desc id="nb-desc">{desc}</desc>
+  {nodes.map((n) => (
+    <line x1={c.x} y1={c.y} x2={n.x} y2={n.y} class={`rel rel-${n.kinds[0]}`} />
+  ))}
+  {nodes.map((n) => (
+    <g>
+      <title>{n.name}（{n.kinds.map((k) => LABELS[k].short).join('・')}）</title>
+      <circle cx={n.x} cy={n.y} r="6" class={`dot rel-${n.kinds[0]}`} />
+      <text x={n.x + (n.anchor === 'start' ? 12 : n.anchor === 'end' ? -12 : 0)} y={n.y + n.dy} text-anchor={n.anchor} class="name">{n.label}</text>
+      <text x={n.x + (n.anchor === 'start' ? 12 : n.anchor === 'end' ? -12 : 0)} y={n.y + n.dy + 18} text-anchor={n.anchor} class="tag">{n.kinds.map((k) => LABELS[k].short).join('・')}</text>
+    </g>
+  ))}
+  <circle cx={c.x} cy={c.y} r="9" class="center" />
+  <text x={c.x} y={c.y + 30} text-anchor="middle" class="name center-name">{center}</text>
+</svg>

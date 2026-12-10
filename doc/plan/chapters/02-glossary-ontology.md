@@ -142,13 +142,15 @@ const glossary = defineCollection({
 - `/glossary/seed.json`（Astro の静的エンドポイント。検査を通った後でしか出ない）。`pnpm glossary:seed` で `spec/wiki/seed.json` に複製する（S010 で実装。複製が今の原稿の出力と一致することは `pnpm test` が見る）。差分が安定するよう、時刻は入れず、slug 順に並べる。
 - 形: `{ "version": 1, "categories": [{id, ja, en}], "terms": [{slug, ja, en, yomi, aliases, definition, category, chapters, sources}], "relations": [{from, type, to}] }`。`relations` は保存する 5 種だけ。対称の `related` と `alternative` は `from < to` に揃えて 1 行にする。
 - SQLite の案（第 0 章へ提案。契約 1.0.1 で、`aliases` を別表にするなど、少し変えて採られた。正は `spec/wiki/schema.sql`）: `categories(id, ja, en)`、`terms(slug PK, ja, en, yomi, definition, category, aliases_json, chapters_json, sources_json)`、`relations(from_slug, type, to_slug, PK 3 列)`。逆向きと対称は問い合わせで導く。
-- `/glossary/terms.jsonld`: `DefinedTermSet` 1 つに `hasDefinedTerm` で全語。各語は `"@type": ["DefinedTerm", "skos:Concept"]`、`termCode` に slug、`name` に `ja`（`@language: ja`）と `en`、`alternateName`、`description`、`inDefinedTermSet`、`skos:broader` などの関係。`@id` は `<site>/glossary/<slug>/`（`site` は Astro の設定。未定の間は `http://localhost:4321`）。詳細ページにも同じ 1 語分を `<script type="application/ld+json">` で埋める。S010 の実装は `@graph` に、集合・分類 11 個（`skos:ConceptScheme`）・語・自前の語彙の宣言（`lwa:`）を並べる形で、5 種の関係の対応づけは [2.4 の解説](../../../content/chapters/02-glossary-ontology/2-4-export.md)にある（詳細ページへの埋め込みは 2.3）。
+- `/glossary/terms.jsonld`: `DefinedTermSet` 1 つに `hasDefinedTerm` で全語。各語は `"@type": ["DefinedTerm", "skos:Concept"]`、`termCode` に slug、`name` に `ja`（`@language: ja`）と `en`、`alternateName`、`description`、`inDefinedTermSet`、`skos:broader` などの関係。`@id` は `<site>/glossary/<slug>/`（`site` は Astro の設定。未定の間は `http://localhost:4321`）。詳細ページにも同じ 1 語分を `<script type="application/ld+json">` で埋める。S010 の実装は `@graph` に、集合・分類 11 個（`skos:ConceptScheme`）・語・自前の語彙の宣言（`lwa:`）を並べる形で、5 種の関係の対応づけは [2.4 の解説](../../../content/chapters/02-glossary-ontology/2-4-export.md)にある（詳細ページへの埋め込みは 2.3 の S011 で実装。`termJsonLd()` が同じ `@graph` からその語の節を取り出す）。
 
 ### 3.8 Wiki の画面
 
-- `/glossary/`: 索引を 3 つのタブ（五十音・ABC・分類）。五十音は `yomi` の 1 文字目で「あかさたなはまやらわ」の行に分け、`Intl.Collator('ja')` で並べる。ABC は `en` の 1 文字目、英字以外は「#」。分類は `categories.json` の順。
-- `/glossary/<slug>/`: 名前・読み・別名・定義・出典、関係（7 種の表示に分けて並べる）、逆リンク（この語を指す関係と、`chapters` の章ページへのリンク）、1 段の近傍を円周に置いた静的 SVG（依存を足さず、ビルド時に座標を計算する）。
-- 検索は第 1 章のポータルの方式に合わせる（3.4 の正規化を使う）。
+- `/glossary/`: 索引を 3 つの見方（五十音・ABC・分類）。五十音は `yomi` の 1 文字目で「あかさたなはまやらわ」の行に分け、`Intl.Collator('ja')` で並べる。ABC は `en` の 1 文字目、英字以外は「#」。分類は `categories.json` の順。**S011 で、タブでなく、JavaScript なしで読める 3 つの節を 1 ページに並べ、ページ内リンクで飛ぶ形にした**（島は使わない）。
+- `/glossary/<slug>/`: 名前・読み・別名・定義・出典、関係（保存する 5 種と、導いた逆向き 3 種。契約 4.1 の 8 個の鍵と同じ。空の種類は出さない）、`chapters`（章のページが出来るまでは番号の表示だけ）、1 段の近傍を円周に置いた静的 SVG、その語 1 つ分の JSON-LD。逆向きは `src/glossary/relations.ts` が導く。**原稿の本文（Markdown）があれば「解説」として描く（今は 63 語とも空）**。
+- 分類の IRI（`/glossary/category/<id>/`）のページは作らない。索引の分類の節（`/glossary/#category-<id>`）へのページ内リンクで足りるため。JSON-LD の分類の IRI は、引いても何も返らないまま（IRI は名前であって取得先ではない）。
+- 検索は第 1 章のポータルの方式に合わせる（3.4 の正規化を使う）。S011 では作っていない。
+- 解説は [2.3 の下書き](../../../content/chapters/02-glossary-ontology/2-3-pages.md)。
 
 ### 3.9 初期の語と候補の取り込み
 

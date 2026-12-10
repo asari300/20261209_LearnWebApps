@@ -1,0 +1,17 @@
+---
+// 索引の 1 群ぶんの語の並び。by の名前をリンクにし、もう一方の名前を括弧で添える
+import { langOf } from '../glossary/lang.ts';
+import TermLink from './TermLink.astro';
+
+interface Props { items: { slug: string; ja: string; en: string }[]; by?: 'ja' | 'en' }
+const { items, by = 'ja' } = Astro.props;
+const other = by === 'ja' ? 'en' : 'ja';
+---
+
+{items.length === 0 ? <p>この分類の用語はまだ無い。</p> : (
+  <ul class="terms">
+    {items.map((t) => (
+      <li><TermLink slug={t.slug} name={t[by]} />{t[other] !== t[by] && <span class="sub">（<span lang={langOf(t[other]) ?? (other === 'en' ? 'en' : undefined)}>{t[other]}</span>）</span>}</li>
+    ))}
+  </ul>
+)}
