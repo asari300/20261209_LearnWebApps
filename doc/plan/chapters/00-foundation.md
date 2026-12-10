@@ -23,7 +23,7 @@
 | --- | --- | --- | --- |
 | 0.1 規約とモノレポ | `CLAUDE.md`、`.claude/skills/{start-session,finish-session}/SKILL.md`、`log/work/_TEMPLATE.md`、雛形の整理 | モノレポの構成、worktree、作業記録 | git、Claude Code のスキル |
 | 0.2 版の固定 | `mise.toml`・`mise.lock`、根の `pyproject.toml`・`uv.lock`、`.markdownlint-cli2.jsonc`、`mise run check` | ツールとロックファイルの分担 | mise 2026.12.6（手元 2026.10.13）、uv 0.13.13、Python 3.15.2、Node 26.15.0 LTS、pnpm 12.28.0、markdownlint-cli2 0.24.2 |
-| 0.3 共通お題の契約 | `spec/wiki/{README.md,openapi.yaml,schema.sql,seed.schema.json,seed.test.json}` と `spec/wiki/tools/build_seed.py` | OpenAPI、RFC 9457、SQLite の STRICT テーブル | OpenAPI 3.2.1、@redocly/cli 2.88.0、SQLite 3.53.4 |
+| 0.3 共通お題の契約 | `spec/wiki/{README.md,openapi.yaml,schema.sql,seed.schema.json,seed.test.json,assets/wiki.css}` と、整合の検査 `spec/wiki/tools/check_spec.py`（`build_seed.py` は作らない。README 7.1） | OpenAPI、RFC 9457、SQLite の STRICT テーブル | OpenAPI 3.2.1、@redocly/cli 2.88.0、SQLite 3.53.4 |
 | 0.4 契約テストと基準実装 | `spec/wiki/tests/*.hurl`、`spec/wiki/run.py`、`src/Python/wiki-stdlib/` | 契約テスト、CSRF、PRG、LIKE のエスケープ | Hurl 8.1.0、Python 標準の `wsgiref`・`sqlite3` |
 | 0.5 サムネイル・メタ情報・CI | `spec/wiki/run.py` の `thumb`・`index`、`.github/scripts/ci_plan.py`、`.github/workflows/ci.yml`（手動起動だけ） | ヘッドレスブラウザ、差分検査 | Playwright（PyPI）1.65.3 |
 
@@ -60,10 +60,10 @@ CLAUDE.md の章立て。GlobeMode の 7 章から、Rust の crate・MSL・Rumo
 
 | タスク | 中身 | 作る節 |
 | --- | --- | --- |
-| `check` | `md:lint`、`spec:lint`、`python3 -I spec/wiki/run.py selftest`、`uv sync --locked` | 0.2（後の節で行を足す） |
+| `check` | `md:lint`、`spec:lint`、`spec:check`、`python3 -I spec/wiki/run.py selftest`、`uv sync --locked` | 0.2（後の節で行を足す） |
 | `md:lint` | `markdownlint-cli2 "**/*.md" "#**/node_modules" "#.git-worktree"` | 0.2 |
 | `spec:lint` | `redocly lint spec/wiki/openapi.yaml` | 0.3 |
-| `spec:seed` | `uv run spec/wiki/tools/build_seed.py`（`content/glossary/` → `spec/wiki/seed.json`） | 0.3 |
+| `spec:check` | `uv run --locked python -I spec/wiki/tools/check_spec.py`（`seed.test.json`・`schema.sql`・分類の整合）。`spec:seed` は作らない（`seed.json` は第 2 章が作る） | 0.3 |
 | `wiki:test <dir>` | `python3 -I spec/wiki/run.py test <dir>` | 0.4 |
 | `wiki:thumb <dir>`・`wiki:index` | `uv run spec/wiki/run.py thumb <dir>`・`index` | 0.5 |
 | `wiki:all` | 全実装を 1 個ずつ順に `test`（同時に 1 個だけ動かす） | 0.5 |
@@ -72,6 +72,8 @@ CLAUDE.md の章立て。GlobeMode の 7 章から、Rust の crate・MSL・Rumo
 ## 4. 共通お題との関係
 
 この章が契約の持ち主。正典は `spec/wiki/README.md`（下の要約を詳しくしたもの）と `openapi.yaml`。契約の版は `1.0.0` から始める。
+
+**4 章の項目名は古い。S004 で作った `spec/wiki/README.md` が、README 7.1 に揃えた名前（`ja`・`en`・`yomi`・`definition`・`category`・`relations` の 5 種。`body`・`specs` は無い）で書き直したもの。食い違いは `spec/wiki/README.md` を正とする。**
 
 ### 4.1 起動の約束と URL
 

@@ -5,14 +5,23 @@ lockfile = true                   # 解決した正確な版を mise.lock に記
 uv = "0.13.13"                    # Python 本体と依存は uv が管理する（Python は mise に入れない）
 node = "26"                       # LTS。解決した版は mise.lock
 "npm:markdownlint-cli2" = "0.24.2"
+"npm:@redocly/cli" = "2.89.0"
 
 [tasks."md:lint"]
 description = "Markdown の lint（markdownlint-cli2）"
 run = 'markdownlint-cli2 "**/*.md" "#**/node_modules" "#.git-worktree"'
 
+[tasks."spec:lint"]
+description = "共通お題の OpenAPI の lint（redocly。error が 0 件）"
+run = "redocly lint spec/wiki/openapi.yaml"
+
+[tasks."spec:check"]
+description = "共通お題の seed.test.json・schema.sql・分類の整合（spec/wiki/tools/check_spec.py）"
+run = "uv run --locked python -I spec/wiki/tools/check_spec.py"
+
 [tasks.check]
-description = "md:lint、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
-depends = ["md:lint"]
+description = "md:lint、spec:lint、spec:check、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
+depends = ["md:lint", "spec:lint", "spec:check"]
 run = [
   "uv sync --locked",
   "python3 -I .claude/hooks/test_save_session_log.py",

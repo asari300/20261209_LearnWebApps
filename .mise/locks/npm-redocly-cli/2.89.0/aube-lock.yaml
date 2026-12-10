@@ -1,0 +1,24 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@redocly/cli':
+        specifier: 2.89.0
+        version: 2.89.0
+
+packages:
+
+  '@redocly/cli@2.89.0':
+    resolution: {integrity: sha512-d8JzgssGgEisa+BXe0gTy0L34bthf8Ijpdhn0JPZoCuAP+sw1M0wFL/ErgxqkVXnSOfGgJGo3uHkUEZ0Jg1C7w==}
+    engines: {node: '>=22.13.0', npm: '>=10'}
+    hasBin: true
+
+snapshots:
+
+  '@redocly/cli@2.89.0': {}

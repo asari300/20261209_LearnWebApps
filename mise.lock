@@ -35,6 +35,12 @@ url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-x64.tar.gz"
 checksum = "sha256:879421a4c4fc4c77a55c8e12ac1e1dadb3c4d4a52292d89d86a853468ba97f53"
 url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip"
 
+[[tools."npm:@redocly/cli"]]
+version = "2.89.0"
+aube = { path = ".mise/locks/npm-redocly-cli/2.89.0", digest = "sha256:7b67aa694201469336eaaba2565435c6d41c68671f45810b6855d51a53849d5d" }
+backend = "npm:@redocly/cli"
+specifiers = ["2.89.0"]
+
 [[tools."npm:markdownlint-cli2"]]
 version = "0.24.2"
 aube = { path = ".mise/locks/npm-markdownlint-cli2/0.24.2", digest = "sha256:811e6474b6f9928aeaedbd6defddeb899e490008d0711d88368cdf310ec51192" }

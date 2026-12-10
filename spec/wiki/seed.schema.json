@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Wiki seed",
+  "description": "用語集 Wiki の初期データ（契約 1.0.0）。第 2 章が seed.json をこの形で作り、契約テストは seed.test.json を使う。Wiki の実装は chapters・sources・categories を読み飛ばす。",
+  "type": "object",
+  "required": [
+    "version",
+    "terms",
+    "relations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "ja",
+          "en"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/category"
+          },
+          "ja": {
+            "type": "string",
+            "minLength": 1
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/term"
+      }
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      }
+    }
+  },
+  "$defs": {
+    "category": {
+      "enum": [
+        "protocol",
+        "rendering",
+        "data-api",
+        "framework",
+        "security",
+        "ui-ux",
+        "dev-process",
+        "infrastructure",
+        "hardware",
+        "ai",
+        "semantics"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "term": {
+      "type": "object",
+      "required": [
+        "slug",
+        "ja",
+        "en",
+        "yomi",
+        "aliases",
+        "definition",
+        "category"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "slug": {
+          "$ref": "#/$defs/slug"
+        },
+        "ja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "yomi": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "aliases": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "definition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "chapters": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 26
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "url",
+              "checked"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "checked": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "required": [
+        "from",
+        "type",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/slug"
+        },
+        "type": {
+          "enum": [
+            "broader",
+            "related",
+            "requires",
+            "alternative",
+            "implements"
+          ]
+        },
+        "to": {
+          "$ref": "#/$defs/slug"
+        }
+      }
+    }
+  }
+}

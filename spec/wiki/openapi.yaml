@@ -1,0 +1,543 @@
+openapi: 3.2.0
+info:
+  title: LearnWebApps 用語集 Wiki の JSON API
+  version: 1.0.0
+  summary: 全フレームワークの実装が従う、用語集 Wiki の JSON API の契約。
+  description: |
+    契約の正典は同じフォルダの README.md。この文書は JSON の部分（`/healthz` と `/api/terms`）だけを書く。
+    HTML の画面（`/`、`/terms…`）は README.md にある。`info.version` は契約の版で、`/healthz` の `contract` と同じ。
+    エラーはすべて RFC 9457（Problem Details）の形で返す。
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: /
+    description: 実装が `PORT` で待つ場所（契約テストが接続先を渡す）
+# L2 の API はログインが無い（L3 で足す）。CSRF の守りは Content-Type の検査（README の 6）
+security: []
+tags:
+  - name: health
+    description: L0 起動の確認
+  - name: terms
+    description: L1 読む、L2 書く
+paths:
+  /healthz:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: 起動の確認
+      responses:
+        "200":
+          description: 起動している。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+              example:
+                status: ok
+                framework: python-stdlib
+                contract: 1.0.0
+        "4XX":
+          $ref: "#/components/responses/Problem"
+  /api/terms:
+    get:
+      tags: [terms]
+      operationId: listTerms
+      summary: 用語の一覧と検索
+      description: |
+        `q` は `slug`・`ja`・`en`・`yomi`・`aliases`・`definition` の部分一致（ASCII だけ大文字小文字を区別しない）。
+        `%` と `_` は文字として扱う。並びは `slug` の昇順。
+      parameters:
+        - name: q
+          in: query
+          description: 検索語。省略か空なら全件。
+          schema:
+            type: string
+        - name: limit
+          in: query
+          description: 1 回に返す件数。範囲外は 422（`out_of_range`）。
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          description: 読み飛ばす件数。負の数は 422（`out_of_range`）。
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        "200":
+          description: 一致した用語（`total` は `limit` と `offset` を掛ける前の一致数）。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TermList"
+              example:
+                items:
+                  - slug: http
+                    ja: HTTP
+                    en: Hypertext Transfer Protocol
+                    yomi: えいちてぃーてぃーぴー
+                    category: protocol
+                    definition: ブラウザーとサーバーがリクエストとレスポンスをやり取りするための、Web の基本となるプロトコル。
+                total: 1
+                limit: 20
+                offset: 0
+        "422":
+          $ref: "#/components/responses/Invalid"
+    post:
+      tags: [terms]
+      operationId: createTerm
+      summary: 用語を作る
+      description: |
+        `Content-Type: application/json` 以外は 415。`slug` は作成のあと変えられない。
+        未知のフィールドは無視する。`relations` を省略すると、関係はすべて空。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TermCreate"
+            example:
+              slug: http-2
+              ja: HTTP/2
+              en: HTTP/2
+              yomi: えいちてぃーてぃーぴーつー
+              aliases: [h2]
+              definition: 1 本の TCP 接続でストリームを多重化する、HTTP の版。
+              category: protocol
+              relations:
+                broader: [http]
+                requires: [tcp]
+      responses:
+        "201":
+          description: 作った。`Location` は `/api/terms/{slug}`。
+          headers:
+            Location:
+              description: 作った用語の URL。
+              schema:
+                type: string
+                example: /api/terms/http-2
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Term"
+              example:
+                slug: http-2
+                ja: HTTP/2
+                en: HTTP/2
+                yomi: えいちてぃーてぃーぴーつー
+                aliases: [h2]
+                definition: 1 本の TCP 接続でストリームを多重化する、HTTP の版。
+                category: protocol
+                relations:
+                  broader: [{slug: http, ja: HTTP}]
+                  narrower: []
+                  related: []
+                  requires: [{slug: tcp, ja: TCP}]
+                  required_by: []
+                  alternative: []
+                  implements: []
+                  implemented_by: []
+        "400":
+          $ref: "#/components/responses/Problem"
+        "409":
+          $ref: "#/components/responses/Duplicate"
+        "415":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Invalid"
+  /api/terms/{slug}:
+    parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          $ref: "#/components/schemas/Slug"
+    get:
+      tags: [terms]
+      operationId: getTerm
+      summary: 用語を 1 つ読む
+      responses:
+        "200":
+          description: 用語。`relations` は保存した向きと、逆向きから導いた 8 個の鍵を持つ。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Term"
+              example:
+                slug: tcp
+                ja: TCP
+                en: Transmission Control Protocol
+                yomi: てぃーしーぴー
+                aliases: [伝送制御プロトコル]
+                definition: データを順序どおり、欠けなく届ける接続型のプロトコル。HTTP の多くの通信はこの上で行われる。
+                category: protocol
+                relations:
+                  broader: []
+                  narrower: []
+                  related: []
+                  requires: [{slug: ip, ja: IP}]
+                  required_by: [{slug: http, ja: HTTP}, {slug: https, ja: HTTPS}, {slug: tls, ja: TLS}]
+                  alternative: []
+                  implements: []
+                  implemented_by: []
+        "404":
+          $ref: "#/components/responses/Problem"
+    put:
+      tags: [terms]
+      operationId: replaceTerm
+      summary: 用語を全置換する
+      description: |
+        本文の `slug` は無視する（作成のあと変えられない）。`aliases` と、5 種の関係はすべて本文のとおりに置き換わる。
+        `related` と `alternative` は対称なので、置き換わるのは、この語を含む組すべて（相手の側から入れた組も）。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TermFields"
+            example:
+              ja: HTTP/2
+              en: HTTP/2
+              yomi: えいちてぃーてぃーぴーつー
+              aliases: [h2, HTTP2]
+              definition: 1 本の TCP 接続でストリームを多重化する、HTTP の版。
+              category: protocol
+              relations:
+                broader: [http]
+      responses:
+        "200":
+          description: 置き換えたあとの用語。
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Term"
+        "400":
+          $ref: "#/components/responses/Problem"
+        "404":
+          $ref: "#/components/responses/Problem"
+        "415":
+          $ref: "#/components/responses/Problem"
+        "422":
+          $ref: "#/components/responses/Invalid"
+    delete:
+      tags: [terms]
+      operationId: deleteTerm
+      summary: 用語を消す
+      description: この語を含む関係も消える（外部キーの `ON DELETE CASCADE`）。
+      responses:
+        "204":
+          description: 消した。
+        "404":
+          $ref: "#/components/responses/Problem"
+components:
+  schemas:
+    Category:
+      description: 分類。11 個で固定（足すときは契約の版を上げる）。
+      type: string
+      enum:
+        - protocol
+        - rendering
+        - data-api
+        - framework
+        - security
+        - ui-ux
+        - dev-process
+        - infrastructure
+        - hardware
+        - ai
+        - semantics
+    Slug:
+      description: 用語の ID。英小文字・数字・ハイフン。`new` は使えない（`/terms/new` と重なる）。
+      type: string
+      pattern: ^[a-z0-9]+(-[a-z0-9]+)*$
+      minLength: 1
+      maxLength: 64
+    Health:
+      type: object
+      required: [status, framework, contract]
+      properties:
+        status:
+          type: string
+          const: ok
+        framework:
+          description: フレームワークの名前。HTML の `#fw-name` と同じ文字列。
+          type: string
+          minLength: 1
+        contract:
+          description: 実装が従う契約の版（この文書の `info.version`）。
+          type: string
+          const: 1.0.0
+    TermRef:
+      description: 関係の先の用語。
+      type: object
+      required: [slug, ja]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        ja:
+          type: string
+    RelationsInput:
+      description: |
+        この語から出る関係。slug の配列で、省略は空。既にある slug だけ、自分自身は不可。同じ slug の重複は 1 つにまとめる。
+        `related` と `alternative` は対称で、相手の側にも同じ関係が現れる。
+      type: object
+      properties:
+        broader:
+          description: 上位（この語は、挙げた語の一種か一部）
+          type: array
+          items:
+            $ref: "#/components/schemas/Slug"
+        related:
+          description: 関連（対称）
+          type: array
+          items:
+            $ref: "#/components/schemas/Slug"
+        requires:
+          description: 前提（この語を学ぶ前に知っておく語）
+          type: array
+          items:
+            $ref: "#/components/schemas/Slug"
+        alternative:
+          description: 代替（対称）
+          type: array
+          items:
+            $ref: "#/components/schemas/Slug"
+        implements:
+          description: 仕様（この語は、挙げた仕様の実装）
+          type: array
+          items:
+            $ref: "#/components/schemas/Slug"
+    TermRelations:
+      description: |
+        応答の関係。8 個の鍵はすべて出し、空でも `[]`。各配列は `slug` の昇順。
+        `narrower`・`required_by`・`implemented_by` は、保存せずに逆向きから導く。
+      type: object
+      required: [broader, narrower, related, requires, required_by, alternative, implements, implemented_by]
+      properties:
+        broader:
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+        narrower:
+          description: 下位（`broader` の逆）
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+        related:
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+        requires:
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+        required_by:
+          description: この語を前提にする語（`requires` の逆）
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+        alternative:
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+        implements:
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+        implemented_by:
+          description: 実装（`implements` の逆）
+          type: array
+          items:
+            $ref: "#/components/schemas/TermRef"
+    TermFields:
+      description: |
+        作成と全置換で受ける項目。文字列の長さは Unicode のコードポイントで数え、前後の空白は削らない。
+        空白だけの文字列は、必須の項目では `required`（README の 7）。
+      type: object
+      required: [ja, en, yomi, definition, category]
+      properties:
+        ja:
+          description: 日本語名
+          type: string
+          minLength: 1
+          maxLength: 100
+        en:
+          description: 英語名
+          type: string
+          minLength: 1
+          maxLength: 100
+        yomi:
+          description: 日本語名の読み（文字の種類は問わない）
+          type: string
+          minLength: 1
+          maxLength: 100
+        aliases:
+          description: 別名。0〜10 個。重複は 1 つにまとめ、応答では昇順。
+          type: array
+          maxItems: 10
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+        definition:
+          description: 定義
+          type: string
+          minLength: 1
+          maxLength: 500
+        category:
+          $ref: "#/components/schemas/Category"
+        relations:
+          $ref: "#/components/schemas/RelationsInput"
+    TermCreate:
+      allOf:
+        - $ref: "#/components/schemas/TermFields"
+        - type: object
+          required: [slug]
+          properties:
+            slug:
+              $ref: "#/components/schemas/Slug"
+    Term:
+      type: object
+      required: [slug, ja, en, yomi, aliases, definition, category, relations]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        ja:
+          type: string
+        en:
+          type: string
+        yomi:
+          type: string
+        aliases:
+          type: array
+          items:
+            type: string
+        definition:
+          type: string
+        category:
+          $ref: "#/components/schemas/Category"
+        relations:
+          $ref: "#/components/schemas/TermRelations"
+    TermSummary:
+      description: 一覧の 1 件（`aliases` と `relations` は持たない）。
+      type: object
+      required: [slug, ja, en, yomi, category, definition]
+      properties:
+        slug:
+          $ref: "#/components/schemas/Slug"
+        ja:
+          type: string
+        en:
+          type: string
+        yomi:
+          type: string
+        category:
+          $ref: "#/components/schemas/Category"
+        definition:
+          type: string
+    TermList:
+      type: object
+      required: [items, total, limit, offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/TermSummary"
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+        offset:
+          type: integer
+    Problem:
+      description: RFC 9457 の Problem Details。`type` は常に `about:blank`。
+      type: object
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          const: about:blank
+        title:
+          description: 状態の短い説明（文言は実装が決める）
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+    ErrorItem:
+      type: object
+      required: [field, code]
+      properties:
+        field:
+          description: "`slug`、`aliases[0]`、`relations.broader[1]` のような道筋"
+          type: string
+        code:
+          type: string
+          enum:
+            - required
+            - invalid_type
+            - invalid_format
+            - invalid_value
+            - too_long
+            - too_many
+            - unknown_term
+            - self_reference
+            - duplicate
+            - out_of_range
+    ValidationProblem:
+      description: 409 と 422 の Problem Details。`errors` が必須。
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [errors]
+          properties:
+            errors:
+              type: array
+              minItems: 1
+              items:
+                $ref: "#/components/schemas/ErrorItem"
+  responses:
+    Problem:
+      description: エラー（400 本文が JSON でない、404 無い、415 `application/json` でない、など）。
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+          example:
+            type: about:blank
+            title: Not Found
+            status: 404
+    Duplicate:
+      description: 既にある `slug`。
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ValidationProblem"
+          example:
+            type: about:blank
+            title: Conflict
+            status: 409
+            errors:
+              - field: slug
+                code: duplicate
+    Invalid:
+      description: 入力の検証の失敗。
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/ValidationProblem"
+          example:
+            type: about:blank
+            title: Validation failed
+            status: 422
+            errors:
+              - field: slug
+                code: invalid_format
+              - field: relations.broader[0]
+                code: unknown_term
