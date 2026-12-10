@@ -33,7 +33,7 @@
 
 | 節 | 作るもの | 学ぶこと | 技術と版 |
 | --- | --- | --- | --- |
-| 1.1 骨組み | `astro.config.mjs`、`src/layouts/Base.astro`、`src/pages/index.astro`、`/healthz` を返す `src/pages/healthz.ts`、最小の `src/styles/global.css` | ページとレイアウト、`Astro.props`、スロット、静的なエンドポイント。Astro 7 の Rust コンパイラが不正な HTML をエラーにすること | astro 7.4.14、Node 24（engines は `>=22.23.4`）、pnpm 12.14.0、typescript 6.0.3 |
+| 1.1 骨組み | `astro.config.mjs`、`src/layouts/Base.astro`、`src/pages/index.astro`、`/healthz` を返す `src/pages/healthz.ts`、最小の `src/styles/global.css` | ページとレイアウト、`Astro.props`、スロット、静的なエンドポイント。Astro 7 の Rust コンパイラが不正な HTML をエラーにすること | astro 7.4.14、Node は根の `mise.toml`（26。engines は `>=22.23.4`）、pnpm 12.28.0（立案時は 12.14.0。S006 で 2026-12-10 に確認し直した）、typescript 6.0.3（最新は 7.0.2 だが、`@astrojs/check` 0.9.12 の peer が `^5 \|\| ^6`） |
 | 1.2 content collections | `src/content.config.ts`（`glossary`・`chapters`・`showcase`）、`src/lib/relations.ts`（参照の検査。純粋な関数）、`test/fixtures/content/` | `glob({ base, pattern })`、`astro/zod` のスキーマ、`reference()`、`getCollection`・`getEntry`・`render`。`reference()` の存在確認は実行時にしか行われないので、自前の検査で止める | astro 7.4.14（`astro:content`、`astro/loaders`） |
 | 1.3 ギャラリーと達成度 | `src/components/Card.astro`・`StatusBadge.astro`・`Progress.astro`、`scripts/shoot.py`（サムネイル撮影） | 静的な HTML だけで作る一覧、`image()` スキーマと `<Image />` による画像の最適化、ビルド時の集計 | astro 7.4.14、Python の playwright 1.65.3（uv） |
 | 1.4 島と混在 | `src/islands/GalleryFilter.svelte`（絞り込み）、`src/islands/CopyCommand.tsx`（React。起動のコマンドの複写）、`src/pages/lab/directives.astro`、`src/components/IslandFrame.astro`、`src/components/DevEmbed.astro` | client ディレクティブ 5 種の比較、Svelte と React の混在、島どうしの状態の共有（nanostores は使わず `CustomEvent` で足りる範囲に留める）、`client:only` が要る場面（WebGL） | @astrojs/svelte 9.1.6・svelte 5.60.2、@astrojs/react 7.1.9・react 19.3.1 |

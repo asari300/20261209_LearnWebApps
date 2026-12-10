@@ -35,9 +35,9 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `.claude/hooks/` | セッション記録を保存するフックとその試験 | ○（伏せ字の規則は弱めない） |
 | `.github/workflows/` | CI | ○ |
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
-| `src/<言語>/…` | 実装。今は `src/Python/wiki-stdlib/`（契約の基準実装）だけ。各実装は `app.toml` を置く（契約の 13） | ○ |
+| `src/<言語>/…` | 実装。今は `src/Python/wiki-stdlib/`（契約の基準実装）と `src/Astro/portal/`（ポータル。`kind = "static"`）。各実装は `app.toml` を置く（契約の 13） | ○ |
 | `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ、契約テスト `tests/*.hurl`、実行器 `run.py`） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
-| `content/` | 原稿（用語、章の解説、Anki。まだ無い） | ○ |
+| `content/` | 原稿（用語、章の解説、Anki）。今は `content/chapters/01-astro-portal/` の解説の下書きだけ | ○ |
 
 全体の配置の案は [doc/plan/README.md](doc/plan/README.md) の 2.3。できたものは、この表に足す。
 
@@ -45,14 +45,16 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 
 | 道具 | 受け持つもの | ロック |
 | --- | --- | --- |
-| mise | ツールの版（今は `uv`・`node`・`hurl`・`markdownlint-cli2`・`@redocly/cli`）とタスク | `mise.lock` |
+| mise | ツールの版（今は `uv`・`node`・`pnpm`・`hurl`・`markdownlint-cli2`・`@redocly/cli`）とタスク | `mise.lock` |
 | uv | Python 本体（`.python-version`）と Python の依存 | `uv.lock` |
+| pnpm | ポータル（`src/Astro/portal/`）の npm の依存（pnpm 本体の版は mise） | `src/Astro/portal/pnpm-lock.yaml` |
 
 - ツールは `mise.toml` に足し、`mise lock` で `mise.lock` を更新する。`.mise/locks/` も `mise.lock` が参照するのでコミットする。
 - Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す。今は `spec:check` が使う `jsonschema` と `pyyaml`）。
 - ロックファイルはすべてコミットする。
-- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`spec:lint`、`spec:check`、`wiki:selftest`、基準実装の `wiki:test`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）、`md:lint`、`spec:lint`（`spec/wiki/openapi.yaml` の lint）、`spec:check`（`spec/wiki/` の試験データと SQL の整合）、`wiki:test <dir>`（実装の契約テスト。`<dir>` の `app.toml` を読み、起動して L0 → L2 の Hurl を当てる）、`wiki:selftest`（契約テストの期待値を Python のモデルと照合する）。
-- 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node hurl npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
+- ポータルの `astro dev`・`astro build` が使う利用状況の送信は、根の `mise.toml` の `[env]`（`ASTRO_TELEMETRY_DISABLED=1`）で止めている。mise の外で動かすときは自分で付ける。
+- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`spec:lint`、`spec:check`、`wiki:selftest`、`portal:check`、基準実装の `wiki:test`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）、`md:lint`、`spec:lint`（`spec/wiki/openapi.yaml` の lint）、`spec:check`（`spec/wiki/` の試験データと SQL の整合）、`wiki:test <dir>`（実装の契約テスト。`<dir>` の `app.toml` を読み、起動して L0 → L2 の Hurl を当てる）、`wiki:selftest`（契約テストの期待値を Python のモデルと照合する）、`portal:check`（ポータルの `pnpm install --frozen-lockfile`・`astro check`・`astro build`・`dist/` の試験）。
+- 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node pnpm hurl npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
 - Hurl の配布のバイナリは `libxml2.so.2` を要する。`libxml2.so.16` しか無い OS（Ubuntu 26.04 など）では動かないので、その環境ではユーザーが用意する（CI の ubuntu-24.04 は動く）。
 
 ## 4. 共通お題の契約

@@ -1,0 +1,30 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Web アプリのフレームワークと周辺の分野を学ぶ教材' } = Astro.props;
+---
+
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header>
+      <a href="/">LearnWebApps</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <small>Astro で作った教材のポータル</small>
+    </footer>
+  </body>
+</html>
