@@ -24,3 +24,6 @@ log/local/
 
 # mise のローカル設定とそのロック（.mise/locks/ は mise.lock が参照するのでコミットする）
 mise.local.lock
+
+# Astro ポータル（src/Astro/portal/）の生成物（出力の dist/ は上で無視している）
+.astro/

@@ -1,0 +1,9 @@
+# ポータルのメタ情報（形は spec/wiki/README.md の 13）
+id = "portal"
+name = "Astro ポータル"
+language = "TypeScript"
+framework = "astro"
+kind = "static"               # server | client | static
+build = "pnpm install --frozen-lockfile && pnpm build"
+start = "pnpm preview --port 4321"   # 開発時の既定ポート 4321。ぶつかったら変える
+state = "wip"                 # planned | wip | done

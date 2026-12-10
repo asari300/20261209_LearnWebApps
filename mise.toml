@@ -5,8 +5,12 @@ lockfile = true                   # 解決した正確な版を mise.lock に記
 hurl = "8.1.0"                    # 契約テスト（spec/wiki/tests/*.hurl）
 uv = "0.13.13"                    # Python 本体と依存は uv が管理する（Python は mise に入れない）
 node = "26"                       # LTS。解決した版は mise.lock
+pnpm = "12.28.0"                  # ポータル（src/Astro/portal/）の依存管理
 "npm:markdownlint-cli2" = "0.24.2"
 "npm:@redocly/cli" = "2.89.0"
+
+[env]
+ASTRO_TELEMETRY_DISABLED = "1"    # Astro の利用状況の送信を止める（ポータルの dev・build）
 
 [tasks."md:lint"]
 description = "Markdown の lint（markdownlint-cli2）"
@@ -29,9 +33,19 @@ run = 'python3 -I spec/wiki/run.py test "${usage_dir?}"'
 description = "契約テストの期待値を Python のモデルと照合する（spec/wiki/run.py selftest）"
 run = "python3 -I spec/wiki/run.py selftest"
 
+[tasks."portal:check"]
+description = "ポータル（src/Astro/portal/）の検査: 依存の導入（ロック固定）、astro check、astro build、dist/ の試験"
+dir = "src/Astro/portal"
+run = [
+  "pnpm install --frozen-lockfile",
+  "pnpm check",
+  "pnpm build",
+  "pnpm test",
+]
+
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、wiki:selftest、基準実装の wiki:test、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
-depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest"]
+description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、基準実装の wiki:test、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
+depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check"]
 run = [
   { task = "wiki:test src/Python/wiki-stdlib" },
   "uv sync --locked",
