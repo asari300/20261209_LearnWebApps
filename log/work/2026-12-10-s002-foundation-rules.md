@@ -16,10 +16,12 @@
 ユーザーが決めたこと（2026-12-10、[doc/plan/README.md](../../doc/plan/README.md) の 1.1・7.7）:
 
 - CI は GitHub Actions を main への push で回す。PR は使わない。
+- main へのマージと push は、確認なしで行ってよい（検収のあとに決まった。スーパーバイザーが `CLAUDE.md` と `finish-session` に反映した）。
 
-既定のまま進めたこと（8.1）:
+既定のまま進めたこと:
 
-- main へのマージと push は、毎回ユーザーの確認を取ってからスーパーバイザーが行う。`finish-session` は feature ブランチへのコミットと報告までとし、マージと push は付録に分けた。
+- `finish-session` は feature ブランチへのコミットと報告までとし、マージと push はスーパーバイザーが行う付録に分けた。
+- 取り込み済みの worktree とブランチの片付けは、ユーザーの確認を取ってから行う。
 
 このセッションでの判断:
 
