@@ -1,0 +1,222 @@
+# 段 4 持続接続と chunked（steps/04_keepalive.py、ポート 8004）
+# 取得日: 2026-12-10
+# 道具: curl 8.18.0, OpenBSD netcat (Debian patchlevel 1.234-1), Python 3.14.7, WSL2 (Ubuntu 26.04)
+# サーバは 127.0.0.1 の自作の steps/ だけ。Date ヘッダと curl の手元のポート番号は取得のたびに変わる
+
+# 1 本の接続で 2 つの要求（curl が接続を使い回す。'Reusing existing' の行が証拠）
+
+$ curl -sv http://127.0.0.1:8004/ http://127.0.0.1:8004/info
+*   Trying 127.0.0.1:8004...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8004) from 127.0.0.1 port 47816 
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Thu, 10 Dec 2026 02:38:22 GMT
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 19
+< 
+{ [19 bytes data]
+* Connection #0 to host 127.0.0.1:8004 left intact
+hello from step 04
+* Reusing existing http: connection with host 127.0.0.1
+> GET /info HTTP/1.1
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Thu, 10 Dec 2026 02:38:22 GMT
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 98
+< 
+{ [98 bytes data]
+* Connection #0 to host 127.0.0.1:8004 left intact
+method=GET
+target=/info
+version=HTTP/1.1
+host: 127.0.0.1:8004
+user-agent: curl/8.18.0
+accept: */*
+[終了コード 0]
+
+# 応答の chunked（-N は curl の出力の溜め込みを止める。かたまりが 0.3 秒おきに届く）
+
+$ curl -sv -N http://127.0.0.1:8004/chunked
+*   Trying 127.0.0.1:8004...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8004) from 127.0.0.1 port 47818 
+* using HTTP/1.x
+> GET /chunked HTTP/1.1
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Thu, 10 Dec 2026 02:38:22 GMT
+< Content-Type: text/plain; charset=utf-8
+< Transfer-Encoding: chunked
+< 
+{ [13 bytes data]
+piece 1
+piece 2
+piece 3
+* Connection #0 to host 127.0.0.1:8004 left intact
+[終了コード 0]
+
+# nc で見ると、chunked の生のバイト列（サイズは 16 進、行末は CRLF）が分かる
+
+$ printf 'GET /chunked HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n' | nc -q 1 127.0.0.1 8004 | od -c | tail -14
+0000000   H   T   T   P   /   1   .   1       2   0   0       O   K  \r
+0000020  \n   D   a   t   e   :       T   h   u   ,       1   0       D
+0000040   e   c       2   0   2   6       0   2   :   3   8   :   2   3
+0000060       G   M   T  \r  \n   C   o   n   t   e   n   t   -   T   y
+0000100   p   e   :       t   e   x   t   /   p   l   a   i   n   ;    
+0000120   c   h   a   r   s   e   t   =   u   t   f   -   8  \r  \n   T
+0000140   r   a   n   s   f   e   r   -   E   n   c   o   d   i   n   g
+0000160   :       c   h   u   n   k   e   d  \r  \n   C   o   n   n   e
+0000200   c   t   i   o   n   :       c   l   o   s   e  \r  \n  \r  \n
+0000220   8  \r  \n   p   i   e   c   e       1  \n  \r  \n   8  \r  \n
+0000240   p   i   e   c   e       2  \n  \r  \n   8  \r  \n   p   i   e
+0000260   c   e       3  \n  \r  \n   0  \r  \n  \r  \n
+0000274
+[終了コード 0]
+
+# 要求の chunked
+
+$ curl -sv -H 'Transfer-Encoding: chunked' -d 'abcde' http://127.0.0.1:8004/echo
+*   Trying 127.0.0.1:8004...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8004) from 127.0.0.1 port 47844 
+* using HTTP/1.x
+> POST /echo HTTP/1.1
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.18.0
+> Accept: */*
+> Transfer-Encoding: chunked
+> Content-Type: application/x-www-form-urlencoded
+> 
+} [15 bytes data]
+* upload completely sent off: 15 bytes
+< HTTP/1.1 200 OK
+< Date: Thu, 10 Dec 2026 02:38:25 GMT
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 5
+< 
+{ [5 bytes data]
+* Connection #0 to host 127.0.0.1:8004 left intact
+abcde[終了コード 0]
+
+# 1 回の送信に 2 つの要求（パイプライン）。2 つ目の Connection: close で、答えたあと閉じる
+
+$ printf 'GET / HTTP/1.1\r\nHost: x\r\n\r\nGET /info HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n' | nc -q 1 127.0.0.1 8004
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:38:25 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 19
+
+hello from step 04
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:38:25 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 67
+Connection: close
+
+method=GET
+target=/info
+version=HTTP/1.1
+host: x
+connection: close
+[終了コード 0]
+
+# Content-Length と Transfer-Encoding が両方ある要求（密輸の形）。400 のあと閉じ、後ろの GET /smuggled は処理されない
+
+$ printf 'POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\nGET /smuggled HTTP/1.1\r\nHost: x\r\n\r\n' | nc -q 1 127.0.0.1 8004
+HTTP/1.1 400 Bad Request
+Date: Thu, 10 Dec 2026 02:38:26 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 59
+Connection: close
+
+400 Bad Request: both Content-Length and Transfer-Encoding
+[終了コード 0]
+
+# HTTP/2 の前置き（h2c の先行知識）。h1 のサーバは 505 で断る
+
+$ curl -sSv --http2-prior-knowledge -m 3 http://127.0.0.1:8004/
+*   Trying 127.0.0.1:8004...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8004) from 127.0.0.1 port 47878 
+* using HTTP/2
+* [HTTP/2] [1] OPENED stream for http://127.0.0.1:8004/
+* [HTTP/2] [1] [:method: GET]
+* [HTTP/2] [1] [:scheme: http]
+* [HTTP/2] [1] [:authority: 127.0.0.1:8004]
+* [HTTP/2] [1] [:path: /]
+* [HTTP/2] [1] [user-agent: curl/8.18.0]
+* [HTTP/2] [1] [accept: */*]
+> GET / HTTP/2
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+* Remote peer returned unexpected data while we expected SETTINGS frame.  Perhaps, peer does not support HTTP/2 properly.
+* nghttp2 shuts down connection with error 1: PROTOCOL_ERROR
+* closing connection #0
+curl: (16) Remote peer returned unexpected data while we expected SETTINGS frame.  Perhaps, peer does not support HTTP/2 properly.
+[終了コード 16]
+
+# curl は応答を h2 として読めずに諦める。サーバが返したバイト列は nc で前置きだけを送ると見える
+
+$ printf 'PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n' | nc -q 1 127.0.0.1 8004
+HTTP/1.1 505 HTTP Version Not Supported
+Date: Thu, 10 Dec 2026 02:38:27 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 59
+Connection: close
+
+505 HTTP Version Not Supported: only HTTP/1.0 and HTTP/1.1
+[終了コード 0]
+
+# HTTP/1.0 の客には、chunked でなく Content-Length で返し、閉じる
+
+$ curl -sv -0 http://127.0.0.1:8004/chunked
+*   Trying 127.0.0.1:8004...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8004) from 127.0.0.1 port 47908 
+* using HTTP/1.x
+> GET /chunked HTTP/1.0
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Thu, 10 Dec 2026 02:38:28 GMT
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 24
+< Connection: close
+< 
+{ [24 bytes data]
+* shutting down connection #0
+piece 1
+piece 2
+piece 3
+[終了コード 0]
+
+# サーバ側の標準エラー（アクセスログ）
+GET / 200
+GET /info 200
+GET /chunked 200
+GET /chunked 200
+POST /echo 200
+GET / 200
+GET /info 200
+error 400: both Content-Length and Transfer-Encoding
+error 505: only HTTP/1.0 and HTTP/1.1
+error 505: only HTTP/1.0 and HTTP/1.1
+GET /chunked 200
+

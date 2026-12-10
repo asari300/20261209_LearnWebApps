@@ -1,0 +1,41 @@
+# 段 2 固定の応答（steps/02_fixed_response.py、ポート 8002）
+# 取得日: 2026-12-10
+# 道具: curl 8.18.0, OpenBSD netcat (Debian patchlevel 1.234-1), Python 3.14.7, WSL2 (Ubuntu 26.04)
+# サーバは 127.0.0.1 の自作の steps/ だけ。Date ヘッダと curl の手元のポート番号は取得のたびに変わる
+
+$ curl -sv http://127.0.0.1:8002/
+*   Trying 127.0.0.1:8002...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8002) from 127.0.0.1 port 47128 
+* using HTTP/1.x
+> GET / HTTP/1.1
+> Host: 127.0.0.1:8002
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 19
+< Connection: close
+< 
+{ [19 bytes data]
+* shutting down connection #0
+hello from step 02
+[終了コード 0]
+
+$ curl -s -o /dev/null -w '%{http_code} %{size_download}\n' http://127.0.0.1:8002/anything/else?x=1
+200 19
+[終了コード 0]
+
+$ printf 'GET / HTTP/1.1\r\nHost: x\r\n\r\n' | nc -q 1 127.0.0.1 8002 | od -c | head -12
+0000000   H   T   T   P   /   1   .   1       2   0   0       O   K  \r
+0000020  \n   C   o   n   t   e   n   t   -   T   y   p   e   :       t
+0000040   e   x   t   /   p   l   a   i   n   ;       c   h   a   r   s
+0000060   e   t   =   u   t   f   -   8  \r  \n   C   o   n   t   e   n
+0000100   t   -   L   e   n   g   t   h   :       1   9  \r  \n   C   o
+0000120   n   n   e   c   t   i   o   n   :       c   l   o   s   e  \r
+0000140  \n  \r  \n   h   e   l   l   o       f   r   o   m       s   t
+0000160   e   p       0   2  \n
+0000166
+[終了コード 0]
+

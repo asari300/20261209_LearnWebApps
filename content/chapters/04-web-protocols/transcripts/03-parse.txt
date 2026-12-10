@@ -1,0 +1,181 @@
+# 段 3 要求の解析（steps/03_parse.py、ポート 8003）
+# 取得日: 2026-12-10
+# 道具: curl 8.18.0, OpenBSD netcat (Debian patchlevel 1.234-1), Python 3.14.7, WSL2 (Ubuntu 26.04)
+# サーバは 127.0.0.1 の自作の steps/ だけ。Date ヘッダと curl の手元のポート番号は取得のたびに変わる
+
+$ curl -sv 'http://127.0.0.1:8003/info?a=1'
+*   Trying 127.0.0.1:8003...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8003) from 127.0.0.1 port 48074 
+* using HTTP/1.x
+> GET /info?a=1 HTTP/1.1
+> Host: 127.0.0.1:8003
+> User-Agent: curl/8.18.0
+> Accept: */*
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Thu, 10 Dec 2026 02:38:02 GMT
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 102
+< Connection: close
+< 
+{ [102 bytes data]
+* shutting down connection #0
+method=GET
+target=/info?a=1
+version=HTTP/1.1
+host: 127.0.0.1:8003
+user-agent: curl/8.18.0
+accept: */*
+[終了コード 0]
+
+$ curl -sv -d 'abc' http://127.0.0.1:8003/echo
+*   Trying 127.0.0.1:8003...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8003) from 127.0.0.1 port 48080 
+* using HTTP/1.x
+> POST /echo HTTP/1.1
+> Host: 127.0.0.1:8003
+> User-Agent: curl/8.18.0
+> Accept: */*
+> Content-Length: 3
+> Content-Type: application/x-www-form-urlencoded
+> 
+} [3 bytes data]
+* upload completely sent off: 3 bytes
+< HTTP/1.1 200 OK
+< Date: Thu, 10 Dec 2026 02:38:02 GMT
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 3
+< Connection: close
+< 
+{ [3 bytes data]
+* shutting down connection #0
+abc[終了コード 0]
+
+$ curl -s -i http://127.0.0.1:8003/nope
+HTTP/1.1 404 Not Found
+Date: Thu, 10 Dec 2026 02:38:02 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 10
+Connection: close
+
+not found
+[終了コード 0]
+
+$ curl -s -i -X DELETE http://127.0.0.1:8003/
+HTTP/1.1 405 Method Not Allowed
+Date: Thu, 10 Dec 2026 02:38:02 GMT
+Content-Type: text/plain; charset=utf-8
+Allow: GET, HEAD
+Content-Length: 19
+Connection: close
+
+method not allowed
+[終了コード 0]
+
+$ curl -s -I http://127.0.0.1:8003/
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:38:02 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 19
+Connection: close
+
+[終了コード 0]
+
+# 不正な要求（nc で、curl では作れない形を送る）
+
+$ printf 'GET / HTTP/1.1\r\nHost : x\r\n\r\n' | nc -q 1 127.0.0.1 8003
+HTTP/1.1 400 Bad Request
+Date: Thu, 10 Dec 2026 02:38:02 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 39
+Connection: close
+
+400 Bad Request: malformed header line
+[終了コード 0]
+
+$ printf 'GET /\r\nHost: x\r\n\r\n' | nc -q 1 127.0.0.1 8003
+HTTP/1.1 400 Bad Request
+Date: Thu, 10 Dec 2026 02:38:03 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 40
+Connection: close
+
+400 Bad Request: malformed request line
+[終了コード 0]
+
+$ printf 'POST / HTTP/1.1\r\nHost: x\r\nContent-Length: +3\r\n\r\nabc' | nc -q 1 127.0.0.1 8003
+HTTP/1.1 400 Bad Request
+Date: Thu, 10 Dec 2026 02:38:04 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 40
+Connection: close
+
+400 Bad Request: invalid Content-Length
+[終了コード 0]
+
+$ printf 'POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 4\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n' | nc -q 1 127.0.0.1 8003
+HTTP/1.1 400 Bad Request
+Date: Thu, 10 Dec 2026 02:38:05 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 59
+Connection: close
+
+400 Bad Request: both Content-Length and Transfer-Encoding
+[終了コード 0]
+
+$ printf 'POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n' | nc -q 1 127.0.0.1 8003
+HTTP/1.1 501 Not Implemented
+Date: Thu, 10 Dec 2026 02:38:06 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 66
+Connection: close
+
+501 Not Implemented: Transfer-Encoding is not supported in step 3
+[終了コード 0]
+
+$ (printf 'GET /'; head -c 9000 /dev/zero | tr '\0' a; printf ' HTTP/1.1\r\nHost: x\r\n\r\n') | nc -q 1 127.0.0.1 8003 | head -c 300
+HTTP/1.1 414 URI Too Long
+Date: Thu, 10 Dec 2026 02:38:07 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 40
+Connection: close
+
+414 URI Too Long: request line too long
+[終了コード 0]
+
+$ printf 'GET / HTTP/1.1\r\nHost: x\r\n' | nc -q 1 127.0.0.1 8003
+HTTP/1.1 400 Bad Request
+Date: Thu, 10 Dec 2026 02:38:08 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 33
+Connection: close
+
+400 Bad Request: request cut off
+[終了コード 0]
+
+# 途中で止まる要求（空行を送らずに待つ）。制限時間（10 秒）のあと 408 が返る
+
+$ (printf 'GET / HTTP/1.1\r\nHost: x\r\n'; sleep 12) | nc 127.0.0.1 8003
+HTTP/1.1 408 Request Timeout
+Date: Thu, 10 Dec 2026 02:38:19 GMT
+Content-Length: 16
+Connection: close
+
+request timeout
+[終了コード 0]
+
+# サーバ側の標準エラー（アクセスログ）
+GET /info?a=1 200
+POST /echo 200
+GET /nope 404
+DELETE / 405
+HEAD / 200
+error 400: malformed header line
+error 400: malformed request line
+error 400: invalid Content-Length
+error 400: both Content-Length and Transfer-Encoding
+error 501: Transfer-Encoding is not supported in step 3
+error 414: request line too long
+error 400: request cut off
+

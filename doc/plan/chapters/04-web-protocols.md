@@ -38,9 +38,9 @@
 
 ```text
 src/Python/wiki-handmade/      # 共通お題の自作版。依存は標準ライブラリだけ
-  pyproject.toml               # dependencies = []。dev に pytest と ruff
+  pyproject.toml               # dependencies = []。dev に pytest と ruff（S012: 4.1 は unittest だけで、dev も空。pytest と ruff は第 0 章の設定が決まってから足す）
   handmade/{server,http,router,middleware,app}.py
-  steps/01_echo.py … 04_keepalive.py
+  steps/01_echo.py, 02_fixed_response.py, 03_parse.py, 04_keepalive.py   # S012 で作成済み
   lab/{dns_query,proxy}.py, lab/README.md（観察の手順）
   tests/
 src/Python/proto-lab-h2h3/     # 第三者のライブラリを使う観察用。wiki-handmade と分ける
@@ -126,7 +126,7 @@ content/cards/04-web-protocols/
 
 ## 8. 小演習の案
 
-1. `Content-Length` を付け忘れた応答を `steps/03` で返し、`curl -v` と keep-alive がどう壊れるかを観察して直す（解答: 長さの計算と `Connection: close` の使い分け）。
+1. `Content-Length` を付け忘れた応答を `steps/03`（閉じるので動く）と `steps/04`（持続接続なので客が待ち続ける）で返し、`curl -v` で違いを観察して直す（解答: 長さの計算と `Connection: close` の使い分け。S012 で 4.1 の演習 1 にした）。5 は 4.1 の演習 2（505）、4.1 の演習 3 は「`Content-Length` と `Transfer-Encoding` が両方ある要求」を足したもの。
 2. `ETag` を内容のハッシュから作るミドルウェアを足し、`If-None-Match` で `304` を返す。確認: `curl -sI -H 'If-None-Match: "<値>"' …` が `304` になる。
 3. CORS のミドルウェアで許可するオリジンを 1 つに絞り、別ポートのページから `fetch` したときの成功と失敗をブラウザの Console で確かめる。
 4. 用語の検索（`GET` のクエリ）を足して、契約テストの L1 を全件通す。

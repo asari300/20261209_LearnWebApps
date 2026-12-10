@@ -1,0 +1,10 @@
+[project]
+name = "wiki-handmade"
+version = "0.1.0"
+description = "生のソケットから作る HTTP/1.1 サーバ（学習用。標準ライブラリだけ）"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.uv]
+package = false

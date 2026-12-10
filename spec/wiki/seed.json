@@ -144,6 +144,29 @@
       ]
     },
     {
+      "slug": "chunked-transfer-coding",
+      "ja": "チャンク転送符号化",
+      "en": "Chunked transfer coding",
+      "yomi": "ちゃんくてんそうふごうか",
+      "aliases": [
+        "chunked",
+        "チャンク転送",
+        "chunked 転送"
+      ],
+      "definition": "本文を、サイズ付きのかたまりの並びと長さ 0 の終端にして送る方式。全体の長さを先に決められなくても、送りながら区切れる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9112 HTTP/1.1 (7.1 Chunked Transfer Coding)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "container",
       "ja": "コンテナー",
       "en": "Container",
@@ -161,6 +184,30 @@
         {
           "title": "What is a container? | Docker Docs",
           "url": "https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "content-length",
+      "ja": "Content-Length",
+      "en": "Content-Length",
+      "yomi": "こんてんとれんぐす",
+      "aliases": [],
+      "definition": "メッセージ本体の大きさを、バイト数の 10 進数で受信者に知らせるヘッダー。接続の上で、メッセージの切れ目を決める根拠になる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "Content-Length ヘッダー | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Content-Length",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9112 HTTP/1.1 (6.3 Message Body Length)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
           "checked": "2026-12-10"
         }
       ]
@@ -487,6 +534,25 @@
         {
           "title": "RFC 9110 HTTP Semantics",
           "url": "https://www.rfc-editor.org/rfc/rfc9110",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "http-1-1",
+      "ja": "HTTP/1.1",
+      "en": "HTTP/1.1",
+      "yomi": "えいちてぃーてぃーぴーいってんいち",
+      "aliases": [],
+      "definition": "テキスト形式の要求行とヘッダ行を CRLF で区切って送り、既定で 1 本の TCP 接続を使い回す、HTTP の版。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9112 HTTP/1.1",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
           "checked": "2026-12-10"
         }
       ]
@@ -850,6 +916,35 @@
       ]
     },
     {
+      "slug": "persistent-connection",
+      "ja": "持続的接続",
+      "en": "Persistent connection",
+      "yomi": "じぞくてきせつぞく",
+      "aliases": [
+        "持続接続",
+        "持続的なコネクション",
+        "キープアライブ接続",
+        "keep-alive"
+      ],
+      "definition": "1 回の要求と応答で閉じず、同じ接続をしばらく開けておいて、複数の要求に使い回す形。接続を作り直す時間を省ける。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9112 HTTP/1.1 (9.3 Persistence)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "HTTP/1.x のコネクション管理 | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "problem-details",
       "ja": "Problem Details",
       "en": "Problem Details for HTTP APIs",
@@ -928,6 +1023,56 @@
         {
           "title": "RDF Schema 1.1 (W3C Recommendation)",
           "url": "https://www.w3.org/TR/rdf-schema/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "request-line",
+      "ja": "リクエスト行",
+      "en": "Request line",
+      "yomi": "りくえすとぎょう",
+      "aliases": [
+        "要求行",
+        "リクエストライン"
+      ],
+      "definition": "リクエストの先頭の 1 行。メソッド、リクエスト対象、プロトコルの版を、空白で区切って並べる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "HTTP メッセージ | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Messages",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9112 HTTP/1.1 (3 Request Line)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "request-smuggling",
+      "ja": "HTTP request smuggling",
+      "en": "HTTP request smuggling",
+      "yomi": "えいちてぃーてぃーぴーりくえすとすまぐりんぐ",
+      "aliases": [
+        "リクエストスマグリング",
+        "要求の密輸"
+      ],
+      "definition": "経路の途中の装置と末端のサーバーで、メッセージの切れ目の解釈が食い違うことを使い、検査をすり抜ける別の要求を紛れ込ませる攻撃。",
+      "category": "security",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "RFC 9112 HTTP/1.1 (11.2 Request Smuggling)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
           "checked": "2026-12-10"
         }
       ]
@@ -1033,6 +1178,32 @@
         {
           "title": "SKOS Simple Knowledge Organization System Reference (W3C Recommendation)",
           "url": "https://www.w3.org/TR/skos-reference/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "socket",
+      "ja": "ソケット",
+      "en": "Socket",
+      "yomi": "そけっと",
+      "aliases": [
+        "ネットワークソケット"
+      ],
+      "definition": "ネットワーク越しにプログラムどうしが会話するときの、片側の端点。プログラムはこれにバイト列を書き込み、読み出して通信する。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "Socket Programming HOWTO | Python 3 documentation",
+          "url": "https://docs.python.org/3/howto/sockets.html",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9293 Transmission Control Protocol (TCP) (3.4.1)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9293",
           "checked": "2026-12-10"
         }
       ]
@@ -1433,6 +1604,26 @@
       "to": "html"
     },
     {
+      "from": "chunked-transfer-coding",
+      "type": "broader",
+      "to": "http-1-1"
+    },
+    {
+      "from": "chunked-transfer-coding",
+      "type": "related",
+      "to": "request-smuggling"
+    },
+    {
+      "from": "content-length",
+      "type": "broader",
+      "to": "http-header"
+    },
+    {
+      "from": "content-length",
+      "type": "related",
+      "to": "request-smuggling"
+    },
+    {
       "from": "content-security-policy",
       "type": "related",
       "to": "xss"
@@ -1496,6 +1687,16 @@
       "from": "git-worktree",
       "type": "broader",
       "to": "git"
+    },
+    {
+      "from": "http-1-1",
+      "type": "broader",
+      "to": "http"
+    },
+    {
+      "from": "http-1-1",
+      "type": "requires",
+      "to": "tcp"
     },
     {
       "from": "http-header",
@@ -1633,6 +1834,16 @@
       "to": "rdfs"
     },
     {
+      "from": "persistent-connection",
+      "type": "broader",
+      "to": "http-1-1"
+    },
+    {
+      "from": "persistent-connection",
+      "type": "requires",
+      "to": "tcp"
+    },
+    {
       "from": "problem-details",
       "type": "requires",
       "to": "http"
@@ -1663,6 +1874,16 @@
       "to": "rdf"
     },
     {
+      "from": "request-line",
+      "type": "broader",
+      "to": "http-1-1"
+    },
+    {
+      "from": "request-smuggling",
+      "type": "requires",
+      "to": "http-1-1"
+    },
+    {
       "from": "same-origin-policy",
       "type": "requires",
       "to": "browser"
@@ -1686,6 +1907,11 @@
       "from": "skos",
       "type": "requires",
       "to": "rdf"
+    },
+    {
+      "from": "socket",
+      "type": "related",
+      "to": "tcp"
     },
     {
       "from": "sparql",
