@@ -1,7 +1,7 @@
 openapi: 3.2.0
 info:
   title: LearnWebApps 用語集 Wiki の JSON API
-  version: 1.0.0
+  version: 1.0.1
   summary: 全フレームワークの実装が従う、用語集 Wiki の JSON API の契約。
   description: |
     契約の正典は同じフォルダの README.md。この文書は JSON の部分（`/healthz` と `/api/terms`）だけを書く。
@@ -36,7 +36,7 @@ paths:
               example:
                 status: ok
                 framework: python-stdlib
-                contract: 1.0.0
+                contract: 1.0.1
         "4XX":
           $ref: "#/components/responses/Problem"
   /api/terms:
@@ -271,7 +271,7 @@ components:
         contract:
           description: 実装が従う契約の版（この文書の `info.version`）。
           type: string
-          const: 1.0.0
+          const: 1.0.1
     TermRef:
       description: 関係の先の用語。
       type: object

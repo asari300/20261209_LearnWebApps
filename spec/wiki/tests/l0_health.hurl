@@ -6,7 +6,7 @@ HTTP 200
 header "Content-Type" startsWith "application/json"
 jsonpath "$.status" == "ok"
 jsonpath "$.framework" == "{{framework}}"
-jsonpath "$.contract" == "1.0.0"
+jsonpath "$.contract" == "1.0.1"
 # 項目はこの 3 つだけ
 jsonpath "$.*" count == 3
 
