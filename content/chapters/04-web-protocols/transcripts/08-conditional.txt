@@ -1,0 +1,91 @@
+# 4.2 条件つき要求（handmade/middleware.py の conditional）
+# 取得日: 2026-12-10
+# 道具: curl 8.18.0, Python 3.14.7, WSL2 (Ubuntu 26.04)
+# サーバは 127.0.0.1:8004 の自作の handmade/ だけ（用語 77 語の seed.json で起動）。Date ヘッダと curl の手元のポート番号は取得のたびに変わる
+
+$ curl -s -D - -o /dev/null http://127.0.0.1:8004/api/terms/http
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Content-Type: application/json
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "2d3e8124c8100fa67c09"
+Content-Length: 1211
+
+
+# 上の ETag を If-None-Match に付ける。当たれば本文なしの 304（ETag・Cache-Control を繰り返す。Content-Length は付けない）
+$ curl -s -D - -o /dev/null -H 'If-None-Match: "2d3e8124c8100fa67c09"' http://127.0.0.1:8004/api/terms/http
+HTTP/1.1 304 Not Modified
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "2d3e8124c8100fa67c09"
+
+
+# 弱い比較（W/ を無視）、* 、複数の候補。どれも 304
+$ curl -s -D - -o /dev/null -H 'If-None-Match: W/"2d3e8124c8100fa67c09"' http://127.0.0.1:8004/api/terms/http
+HTTP/1.1 304 Not Modified
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "2d3e8124c8100fa67c09"
+
+
+$ curl -s -D - -o /dev/null -H 'If-None-Match: *' http://127.0.0.1:8004/api/terms/http
+HTTP/1.1 304 Not Modified
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "2d3e8124c8100fa67c09"
+
+
+$ curl -s -D - -o /dev/null -H 'If-None-Match: "other", "2d3e8124c8100fa67c09"' http://127.0.0.1:8004/api/terms/http
+HTTP/1.1 304 Not Modified
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "2d3e8124c8100fa67c09"
+
+
+# 当たらなければ 200 と新しい本文
+$ curl -s -D - -o /dev/null -H 'If-None-Match: "other"' http://127.0.0.1:8004/api/terms/http
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Content-Type: application/json
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "2d3e8124c8100fa67c09"
+Content-Length: 1211
+
+
+# HEAD も 304 にできる。無い用語は * を付けても 404（無いものに 304 は返さない）
+$ curl -sI -H 'If-None-Match: "2d3e8124c8100fa67c09"' http://127.0.0.1:8004/api/terms/http
+HTTP/1.1 304 Not Modified
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "2d3e8124c8100fa67c09"
+
+
+$ curl -s -D - -o /dev/null -H 'If-None-Match: *' http://127.0.0.1:8004/api/terms/no-such-term
+HTTP/1.1 404 Not Found
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Content-Type: application/problem+json
+Cache-Control: no-cache
+Content-Length: 60
+
+
+# curl -v: 1 本の接続で 304 を 2 回（本文も Content-Length も無い 304 のあとで、接続を使い回せる）（'Reusing existing' の行）
+$ curl -sv -o /dev/null -H 'If-None-Match: "2d3e8124c8100fa67c09"' http://127.0.0.1:8004/api/terms/http -o /dev/null http://127.0.0.1:8004/api/terms/http 2>&1 | grep -E '^(> GET|> If-None|< HTTP|< ETag|< Content-Length|\* Reusing|\* Connection)'
+> GET /api/terms/http HTTP/1.1
+> If-None-Match: "2d3e8124c8100fa67c09"
+< HTTP/1.1 304 Not Modified
+< ETag: "2d3e8124c8100fa67c09"
+* Connection #0 to host 127.0.0.1:8004 left intact
+* Reusing existing http: connection with host 127.0.0.1
+> GET /api/terms/http HTTP/1.1
+> If-None-Match: "2d3e8124c8100fa67c09"
+< HTTP/1.1 304 Not Modified
+< ETag: "2d3e8124c8100fa67c09"
+* Connection #0 to host 127.0.0.1:8004 left intact
+

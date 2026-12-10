@@ -144,6 +144,30 @@
       ]
     },
     {
+      "slug": "cache-control",
+      "ja": "Cache-Control",
+      "en": "Cache-Control",
+      "yomi": "きゃっしゅこんとろーる",
+      "aliases": [],
+      "definition": "リクエストとレスポンスで、ブラウザーや共有キャッシュにどう保存し、いつまで使い回してよいかを指示する HTTP ヘッダー。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "Cache-Control ヘッダー | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Cache-Control",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9111 HTTP Caching (5.2 Cache-Control)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9111.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "chunked-transfer-coding",
       "ja": "チャンク転送符号化",
       "en": "Chunked transfer coding",
@@ -162,6 +186,33 @@
         {
           "title": "RFC 9112 HTTP/1.1 (7.1 Chunked Transfer Coding)",
           "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "conditional-request",
+      "ja": "条件付きリクエスト",
+      "en": "Conditional request",
+      "yomi": "じょうけんつきりくえすと",
+      "aliases": [
+        "条件付き要求",
+        "条件付き GET"
+      ],
+      "definition": "手元の版との比較（検証子の一致など）を条件にして、結果が変わる要求。変わっていなければ、本文を送り直さず 304 で済ませられる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "HTTP 条件付きリクエスト | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Conditional_requests",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9110 HTTP Semantics (13 Conditional Requests)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
           "checked": "2026-12-10"
         }
       ]
@@ -189,6 +240,32 @@
       ]
     },
     {
+      "slug": "content-encoding",
+      "ja": "Content-Encoding",
+      "en": "Content-Encoding",
+      "yomi": "こんてんつえんこーでぃんぐ",
+      "aliases": [
+        "コンテンツエンコーディング"
+      ],
+      "definition": "本文に適用した圧縮などの符号化と、その順序を示す HTTP ヘッダー。受け手は逆にたどって元の本文を取り出す。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "Content-Encoding ヘッダー | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Content-Encoding",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9110 HTTP Semantics (8.4 Content-Encoding)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "content-length",
       "ja": "Content-Length",
       "en": "Content-Length",
@@ -208,6 +285,32 @@
         {
           "title": "RFC 9112 HTTP/1.1 (6.3 Message Body Length)",
           "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "content-negotiation",
+      "ja": "コンテンツネゴシエーション",
+      "en": "Content negotiation",
+      "yomi": "こんてんつねごしえーしょん",
+      "aliases": [
+        "コンテントネゴシエーション"
+      ],
+      "definition": "同じ URI のリソースを、言語・形式・圧縮などの違う表現で提供し、クライアントの希望に合うものを選んで返す仕組み。希望は Accept 系のヘッダーで伝える。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "コンテンツネゴシエーション | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Content_negotiation",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9110 HTTP Semantics (12 Content Negotiation)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
           "checked": "2026-12-10"
         }
       ]
@@ -427,6 +530,32 @@
         {
           "title": "DOM Standard (WHATWG)",
           "url": "https://dom.spec.whatwg.org/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "etag",
+      "ja": "ETag",
+      "en": "Entity tag",
+      "yomi": "いーたぐ",
+      "aliases": [
+        "エンティティタグ"
+      ],
+      "definition": "リソースの特定の版を表す識別子。サーバーがレスポンスに付け、クライアントは次のリクエストで送り返して、手元の版が今も有効かを確かめる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "ETag ヘッダー | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/ETag",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 9110 HTTP Semantics (8.8.3 ETag)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
           "checked": "2026-12-10"
         }
       ]
@@ -832,6 +961,25 @@
       ]
     },
     {
+      "slug": "middleware",
+      "ja": "ミドルウェア",
+      "en": "Middleware",
+      "yomi": "みどるうぇあ",
+      "aliases": [],
+      "definition": "リクエストとレスポンスの途中に何段も挟める処理。ログ、認証、圧縮などを、本体の処理と分けて重ねられる。",
+      "category": "framework",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "Using middleware | Express.js",
+          "url": "https://expressjs.com/en/guide/using-middleware.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "nginx",
       "ja": "nginx",
       "en": "nginx",
@@ -1073,6 +1221,33 @@
         {
           "title": "RFC 9112 HTTP/1.1 (11.2 Request Smuggling)",
           "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "routing",
+      "ja": "ルーティング",
+      "en": "Routing",
+      "yomi": "るーてぃんぐ",
+      "aliases": [
+        "経路制御",
+        "ルーター"
+      ],
+      "definition": "リクエストの URL とメソッドを見て、どの処理に渡すかを振り分けること。Web フレームワークの基本の仕事で、パスの一部を引数として取り出せる。",
+      "category": "framework",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "Routing | Express.js",
+          "url": "https://expressjs.com/en/guide/routing.html",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "Server-side web frameworks | MDN",
+          "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Web_frameworks",
           "checked": "2026-12-10"
         }
       ]
@@ -1604,6 +1779,16 @@
       "to": "html"
     },
     {
+      "from": "cache-control",
+      "type": "broader",
+      "to": "http-header"
+    },
+    {
+      "from": "cache-control",
+      "type": "related",
+      "to": "conditional-request"
+    },
+    {
       "from": "chunked-transfer-coding",
       "type": "broader",
       "to": "http-1-1"
@@ -1614,6 +1799,26 @@
       "to": "request-smuggling"
     },
     {
+      "from": "conditional-request",
+      "type": "related",
+      "to": "etag"
+    },
+    {
+      "from": "conditional-request",
+      "type": "requires",
+      "to": "http"
+    },
+    {
+      "from": "content-encoding",
+      "type": "broader",
+      "to": "http-header"
+    },
+    {
+      "from": "content-encoding",
+      "type": "related",
+      "to": "content-negotiation"
+    },
+    {
       "from": "content-length",
       "type": "broader",
       "to": "http-header"
@@ -1622,6 +1827,11 @@
       "from": "content-length",
       "type": "related",
       "to": "request-smuggling"
+    },
+    {
+      "from": "content-negotiation",
+      "type": "requires",
+      "to": "http"
     },
     {
       "from": "content-security-policy",
@@ -1682,6 +1892,11 @@
       "from": "dom",
       "type": "requires",
       "to": "html"
+    },
+    {
+      "from": "etag",
+      "type": "broader",
+      "to": "http-header"
     },
     {
       "from": "git-worktree",
@@ -1799,6 +2014,16 @@
       "to": "api"
     },
     {
+      "from": "middleware",
+      "type": "broader",
+      "to": "web-framework"
+    },
+    {
+      "from": "middleware",
+      "type": "related",
+      "to": "routing"
+    },
+    {
       "from": "nginx",
       "type": "broader",
       "to": "web-server"
@@ -1882,6 +2107,11 @@
       "from": "request-smuggling",
       "type": "requires",
       "to": "http-1-1"
+    },
+    {
+      "from": "routing",
+      "type": "broader",
+      "to": "web-framework"
     },
     {
       "from": "same-origin-policy",

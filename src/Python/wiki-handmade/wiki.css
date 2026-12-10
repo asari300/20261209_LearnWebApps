@@ -1,0 +1,12 @@
+/* 用語集 Wiki の最小の CSS。配色の変数の正は、あとで第 15 章に移る。 */
+:root {
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --accent: #0b5cad;
+  --err: #b3261e;
+}
+
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; margin: 0 auto; max-width: 48rem; padding: 1rem; }
+a { color: var(--accent); }
+#errors { color: var(--err); }
+input, select, textarea { font: inherit; max-width: 100%; }

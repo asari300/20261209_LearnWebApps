@@ -1,0 +1,71 @@
+# 4.2 gzip（handmade/middleware.py の gzip_response）
+# 取得日: 2026-12-10
+# 道具: curl 8.18.0, Python 3.14.7, WSL2 (Ubuntu 26.04)
+# サーバは 127.0.0.1:8004 の自作の handmade/ だけ（用語 77 語の seed.json で起動）。Date ヘッダと curl の手元のポート番号は取得のたびに変わる
+
+# 圧縮なし: Content-Length は本文のバイト数。Vary: Accept-Encoding は、圧縮の対象になりうる応答に、gzip を求められなくても付く
+$ curl -s -D - -o /dev/null http://127.0.0.1:8004/api/terms
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Content-Type: application/json
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "a3b10d7af89834c3f402"
+Content-Length: 6558
+
+
+# gzip を求める: Content-Encoding: gzip、Content-Length が小さい、ETag が別の値（強い検証子は表現ごとに別）
+$ curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:8004/api/terms
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Content-Type: application/json
+Cache-Control: no-cache
+Vary: Accept-Encoding
+Content-Encoding: gzip
+ETag: "b4ce3d5eeece6deb29ba"
+Content-Length: 2750
+
+
+# バイト数の比較（curl の size_download）
+$ curl -s -o /dev/null -w 'identity: %{size_download} bytes\n' http://127.0.0.1:8004/api/terms
+identity: 6558 bytes
+
+$ curl -s -o /dev/null -H 'Accept-Encoding: gzip' -w 'gzip: %{size_download} bytes\n' http://127.0.0.1:8004/api/terms
+gzip: 2750 bytes
+
+# 受け取った gzip を自分で戻す。--compressed なら curl が戻す
+$ curl -s -H 'Accept-Encoding: gzip' http://127.0.0.1:8004/api/terms | gzip -dc | head -c 44; echo
+{"items": [{"slug": "accessibility", "ja": "
+
+$ curl -s --compressed http://127.0.0.1:8004/api/terms | head -c 44; echo
+{"items": [{"slug": "accessibility", "ja": "
+
+# q=0 は「受け付けない」。小さい本文（/healthz）は圧縮しない
+$ curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip;q=0' http://127.0.0.1:8004/api/terms
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Content-Type: application/json
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "a3b10d7af89834c3f402"
+Content-Length: 6558
+
+
+$ curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:8004/healthz
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Content-Type: application/json
+Cache-Control: no-store
+ETag: "6a9e6dac84d03fb93c70"
+Content-Length: 62
+
+
+# gzip の ETag で条件つき要求 → 304（Vary は繰り返す）
+$ curl -s -D - -o /dev/null -H 'Accept-Encoding: gzip' -H 'If-None-Match: "b4ce3d5eeece6deb29ba"' http://127.0.0.1:8004/api/terms
+HTTP/1.1 304 Not Modified
+Date: Thu, 10 Dec 2026 02:56:19 GMT
+Cache-Control: no-cache
+Vary: Accept-Encoding
+ETag: "b4ce3d5eeece6deb29ba"
+
+

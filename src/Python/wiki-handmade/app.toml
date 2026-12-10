@@ -1,0 +1,9 @@
+# 用語集 Wiki の実装のメタ情報（形は spec/wiki/README.md の 13）
+id = "wiki-handmade"
+name = "handmade（生のソケットから作った自作フレームワーク）"
+language = "Python"
+framework = "handmade"        # /healthz の framework と #fw-name の文字列。run.py が Hurl の変数 framework に渡す
+kind = "server"               # server | client | static
+start = "python3 -m handmade" # シェルで実行する。cwd はこのフォルダ。環境変数 PORT・HOST・WIKI_DB・WIKI_SEED を受ける（-I は cwd を path に入れないので付けない）
+level = "L1"                  # 狙うレベル（L0 | L1 | L2）。run.py はここまで当てる
+state = "wip"                 # planned | wip | done
