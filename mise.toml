@@ -2,6 +2,7 @@
 lockfile = true                   # 解決した正確な版を mise.lock に記録する
 
 [tools]
+hurl = "8.1.0"                    # 契約テスト（spec/wiki/tests/*.hurl）
 uv = "0.13.13"                    # Python 本体と依存は uv が管理する（Python は mise に入れない）
 node = "26"                       # LTS。解決した版は mise.lock
 "npm:markdownlint-cli2" = "0.24.2"
@@ -19,10 +20,20 @@ run = "redocly lint spec/wiki/openapi.yaml"
 description = "共通お題の seed.test.json・schema.sql・分類の整合（spec/wiki/tools/check_spec.py）"
 run = "uv run --locked python -I spec/wiki/tools/check_spec.py"
 
+[tasks."wiki:test"]
+description = "実装の契約テスト（spec/wiki/run.py test <dir>。<dir> に app.toml がある。狙うレベルまで Hurl を当てる）"
+usage = 'arg "<dir>" help="実装のフォルダ（例 src/Python/wiki-stdlib）"'
+run = 'python3 -I spec/wiki/run.py test "${usage_dir?}"'
+
+[tasks."wiki:selftest"]
+description = "契約テストの期待値を Python のモデルと照合する（spec/wiki/run.py selftest）"
+run = "python3 -I spec/wiki/run.py selftest"
+
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
-depends = ["md:lint", "spec:lint", "spec:check"]
+description = "md:lint、spec:lint、spec:check、wiki:selftest、基準実装の wiki:test、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
+depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest"]
 run = [
+  { task = "wiki:test src/Python/wiki-stdlib" },
   "uv sync --locked",
   "python3 -I .claude/hooks/test_save_session_log.py",
   # 公開用の記録（log/sessions/*.md）があるときだけ、伏せ字の取りこぼしを検査する（CI での最後の確認）
