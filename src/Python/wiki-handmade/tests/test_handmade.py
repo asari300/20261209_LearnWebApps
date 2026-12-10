@@ -235,7 +235,7 @@ class NegotiateTests(unittest.TestCase):
 class WikiTests(AppTestCase):
     def test_healthz(self):
         r = self.call("/healthz")
-        self.assertEqual(json.loads(r.body), {"status": "ok", "framework": "handmade", "contract": "1.0.1"})
+        self.assertEqual(json.loads(r.body), {"status": "ok", "framework": "handmade", "contract": "1.1.0"})
 
     def test_list_and_detail_json(self):
         r = json.loads(self.call("/api/terms").body)
@@ -245,6 +245,13 @@ class WikiTests(AppTestCase):
         self.assertEqual(self.call("/api/terms/nope").status, 404)
         self.assertEqual(self.call("/api/terms/nope").headers["Content-Type"], "application/problem+json")
         self.assertEqual(self.call("/api/terms?limit=0").status, 422)
+
+    def test_no_write_elements_in_l1(self):
+        # 書き込みの入口（#new-link・#edit-link・削除フォームと CSRF の隠し入力）は L2 の要素。動かない偽物を出さない
+        for path in ("/", "/terms", "/terms/a-http"):
+            body = self.call(path).body.decode()
+            for word in ("new-link", "edit-link", "delete-form", "data-csrf"):
+                self.assertNotIn(word, body, (path, word))
 
     def test_unknown_page_and_method(self):
         self.assertEqual(self.call("/nope").status, 404)

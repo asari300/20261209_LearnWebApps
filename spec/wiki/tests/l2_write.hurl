@@ -267,6 +267,23 @@ HTTP 201
 DELETE {{base}}/api/terms/a123456789-123456789-123456789-123456789-123456789-123456789-123
 HTTP 204
 
+# ================ HTML: 書き込みの入口（L2 の要素。L0・L1 の実装は出さなくてよい）
+GET {{base}}/
+HTTP 200
+[Asserts]
+xpath "string(//a[@id='new-link']/@href)" == "/terms/new"
+
+GET {{base}}/terms
+HTTP 200
+[Asserts]
+xpath "string(//a[@id='new-link']/@href)" == "/terms/new"
+
+GET {{base}}/terms/https
+HTTP 200
+[Asserts]
+xpath "string(//a[@id='edit-link']/@href)" == "/terms/https/edit"
+xpath "count(//form[@id='delete-form'][@method='post'][@action='/terms/https/delete']//input[@data-csrf][@type='hidden'])" == 1
+
 # ================ HTML: フォームで作る（CSRF のトークンを取り出して送る。成功は 303）
 GET {{base}}/terms/new
 HTTP 200
@@ -336,6 +353,7 @@ HTTP 200
 csrf_name: xpath "string(//input[@data-csrf]/@name)"
 csrf_value: xpath "string(//input[@data-csrf]/@value)"
 [Asserts]
+xpath "string(//footer//span[@id='fw-name'])" == "{{framework}}"
 xpath "count(//form[@id='term-form'][@method='post'])" == 1
 xpath "count(//form[@id='term-form']//input[@name='slug'])" == 0
 xpath "string(//input[@name='ja']/@value)" == "フォーム"

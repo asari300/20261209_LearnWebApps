@@ -61,7 +61,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 
 ## 4. 共通お題の契約
 
-用語集 Wiki の契約（API・SQLite・画面・初期データ）は [spec/wiki/README.md](spec/wiki/README.md)（契約の版 1.0.1。正典）と、同じフォルダの `openapi.yaml`・`schema.sql`・`seed.schema.json`・`seed.test.json`（契約テスト用の 12 語）・`seed.json`（用語集の全語。第 2 章の出力の写し）にある。契約テスト（Hurl）は `spec/wiki/tests/`、実行器は `spec/wiki/run.py`、基準実装は `src/Python/wiki-stdlib/`。`app.toml` の形は README の 13。
+用語集 Wiki の契約（API・SQLite・画面・初期データ）は [spec/wiki/README.md](spec/wiki/README.md)（契約の版 1.1.0。正典）と、同じフォルダの `openapi.yaml`・`schema.sql`・`seed.schema.json`・`seed.test.json`（契約テスト用の 12 語）・`seed.json`（用語集の全語。第 2 章の出力の写し）にある。契約テスト（Hurl）は `spec/wiki/tests/`、実行器は `spec/wiki/run.py`、基準実装は `src/Python/wiki-stdlib/`。`app.toml` の形は README の 13。
 
 - 項目の名前は第 2 章に揃える（[doc/plan/README.md](doc/plan/README.md) の 7.1）。契約に入れるのは `slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`・`relations`（`broader`・`related`・`requires`・`alternative`・`implements`）だけ。第 0 章のプランの 4 章の古い名前（`title`・`reading`・`summary`・`body`・`specs`・`prerequisite`）は使わない。
 - **契約を変えたら `info.version`（`openapi.yaml`）と `spec/wiki/README.md` の版を上げ、全実装の試験をやり直す。** 上げ方は README の 12。

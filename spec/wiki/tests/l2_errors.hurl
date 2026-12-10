@@ -1019,6 +1019,7 @@ definition: x
 category: protocol
 HTTP 422
 [Asserts]
+xpath "string(//footer//span[@id='fw-name'])" == "{{framework}}"
 xpath "count(//ul[@id='errors']/li[@data-field='ja'][@data-code='required'])" == 1
 xpath "count(//form[@id='term-form']//input[@name='slug'])" == 0
 xpath "string(//input[@name='en']/@value)" == "x"

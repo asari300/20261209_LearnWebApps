@@ -6,7 +6,7 @@
 
 - フレームワークが肩代わりしている仕事を、4.1 のソケットの上に自分で積んで確かめる。この節で積むのは 4 つ。**ルーティング**（URL を処理に結ぶ）、**ミドルウェア**（応答の前後に処理を重ねる）、**条件つき要求**（`ETag` と `304`、`Cache-Control`）、**圧縮**（gzip）。
 - 同じ URL の応答を、客の希望（`Accept`、`Accept-Encoding`）で変える仕組み（コンテンツネゴシエーション）と、変えたことをキャッシュに知らせる `Vary`。
-- 共通お題（用語集 Wiki）の契約 1.0.1 の **L1（読む）を全部**、契約テスト（Hurl）で通す。L2（書く）と、4.3 以降（CORS、Cookie、TLS、DNS、プロキシ、HTTP/2・3）は作らない。
+- 共通お題（用語集 Wiki）の契約 1.1.0 の **L1（読む）を全部**、契約テスト（Hurl）で通す。L2（書く）と、4.3 以降（CORS、Cookie、TLS、DNS、プロキシ、HTTP/2・3）は作らない。書き込みの入口（`#new-link`・`#edit-link`・削除フォーム）は L2 の要素なので、画面に出さない（契約 1.0.1 までは L1 の試験が要求していたので、動かない偽の要素を出していた。S014 で契約を直した）。
 
 コードは [src/Python/wiki-handmade/handmade/](../../../src/Python/wiki-handmade/handmade/)。依存は標準ライブラリだけ。4.1 の `steps/04_keepalive.py` の読み書きの部品を `handmade/` に**写して**整えた（`steps/` は単独で動く教材なので、`handmade/` は `steps/` を import しない）。
 
@@ -200,7 +200,6 @@ curl -s --compressed http://127.0.0.1:8004/api/terms | head -c 44
 | `conditional` | 304 でも本文を作って圧縮してからハッシュを取る。`Last-Modified`・`If-Modified-Since`・`If-Match`（412）・`Range` は作らない | 重くなったとき。L2 の更新で `If-Match` |
 | `gzip_response` | gzip だけ（`br`・`deflate` は扱わない）。小さい本文の下限 256 は教材用 | 必要になったとき |
 | `/about` | 406 の本文に出せる型の一覧を入れない（RFC 9110 の 15.5.7 は SHOULD） | エラーの画面に一覧を渡す道を作るとき |
-| 詳細の削除フォーム | L2 を作らないので、CSRF の隠し入力は契約の要素を満たすだけで何も照合しない | L2（第 13 章の CSRF と合わせる） |
 | `http.read_request` | `chunked` だけ（ほかは 501）、chunk-ext とトレーラは捨てる、`/` で始まらない対象は 400 | 4.4（プロキシ） |
 
 ## 小演習
