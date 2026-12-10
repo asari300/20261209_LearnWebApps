@@ -28,6 +28,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | 場所 | 意味 | 編集してよいか |
 | --- | --- | --- |
 | `doc/plan/` | 方針と章ごとのプラン（S001） | ○（計画を変えるときは同じコミットで直す） |
+| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md`） | ○ |
 | `log/work/` | 作業記録（1 セッション 1 枚） | ○ |
 | `log/sessions/` | セッション記録（伏せ字にしたもの。フックが作った写しを `finish-session` が置く） | ×（手で直さない。**コミットする**） |
 | `log/local/` | ローカルだけのログ（フックが書く整形版と生ログ `raw/`、`redact-terms.txt`） | ×（**コミットしない**） |
@@ -37,7 +38,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
 | `src/<言語>/…` | 実装。今は `src/Python/wiki-stdlib/`（契約の基準実装）と `src/Astro/portal/`（ポータル。`kind = "static"`）。各実装は `app.toml` を置く（契約の 13） | ○ |
 | `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ、契約テスト `tests/*.hurl`、実行器 `run.py`） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
-| `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今は見本の 2 語だけ | ○ |
+| `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今は 63 語（S009） | ○ |
 | `content/chapters/` | 章の解説の下書き（`01-astro-portal/`、`02-glossary-ontology/`）。Anki の原稿 `content/cards/` はまだ無い | ○ |
 
 全体の配置の案は [doc/plan/README.md](doc/plan/README.md) の 2.3。できたものは、この表に足す。
