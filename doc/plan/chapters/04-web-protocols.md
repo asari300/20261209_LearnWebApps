@@ -29,7 +29,7 @@
 | 節 | 作るもの | 学ぶこと | 技術と版（確認日 2026-12-09） |
 | --- | --- | --- | --- |
 | 4.1 ソケットから HTTP/1.1 | `steps/01_echo.py`〜`04_keepalive.py`（エコー → 固定応答 → 要求の解析 → keep-alive と chunked） | TCP の受け付け、要求行とヘッダの解析、`Content-Length`、chunked、持続接続 | Python 3.14.7（手元）、`socket`・`selectors`、curl 8.18.0（手元）、RFC 9112 |
-| 4.2 ミニフレームワーク | `handmade/`（ルータ、ミドルウェアの鎖、HTML と JSON の応答）。用語集の L0 と L1 の一部 | ルーティング、ミドルウェア、コンテンツネゴシエーション（`Accept`）、`ETag` と `304`、`Cache-Control`、gzip | `sqlite3`・`gzip`・`hashlib`・`json`（標準）、RFC 9110・9111 |
+| 4.2 ミニフレームワーク | `handmade/`（ルータ、ミドルウェアの鎖、HTML と JSON の応答）。用語集の L0 と L1 の全部（検索を含む。S013） | ルーティング、ミドルウェア、コンテンツネゴシエーション（`Accept`）、`ETag` と `304`、`Cache-Control`、gzip | `sqlite3`・`gzip`・`hashlib`・`json`（標準）、RFC 9110・9111 |
 | 4.3 オリジン・Cookie・CORS | CORS のミドルウェア、Cookie の発行と属性の切り替え、別ポートの観察用ページ | URL の構成、オリジンとサイトの違い、`SameSite`・`Secure`・`HttpOnly`・`__Host-`、単純要求とプリフライト | WHATWG Fetch（3.3 CORS protocol）、RFC 6265 と 6265bis-22 |
 | 4.4 TLS・DNS・プロキシ | `handmade` の TLS 化、DNS の問い合わせを UDP で組む `lab/dns_query.py`、`CONNECT` を通すフォワードプロキシ `lab/proxy.py` | TLS 1.3 のハンドシェイク、ALPN、SNI、鍵ログ、DNS のレコード型と再帰、`absolute-form` と `CONNECT` | `ssl`（OpenSSL 3.6.4 に結合）、`openssl` CLI 4.1.0、dig 9.20.24（すべて手元）、RFC 9846・9460 |
 | 4.5 HTTP/2 と HTTP/3 の観察 | `src/Python/proto-lab-h2h3/`（Hypercorn で同じ応答を h1・h2・h3 で出す） | 接続の前置き、フレーム、ストリームの多重化、HPACK と QPACK、QUIC、`Alt-Svc` | Hypercorn 0.18.0、aioquic 1.9.3、curl の `--http2`（手元の nghttp2 1.68.0）、RFC 9113・9114・9000 |
@@ -52,11 +52,10 @@ content/cards/04-web-protocols/
 
 ## 4. 共通お題との関係
 
-- 全レベルには乗らない。`wiki-handmade` で **L0（`/healthz`、トップページ、名前 `handmade` の表示）と L1 の一覧・詳細（HTML と JSON）** まで作る。
-- データは `spec/wiki/seed.json` を起動時に `sqlite3` のメモリ DB に読み込む。スキーマは第 0 章の定義に合わせる。
-- HTML と JSON の出し分けは、第 0 章の契約（パスの拡張子か `Accept` か）に従う。契約が `Accept` を許すなら、4.2 のネゴシエーションの教材にそのまま使う。
-- 契約テストは、レベルとエンドポイントで絞って当てる。例（実際の書式は第 0 章が決める）: `uv run --project spec/wiki pytest spec/wiki/tests -m "l0 or (l1 and not search)" --base-url http://127.0.0.1:8004`
-- 検索は小演習 4 にして、解いた版では L1 の全件が通る。L2（書く）は扱わない。
+- 全レベルには乗らない。`wiki-handmade` で **L0（`/healthz`、トップページ、名前 `handmade` の表示）と L1（一覧・詳細・検索。HTML と JSON）の全部**まで作る（S013）。契約テストはレベルごとのファイルで、L1 に検索が入っているので、検索も実装する。
+- データは契約の起動の約束（`WIKI_DB`・`WIKI_SEED`）に従う。SQLite のファイルを使い、メモリ DB は採らない（S013）。スキーマは `spec/wiki/schema.sql` の写し。
+- HTML と JSON は、契約が URL で分けている（`/terms…` と `/api/terms…`）。`Accept` で出し分ける教材は、契約に無い `GET /about` に置いた（S013。契約テストが見る応答は変えない）。
+- 契約テストは `mise run wiki:test src/Python/wiki-handmade`（`app.toml` の `level = "L1"` まで Hurl を当てる。ポートは実行器が選ぶ）。L2（書く）は扱わない。
 
 ## 5. ポータルへの載せ方
 
@@ -127,9 +126,9 @@ content/cards/04-web-protocols/
 ## 8. 小演習の案
 
 1. `Content-Length` を付け忘れた応答を `steps/03`（閉じるので動く）と `steps/04`（持続接続なので客が待ち続ける）で返し、`curl -v` で違いを観察して直す（解答: 長さの計算と `Connection: close` の使い分け。S012 で 4.1 の演習 1 にした）。5 は 4.1 の演習 2（505）、4.1 の演習 3 は「`Content-Length` と `Transfer-Encoding` が両方ある要求」を足したもの。
-2. `ETag` を内容のハッシュから作るミドルウェアを足し、`If-None-Match` で `304` を返す。確認: `curl -sI -H 'If-None-Match: "<値>"' …` が `304` になる。
+2. 【S013 で替えた】`ETag` と `304` のミドルウェアは 4.2 の本体にした。代わりに、`If-None-Match` の 6 通りの値で状態を予測し、`curl` で確かめる（4.2 の小演習 3）。
 3. CORS のミドルウェアで許可するオリジンを 1 つに絞り、別ポートのページから `fetch` したときの成功と失敗をブラウザの Console で確かめる。
-4. 用語の検索（`GET` のクエリ）を足して、契約テストの L1 を全件通す。
+4. 【S013 で替えた】検索は 4.2 の本体で実装し、L1 を全件通した。代わりに、`LIKE` のエスケープを外して契約テストの落ち方を見る（4.2 の小演習 2）。
 5. `curl --http2-prior-knowledge` を自作の h1 サーバに当て、届いた前置き `PRI * HTTP/2.0` を記録して `505` か切断で応じる。
 
 ## 9. 前提と環境
@@ -157,7 +156,7 @@ content/cards/04-web-protocols/
 | 順 | `<topic>` 候補 | 中身 | 並行 |
 | --- | --- | --- | --- |
 | 1 | `web-proto-socket` | 4.1。`steps/`、解説、カード 12 枚 | 第 0 章の後ならいつでも |
-| 2 | `web-proto-minifw` | 4.2。`handmade/`、契約テストの部分通過 | 1 の後。契約テストの確定（第 0 章）が要る |
+| 2 | `web-proto-minifw` | 4.2。`handmade/`、契約テストの L1 全部（S013 で通過） | 1 の後。契約テストの確定（第 0 章）が要る |
 | 3 | `web-proto-origin` | 4.3。CORS・Cookie のミドルウェアと観察ページ | 2 の後。4 と並行可 |
 | 4 | `web-proto-tls-dns` | 4.4。TLS 化、`dns_query.py`、`proxy.py` | 2 の後。3 と並行可 |
 | 5 | `web-proto-h2h3` | 4.5。`proto-lab-h2h3/`、比較の記録 | 1 の後。2〜4 と並行可 |
@@ -168,7 +167,7 @@ content/cards/04-web-protocols/
 - `wiki-handmade` が標準ライブラリだけ: `uv run python -c "import ast,sys,pathlib; m={n.split('.')[0] for p in pathlib.Path('handmade').rglob('*.py') for x in ast.walk(ast.parse(p.read_text())) if isinstance(x,(ast.Import,ast.ImportFrom)) for n in ([a.name for a in x.names] if isinstance(x,ast.Import) else [x.module or ''])}; bad=m-set(sys.stdlib_module_names)-{'handmade',''}; assert not bad, bad"` が成功する。
 - `pyproject.toml` の `dependencies` が空。
 - `uv run pytest` が通る（要求の解析、chunked、ルータ、`ETag` と `304`、gzip、CORS のプリフライト、`dns_query` の組み立てと解読を単体で試す）。
-- 契約テストの L0 全件と L1 の一覧・詳細が `127.0.0.1:8004` に対して通る。
+- 契約テストの L0 と L1 の全件が通る（`mise run wiki:test src/Python/wiki-handmade` が `reached L1 (target L1)`。S013 で確認）。
 - `ruff check` と `ruff format --check` が通る（設定は第 0 章）。
 - `transcripts/` に h1・h2 の `curl -v` 出力と、`openssl s_client` と `dig` の出力があり、各ファイルの先頭に道具の版と日付がある。h3 は取れた方法を記録し、取れなければ理由を書く。
 - ポータルのビルドが通り、リンク切れと用語の参照切れが 0 件。カードの検証の ERROR が 0 件。

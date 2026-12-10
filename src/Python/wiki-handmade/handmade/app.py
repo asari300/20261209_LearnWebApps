@@ -1,0 +1,310 @@
+"""用語集 Wiki の L0・L1（契約 1.0.1）を、handmade の部品（ルータ・ミドルウェア・サーバ）の上に書いたもの。
+
+読む順番: 設定 → DB → 応答の作り方 → ハンドラ → 鎖の組み立て（create_app）→ 起動（main）。
+起動: PORT=8004 WIKI_DB=wiki.db WIKI_SEED=seed.json python3 -m handmade   （このフォルダで。HOST は省略なら 127.0.0.1）
+契約の URL は HTML（/terms…）と JSON（/api/terms…）をパスで分ける。Accept で出し分ける教材は、契約に無い /about に置いた。
+"""
+
+import html
+import json
+import os
+import re
+import sqlite3
+import sys
+from urllib.parse import quote, urlencode
+
+from . import server
+from .http import REASONS, HttpError, Response, negotiate
+from .middleware import access_log, catch_errors, chain, conditional, gzip_response
+from .router import Router
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # app.toml のあるフォルダ。schema.sql と wiki.css がある
+FRAMEWORK = "handmade"  # /healthz の framework と #fw-name。app.toml の framework と同じ
+CONTRACT = "1.0.1"
+PAGE_SIZE = 20
+
+# 応答に出す 8 個の鍵と、画面での見出し
+REL_LABELS = {"broader": "上位", "narrower": "下位", "related": "関連", "requires": "前提",
+              "required_by": "前提とされる", "alternative": "代替", "implements": "仕様", "implemented_by": "実装"}  # fmt: skip
+# (保存した種類, この語から見た向き) -> 応答の鍵。逆向きは保存せず、ここで導く
+DERIVED = {("broader", "out"): "broader", ("broader", "in"): "narrower",
+           ("related", "out"): "related", ("related", "in"): "related",
+           ("requires", "out"): "requires", ("requires", "in"): "required_by",
+           ("alternative", "out"): "alternative", ("alternative", "in"): "alternative",
+           ("implements", "out"): "implements", ("implements", "in"): "implemented_by"}  # fmt: skip
+
+
+def esc(s):
+    return html.escape(s, quote=True)  # 画面に出す値は、すべてここを通す
+
+
+# ---------------------------------------------------------------- DB
+
+
+def connect(path):
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")  # 外部キーは接続ごとの設定
+    return conn
+
+
+def init_db(path, seed=None):
+    """無ければスキーマを作り、terms が空で seed があるときだけ初期データを入れる。"""
+    conn = connect(path)
+    try:
+        with conn:
+            if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'terms'").fetchone():
+                with open(os.path.join(HERE, "schema.sql"), encoding="utf-8") as f:
+                    conn.executescript(f.read())
+            if seed and not conn.execute("SELECT 1 FROM terms LIMIT 1").fetchone():
+                with open(seed, encoding="utf-8") as f:
+                    data = json.load(f)
+                # 全用語を入れてから関係を入れる。検証し直さない（schema.sql の制約が最後の守り）
+                for t in data["terms"]:
+                    conn.execute("INSERT INTO terms VALUES (?, ?, ?, ?, ?, ?)",
+                                 (t["slug"], t["ja"], t["en"], t["yomi"], t["definition"], t["category"]))
+                    conn.executemany("INSERT INTO aliases VALUES (?, ?)", [(t["slug"], a) for a in t["aliases"]])
+                conn.executemany("INSERT INTO relations VALUES (?, ?, ?)",
+                                 [(r["from"], r["type"], r["to"]) for r in data["relations"]])
+    finally:
+        conn.close()
+
+
+def like_pattern(q):
+    """部分一致の LIKE パターン。\\ と % と _ を文字として扱う（SQL の側は ESCAPE '\\'）。"""
+    return "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+
+def search(conn, q, limit, offset):
+    where, args = "", []
+    if q:
+        cols = " OR ".join(f"t.{c} LIKE ? ESCAPE '\\'" for c in ("slug", "ja", "en", "yomi", "definition"))
+        where = f"WHERE {cols} OR EXISTS (SELECT 1 FROM aliases a WHERE a.slug = t.slug AND a.alias LIKE ? ESCAPE '\\')"
+        args = [like_pattern(q)] * 6  # 値は必ずプレースホルダで渡す（文字列に埋め込まない）
+    total = conn.execute(f"SELECT COUNT(*) FROM terms t {where}", args).fetchone()[0]
+    rows = conn.execute(
+        f"SELECT t.slug, t.ja, t.en, t.yomi, t.category, t.definition FROM terms t {where}"
+        " ORDER BY t.slug LIMIT ? OFFSET ?", [*args, limit, offset]).fetchall()
+    return [dict(r) for r in rows], total
+
+
+def get_term(conn, slug):
+    row = conn.execute("SELECT * FROM terms WHERE slug = ?", (slug,)).fetchone()
+    if row is None:
+        return None
+    term = dict(row)
+    term["aliases"] = [r[0] for r in conn.execute("SELECT alias FROM aliases WHERE slug = ? ORDER BY alias", (slug,))]
+    term["relations"] = {k: [] for k in REL_LABELS}
+    rows = conn.execute(
+        "SELECT r.type, r.source = :s AS is_out, o.slug, o.ja FROM relations r"
+        " JOIN terms o ON o.slug = CASE WHEN r.source = :s THEN r.target ELSE r.source END"
+        " WHERE r.source = :s OR r.target = :s ORDER BY o.slug", {"s": slug})
+    for r in rows:
+        key = DERIVED[(r["type"], "out" if r["is_out"] else "in")]
+        term["relations"][key].append({"slug": r["slug"], "ja": r["ja"]})
+    return term
+
+
+# ---------------------------------------------------------------- 応答の作り方
+
+
+def json_response(status, obj, ctype="application/json", headers=None):
+    return Response(status, json.dumps(obj, ensure_ascii=False).encode(),
+                    {"Content-Type": ctype, "Cache-Control": "no-cache", **(headers or {})})
+
+
+def problem(status, errors=None, headers=None):
+    """RFC 9457 の problem+json。errors は [(field, code)]。"""
+    p = {"type": "about:blank", "title": REASONS[status], "status": status}
+    if errors:
+        p["errors"] = [{"field": f, "code": c} for f, c in errors]
+    return json_response(status, p, "application/problem+json", headers)
+
+
+def page(status, body, title="用語集 Wiki", headers=None):
+    doc = f"""<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>{esc(title)}</title><link rel="stylesheet" href="/assets/wiki.css"></head>
+<body>
+<header><a href="/">用語集 Wiki</a></header>
+<main>
+{body}
+</main>
+<footer>実装: <span id="fw-name">{FRAMEWORK}</span></footer>
+</body>
+</html>
+"""
+    return Response(status, doc.encode(), {"Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", **(headers or {})})
+
+
+def render_error(req, status, headers):
+    """catch_errors に渡す。/api/ は problem+json、それ以外は HTML の画面。"""
+    if req.path.startswith("/api/"):
+        return problem(status, headers=headers)
+    return page(status, f'<h1>{status} {esc(REASONS[status])}</h1><p><a href="/terms">用語の一覧へ</a></p>', headers=headers)
+
+
+def int_arg(req, name, default, low, high, errs):
+    """整数の問い合わせ引数。整数でなければ invalid_type、範囲外なら out_of_range を errs に足し、default を返す。"""
+    v = req.arg(name)
+    if v is None:
+        return default
+    if not re.fullmatch(r"[+-]?[0-9]+", v):
+        errs.append((name, "invalid_type"))
+        return default
+    n = int(v) if len(v) < 18 else low - 1  # 桁が多すぎれば範囲外
+    if n < low or (high is not None and n > high):
+        errs.append((name, "out_of_range"))
+        return default
+    return n
+
+
+# ---------------------------------------------------------------- ハンドラ（req.state["conn"] は db_session が入れる）
+
+
+def healthz(req):
+    return json_response(200, {"status": "ok", "framework": FRAMEWORK, "contract": CONTRACT}, headers={"Cache-Control": "no-store"})
+
+
+def search_form(q=""):
+    return ('<form id="search" method="get" action="/terms">'
+            f'<input type="search" name="q" value="{esc(q)}"><button>検索</button></form>')
+
+
+def home(req):
+    body = ("<h1>用語集 Wiki</h1>" + search_form() +
+            '<p><a href="/terms">用語の一覧</a> <a id="new-link" href="/terms/new">用語を作る</a></p>')
+    return page(200, body)
+
+
+def api_list(req):
+    errs = []
+    limit = int_arg(req, "limit", 20, 1, 100, errs)
+    offset = int_arg(req, "offset", 0, 0, None, errs)
+    if errs:
+        return problem(422, errs)
+    items, total = search(req.state["conn"], req.arg("q") or "", limit, offset)
+    return json_response(200, {"items": items, "total": total, "limit": limit, "offset": offset})
+
+
+def api_get(req):
+    term = get_term(req.state["conn"], req.params["slug"])
+    if term is None:
+        raise HttpError(404)
+    return json_response(200, term)
+
+
+def page_link(q, n, rel, label):
+    qs = urlencode({"q": q, "page": n} if q else {"page": n})
+    return f'<a rel="{rel}" href="{esc("/terms?" + qs)}">{label}</a>'
+
+
+def html_list(req):
+    errs = []
+    n = int_arg(req, "page", 1, 1, None, errs)
+    q = req.arg("q") or ""
+    if errs:
+        return page(422, "<h1>422</h1><p>page は 1 以上の整数です。</p>")
+    items, total = search(req.state["conn"], q, PAGE_SIZE, (n - 1) * PAGE_SIZE)
+    lis = "".join(f'<li><a href="{esc("/terms/" + quote(t["slug"], safe=""))}">{esc(t["ja"])}</a> <small>{esc(t["en"])}</small></li>'
+                  for t in items)
+    nav = (page_link(q, n - 1, "prev", "前へ") if n > 1 else "") + (page_link(q, n + 1, "next", "次へ") if n * PAGE_SIZE < total else "")
+    body = (f"<h1>用語の一覧</h1>{search_form(q)}"
+            f'<h2>件数</h2><p id="total">{total}</p><ul id="term-list">{lis}</ul><nav>{nav}</nav>'
+            '<p><a id="new-link" href="/terms/new">用語を作る</a></p>')
+    return page(200, body)
+
+
+def html_detail(req):
+    slug = req.params["slug"]
+    t = get_term(req.state["conn"], slug)
+    if t is None:
+        raise HttpError(404)
+    rels = "".join(
+        f'<h2>{label}</h2><ul data-rel="{kind}">' +
+        "".join(f'<li><a href="{esc("/terms/" + quote(r["slug"], safe=""))}">{esc(r["ja"])}</a></li>' for r in t["relations"][kind]) +
+        "</ul>" for kind, label in REL_LABELS.items())
+    aliases = "".join(f"<li>{esc(a)}</li>" for a in t["aliases"])
+    href = esc("/terms/" + quote(slug, safe=""))
+    # shortcut: 書く側（L2）を作らないので、削除のフォームの CSRF の隠し入力は、契約の要素を満たすだけで何も照合しない。L2 の章で本物にする。
+    body = (f'<h1 id="term-ja">{esc(t["ja"])}</h1><p id="term-en">{esc(t["en"])}</p>'
+            f'<p id="term-yomi">{esc(t["yomi"])}</p><p id="term-category">{esc(t["category"])}</p>'
+            f'<p id="term-definition">{esc(t["definition"])}</p>'
+            f'<h2>別名</h2><ul id="term-aliases">{aliases}</ul>{rels}'
+            f'<p><a id="edit-link" href="{href}/edit">編集</a> <a href="/terms">一覧へ</a></p>'
+            f'<form id="delete-form" method="post" action="{href}/delete">'
+            '<input type="hidden" data-csrf name="csrf_token" value="unused-in-l1"><button>削除</button></form>')
+    return page(200, body, t["ja"])
+
+
+def css(req):
+    with open(os.path.join(HERE, "wiki.css"), "rb") as f:
+        return Response(200, f.read(), {"Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=3600"})
+
+
+# ---------------------------------------------------------------- 鎖の組み立て
+
+
+def db_session(path):
+    """要求ごとに SQLite の接続を開いて req.state["conn"] に入れ、応答のあとで閉じる（スレッドごとに別の接続）。"""
+
+    def mw(req, call_next):
+        req.state["conn"] = connect(path)
+        try:
+            return call_next(req)
+        finally:
+            req.state["conn"].close()
+
+    return mw
+
+
+ABOUT_TYPES = ["text/html", "application/json", "text/plain"]  # サーバの好みの順（Accept が同点のとき先のもの）
+
+
+def make_about(router, names):
+    """GET /about: 同じ内容を Accept で出し分ける（コンテンツネゴシエーションの教材。契約に無い URL）。"""
+
+    def about(req):
+        info = {"framework": FRAMEWORK, "contract": CONTRACT, "middleware": names,
+                "routes": [{"method": m, "pattern": p} for m, p, _, _ in router.routes]}
+        chosen = negotiate(req.header("accept"), ABOUT_TYPES)
+        if chosen is None:  # 出せる型のどれも受け付けない
+            # shortcut: 406 の本文に、出せる型の一覧を入れない（RFC 9110 の 15.5.7 は入れることを SHOULD とする）。エラーの画面を共通にしたまま、一覧を渡す道を作るとき直す。
+            raise HttpError(406, "not acceptable", {"Vary": "Accept"})
+        if chosen == "application/json":
+            resp = json_response(200, info)
+        elif chosen == "text/plain":
+            lines = [f"framework: {FRAMEWORK}", "middleware: " + " -> ".join(names)] + [f"{r['method']} {r['pattern']}" for r in info["routes"]]
+            resp = Response(200, ("\n".join(lines) + "\n").encode(), {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache"})
+        else:
+            lis = "".join(f"<li><code>{esc(r['method'])} {esc(r['pattern'])}</code></li>" for r in info["routes"])
+            resp = page(200, f"<h1>about</h1><p>middleware: {esc(' -> '.join(names))}</p><ul>{lis}</ul>")
+        resp.headers["Vary"] = "Accept"  # 同じ URL でも Accept で本文が変わる。キャッシュに知らせる
+        return resp
+
+    return about
+
+
+def create_app(db_path, seed=None, log=None):
+    """DB を用意して、ミドルウェアの鎖つきのハンドラ（Request -> Response）を返す。log はアクセスログの書き先（省略は標準エラー出力）。"""
+    init_db(db_path, seed)
+    router = Router()
+    names = ["access_log", "catch_errors", "conditional", "gzip_response", "db_session", "router"]
+    router.get("/healthz", healthz)
+    router.get("/", home)
+    router.get("/assets/wiki.css", css)
+    router.get("/about", make_about(router, names))
+    router.get("/terms", html_list)
+    router.get("/terms/{slug}", html_detail)
+    router.get("/api/terms", api_list)
+    router.get("/api/terms/{slug}", api_get)
+    # 外側から内側へ。access_log は catch_errors の外（500 も記録する）。conditional は gzip_response の外（送る形のバイト列で ETag を作る）。
+    return chain([access_log(log) if log else access_log(), catch_errors(render_error), conditional, gzip_response, db_session(db_path)], router)
+
+
+def main():
+    host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ["PORT"])  # shortcut: HOST で 127.0.0.1 以外も選べるが、学習用なので外へ出さない。
+    handler = create_app(os.environ.get("WIKI_DB", "wiki.db"), os.environ.get("WIKI_SEED"))
+    srv = server.listen(host, port)
+    print(f"listening on {host}:{srv.getsockname()[1]}", file=sys.stderr, flush=True)
+    server.run(srv, handler)

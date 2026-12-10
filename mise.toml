@@ -44,7 +44,7 @@ description = "契約テストの期待値を Python のモデルと照合する
 run = "python3 -I spec/wiki/run.py selftest"
 
 [tasks."handmade:test"]
-description = "wiki-handmade（生のソケットから作る HTTP/1.1 サーバ）の試験: steps/ の解析・chunked・keep-alive。標準ライブラリだけ（unittest）"
+description = "wiki-handmade（生のソケットから作る HTTP/1.1 サーバ）の試験: steps/ の解析・chunked・keep-alive と、handmade/ のルータ・ミドルウェア・ETag・gzip・エスケープ。標準ライブラリだけ（unittest）"
 dir = "src/Python/wiki-handmade"
 run = "uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests"
 
@@ -59,10 +59,11 @@ run = [
 ]
 
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、基準実装の wiki:test と wiki:seedtest、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
+description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
 depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test"]
 run = [
   { task = "wiki:test src/Python/wiki-stdlib" },
+  { task = "wiki:test src/Python/wiki-handmade" },
   { task = "wiki:seedtest src/Python/wiki-stdlib" },
   "uv sync --locked",
   "python3 -I .claude/hooks/test_save_session_log.py",
