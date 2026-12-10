@@ -81,7 +81,7 @@ CLAUDE.md の章立て。GlobeMode の 7 章から、Rust の crate・MSL・Rumo
 
 | レベル | HTML | JSON |
 | --- | --- | --- |
-| L0 | `GET /`（フレームワーク名、検索窓、`/terms` へのリンク） | `GET /healthz` → 200 `{"status":"ok","framework":"<名前>","contract":"1.0.1"}` |
+| L0 | `GET /`（フレームワーク名、検索窓、`/terms` へのリンク） | `GET /healthz` → 200 `{"status":"ok","framework":"<名前>","contract":"1.1.0"}` |
 | L1 | `GET /terms?q=&page=`（20 件ずつ）、`GET /terms/{slug}` | `GET /api/terms?q=&limit=&offset=`、`GET /api/terms/{slug}` |
 | L2 | `GET /terms/new`、`POST /terms`、`GET /terms/{slug}/edit`、`POST /terms/{slug}`、`POST /terms/{slug}/delete` | `POST /api/terms` → 201＋`Location`、`PUT /api/terms/{slug}` → 200（全置換）、`DELETE /api/terms/{slug}` → 204 |
 

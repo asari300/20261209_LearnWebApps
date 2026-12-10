@@ -311,7 +311,6 @@ xpath "string(//ul[@id='term-list']/li[1]/a/@href)" == "/terms/content-security-
 xpath "string(//ul[@id='term-list']/li[6]/a/@href)" == "/terms/http"
 xpath "string(//ul[@id='term-list']/li[12]/a/@href)" == "/terms/xss"
 xpath "string(//p[@id='total'])" matches /(^|\D)12(\D|$)/
-xpath "string(//a[@id='new-link']/@href)" == "/terms/new"
 xpath "count(//a[@rel='next'])" == 0
 xpath "count(//a[@rel='prev'])" == 0
 
@@ -375,9 +374,6 @@ xpath "string(//ul[@data-rel='broader']/li[1]/a/@href)" == "/terms/http"
 xpath "string(//ul[@data-rel='requires']/li[1]/a/@href)" == "/terms/tcp"
 xpath "string(//ul[@data-rel='implements']/li[1]/a/@href)" == "/terms/tls"
 xpath "count(//ul[@data-rel='narrower']/li)" == 0
-xpath "string(//a[@id='edit-link']/@href)" == "/terms/https/edit"
-# 削除のフォームは CSRF のトークンつき
-xpath "count(//form[@id='delete-form'][@method='post'][@action='/terms/https/delete']//input[@data-csrf][@type='hidden'])" == 1
 
 # 逆向きの関係も、画面にリンクで出る
 GET {{base}}/terms/http

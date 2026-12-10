@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Wiki seed",
-  "description": "用語集 Wiki の初期データ（契約 1.0.1）。第 2 章が seed.json をこの形で作り、契約テストは seed.test.json を使う。Wiki の実装は chapters・sources・categories を読み飛ばす。",
+  "description": "用語集 Wiki の初期データ（契約 1.1.0）。第 2 章が seed.json をこの形で作り、契約テストは seed.test.json を使う。Wiki の実装は chapters・sources・categories を読み飛ばす。",
   "type": "object",
   "required": [
     "version",

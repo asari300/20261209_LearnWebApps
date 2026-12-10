@@ -1,8 +1,8 @@
-# 用語集 Wiki の契約（契約の版 1.0.1）
+# 用語集 Wiki の契約（契約の版 1.1.0）
 
 全フレームワークの実装（20 個以上）が従う、用語集 Wiki の契約の正典。ここに無いことは、実装が自由に決めてよい。
 
-- 契約の版は `1.0.1`。`openapi.yaml` の `info.version`、`/healthz` の `contract`、この文書の見出しは同じ値にする（12）。
+- 契約の版は `1.1.0`。`openapi.yaml` の `info.version`、`/healthz` の `contract`、この文書の見出しは同じ値にする（12）。
 - 項目の名前は第 2 章の用語のスキーマに揃えてある（[doc/plan/README.md](../../doc/plan/README.md) の 7.1）。契約に入れるのは `slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`・`relations` だけ。
 - 契約テスト（Hurl）は `tests/`、実行器は `run.py`、基準実装は `src/Python/wiki-stdlib/`（第 0 章の 0.4）。実装のメタ情報 `app.toml` の形は 13。
 
@@ -30,6 +30,7 @@
 L3 ログイン、L4 リアルタイム、L5 LLM は、その章のセッションがこの契約に足し、版を上げる（12）。
 
 - L0 は `/healthz` と `/` だけ。L1 は GET だけ。L2 は書き込み・検証・CSRF・エスケープまで。
+- 書き込みにかかわる画面の要素（`#new-link`・`#edit-link`・`#delete-form` と CSRF のトークン）は L2 のもの。L0・L1 の実装は出さなくてよい（出してもよいが、L0・L1 の契約テストは見ない。飛び先が動くことも約束しない）。
 - エスケープの検査は `definition` で行う。`definition` に `<script>x</script>` を入れて作ると、HTML の画面に `&lt;script&gt;` が出て、`<script>` の要素が出ない。
 - 画面と API のどちらも、同じデータを同じ規則で扱う。
 
@@ -52,7 +53,7 @@ L3 ログイン、L4 リアルタイム、L5 LLM は、その章のセッショ�
 
 | レベル | HTML | JSON |
 | --- | --- | --- |
-| L0 | `GET /`（フレームワーク名、検索窓、`/terms` へのリンク、`#new-link`） | `GET /healthz` → 200 `{"status":"ok","framework":"<名前>","contract":"1.0.1"}` |
+| L0 | `GET /`（フレームワーク名、検索窓、`/terms` へのリンク。`#new-link` は L2 の要素） | `GET /healthz` → 200 `{"status":"ok","framework":"<名前>","contract":"1.1.0"}` |
 | L1 | `GET /terms?q=&page=`（20 件ずつ）、`GET /terms/{slug}` | `GET /api/terms?q=&limit=&offset=`、`GET /api/terms/{slug}` |
 | L2 | `GET /terms/new`、`POST /terms`、`GET /terms/{slug}/edit`、`POST /terms/{slug}`、`POST /terms/{slug}/delete` | `POST /api/terms` → 201 と `Location`、`PUT /api/terms/{slug}` → 200（全置換）、`DELETE /api/terms/{slug}` → 204 |
 
@@ -208,12 +209,12 @@ Content-Type: application/problem+json
 | 画面 | 必須の要素 |
 | --- | --- |
 | 全ページ | `<html lang="ja">`、`<footer>` の中の `<span id="fw-name">`（`/healthz` の `framework` と同じ文字列）、外部 CDN なし |
-| `/`（L0） | `<form id="search" method="get" action="/terms">` の `<input type="search" name="q">`、`/terms` へのリンク（`<a href="/terms">`）、`<a id="new-link" href="/terms/new">`。**これだけ**（L0 は DB を要らない。`#term-list`・`#total`・前後のリンクは出さなくてよい） |
-| 一覧 `/terms`（L1） | `/` と同じ検索窓（`#search`）と `#new-link` に加えて、`<ul id="term-list">` の `<li><a href="/terms/{slug}">`（0 件でも `<ul>` を出す）、`<p id="total">` に件数、前後のページの `<a rel="prev">`・`<a rel="next">`（ページが無ければ出さない） |
-| 詳細 | `<h1 id="term-ja">`、`<p id="term-en">`、`<p id="term-yomi">`、`<p id="term-category">`（分類の `id`）、`<p id="term-definition">`、`<ul id="term-aliases">`（空でも出す）、関係ごとに `<ul data-rel="broader">` など 8 個（4.1 の鍵。空でも出す。中は `<li><a href="/terms/{slug}">`）、`<a id="edit-link" href="/terms/{slug}/edit">` |
-| フォーム | `<form id="term-form" method="post">`、7 の入力、CSRF のトークンは `<input type="hidden" data-csrf name="…" value="…">`（名前はフレームワークのままでよい） |
-| 検証の失敗 | `<ul id="errors">` の `<li data-field="slug" data-code="invalid_format">`。入力した値をフォームに残す |
-| 削除 | 詳細の `<form id="delete-form" method="post" action="/terms/{slug}/delete">`（CSRF のトークンつき） |
+| `/`（L0） | `<form id="search" method="get" action="/terms">` の `<input type="search" name="q">`、`/terms` へのリンク（`<a href="/terms">`）。**これだけ**（L0 は DB を要らない。`#term-list`・`#total`・前後のリンクは出さなくてよい） |
+| 一覧 `/terms`（L1） | `/` と同じ検索窓（`#search`）に加えて、`<ul id="term-list">` の `<li><a href="/terms/{slug}">`（0 件でも `<ul>` を出す）、`<p id="total">` に件数、前後のページの `<a rel="prev">`・`<a rel="next">`（ページが無ければ出さない） |
+| 詳細 | `<h1 id="term-ja">`、`<p id="term-en">`、`<p id="term-yomi">`、`<p id="term-category">`（分類の `id`）、`<p id="term-definition">`、`<ul id="term-aliases">`（空でも出す）、関係ごとに `<ul data-rel="broader">` など 8 個（4.1 の鍵。空でも出す。中は `<li><a href="/terms/{slug}">`） |
+| フォーム（L2） | `<form id="term-form" method="post">`、7 の入力、CSRF のトークンは `<input type="hidden" data-csrf name="…" value="…">`（名前はフレームワークのままでよい） |
+| 検証の失敗（L2） | `<ul id="errors">` の `<li data-field="slug" data-code="invalid_format">`。入力した値をフォームに残す |
+| L2 の要素 | `/` と一覧の `<a id="new-link" href="/terms/new">`。詳細の `<a id="edit-link" href="/terms/{slug}/edit">`。詳細の `<form id="delete-form" method="post" action="/terms/{slug}/delete">`（CSRF のトークンつき） |
 
 - `<p id="total">` は、`limit`・`offset` を掛ける前の一致数の数字を含めばよい（周りの文言は自由。例 `12`、`全 12 件`）。数字は前後が数字でない並びとして現れること（`12` に `112` を含めない）。
 - `#term-ja` と `#term-definition` の中身は、値をエスケープしただけにする（前後に空白や改行を足さない。契約テストが、空白を削らずに比べる）。ほかの `#term-*` は、前後の空白を削って比べる。
@@ -260,7 +261,7 @@ Content-Type: application/problem+json
 | 上げる | 例 |
 | --- | --- |
 | 主（2.0.0） | 通っていた実装が落ちる変更。項目や URL の削除、状態コードの変更 |
-| 副（1.1.0） | 実装が足せば済む追加。L3〜L5 のエンドポイント、任意の項目、分類の追加 |
+| 副（1.1.0） | 実装が足せば済む追加。L3〜L5 のエンドポイント、任意の項目、分類の追加。要求をゆるめる変更（通っていた実装は落ちない） |
 | 修正（1.0.1） | 動きを変えない文面の直し。例の誤り |
 
 - 契約を変えるときは、同じコミットで `openapi.yaml` の `info.version`（`Health` の `contract` の値も）とこの文書の見出しを上げ、`seed.test.json` などへの影響を直す。全実装の契約テストをやり直す。
@@ -269,6 +270,7 @@ Content-Type: application/problem+json
 履歴:
 
 - 1.0.0: 最初の版（S004）。
+- 1.1.0: 契約テストの L1 が L2 の要素を要求していた不具合を直した（S014）。`#new-link`・`#edit-link`・`#delete-form`（と CSRF のトークン）を L2 の要素にし、`/` の `#new-link` の必須を L2 に移した。L0・L1 の実装は出さなくてよい（要求をゆるめる。通っていた実装は落ちない）。試験は `l1_read.hurl` から `l2_write.hurl` へ移した。あわせて、`#fw-name`（全ページ）の試験を、編集のフォームと更新の検証の失敗の再表示にも足した。
 - 1.0.1: 曖昧だった点を文面で確定（S007。動きは変えない）。`/` と一覧の必須要素の分離、「空白だけ」の範囲、任意の項目の `null`、PUT の全置換、`Location`、`#total`、フォームの初期値と再表示、CSRF のトークンの使い回し、応答の項目の数。
 
 ## 13. 実装のフォルダと契約テスト
@@ -331,4 +333,4 @@ state = "done"
 
 ## English summary
 
-`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.0.1). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format (`seed.json` is a committed copy of the glossary portal's build output, regenerated with `mise run glossary:seed`), and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Section 13 defines the per-implementation `app.toml`, the runner `run.py` (`test <dir>` starts an implementation on a free port with a fresh SQLite file and runs the Hurl tests in `tests/` level by level; `seedtest <dir>` starts it with `seed.json` and checks that `/api/terms` reports every term; `selftest` checks the expected values in the tests against a small Python model), and the contract tests themselves. The reference implementation is `src/Python/wiki-stdlib/` (standard library only).
+`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.1.0). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format (`seed.json` is a committed copy of the glossary portal's build output, regenerated with `mise run glossary:seed`), and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Section 13 defines the per-implementation `app.toml`, the runner `run.py` (`test <dir>` starts an implementation on a free port with a fresh SQLite file and runs the Hurl tests in `tests/` level by level; `seedtest <dir>` starts it with `seed.json` and checks that `/api/terms` reports every term; `selftest` checks the expected values in the tests against a small Python model), and the contract tests themselves. The reference implementation is `src/Python/wiki-stdlib/` (standard library only).

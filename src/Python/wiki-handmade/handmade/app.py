@@ -1,4 +1,4 @@
-"""用語集 Wiki の L0・L1（契約 1.0.1）を、handmade の部品（ルータ・ミドルウェア・サーバ）の上に書いたもの。
+"""用語集 Wiki の L0・L1（契約 1.1.0）を、handmade の部品（ルータ・ミドルウェア・サーバ）の上に書いたもの。
 
 読む順番: 設定 → DB → 応答の作り方 → ハンドラ → 鎖の組み立て（create_app）→ 起動（main）。
 起動: PORT=8004 WIKI_DB=wiki.db WIKI_SEED=seed.json python3 -m handmade   （このフォルダで。HOST は省略なら 127.0.0.1）
@@ -20,7 +20,7 @@ from .router import Router
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # app.toml のあるフォルダ。schema.sql と wiki.css がある
 FRAMEWORK = "handmade"  # /healthz の framework と #fw-name。app.toml の framework と同じ
-CONTRACT = "1.0.1"
+CONTRACT = "1.1.0"
 PAGE_SIZE = 20
 
 # 応答に出す 8 個の鍵と、画面での見出し
@@ -173,7 +173,7 @@ def search_form(q=""):
 
 def home(req):
     body = ("<h1>用語集 Wiki</h1>" + search_form() +
-            '<p><a href="/terms">用語の一覧</a> <a id="new-link" href="/terms/new">用語を作る</a></p>')
+            '<p><a href="/terms">用語の一覧</a></p>')
     return page(200, body)
 
 
@@ -210,8 +210,7 @@ def html_list(req):
                   for t in items)
     nav = (page_link(q, n - 1, "prev", "前へ") if n > 1 else "") + (page_link(q, n + 1, "next", "次へ") if n * PAGE_SIZE < total else "")
     body = (f"<h1>用語の一覧</h1>{search_form(q)}"
-            f'<h2>件数</h2><p id="total">{total}</p><ul id="term-list">{lis}</ul><nav>{nav}</nav>'
-            '<p><a id="new-link" href="/terms/new">用語を作る</a></p>')
+            f'<h2>件数</h2><p id="total">{total}</p><ul id="term-list">{lis}</ul><nav>{nav}</nav>')
     return page(200, body)
 
 
@@ -225,15 +224,11 @@ def html_detail(req):
         "".join(f'<li><a href="{esc("/terms/" + quote(r["slug"], safe=""))}">{esc(r["ja"])}</a></li>' for r in t["relations"][kind]) +
         "</ul>" for kind, label in REL_LABELS.items())
     aliases = "".join(f"<li>{esc(a)}</li>" for a in t["aliases"])
-    href = esc("/terms/" + quote(slug, safe=""))
-    # shortcut: 書く側（L2）を作らないので、削除のフォームの CSRF の隠し入力は、契約の要素を満たすだけで何も照合しない。L2 の章で本物にする。
     body = (f'<h1 id="term-ja">{esc(t["ja"])}</h1><p id="term-en">{esc(t["en"])}</p>'
             f'<p id="term-yomi">{esc(t["yomi"])}</p><p id="term-category">{esc(t["category"])}</p>'
             f'<p id="term-definition">{esc(t["definition"])}</p>'
             f'<h2>別名</h2><ul id="term-aliases">{aliases}</ul>{rels}'
-            f'<p><a id="edit-link" href="{href}/edit">編集</a> <a href="/terms">一覧へ</a></p>'
-            f'<form id="delete-form" method="post" action="{href}/delete">'
-            '<input type="hidden" data-csrf name="csrf_token" value="unused-in-l1"><button>削除</button></form>')
+            '<p><a href="/terms">一覧へ</a></p>')
     return page(200, body, t["ja"])
 
 

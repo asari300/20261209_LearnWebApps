@@ -1,4 +1,4 @@
--- 用語集 Wiki の SQLite のスキーマ（契約 1.0.1。README の 9）。
+-- 用語集 Wiki の SQLite のスキーマ（契約 1.1.0。README の 9）。
 -- ORM のマイグレーションで同じ構造を作ってよい。契約テストは HTTP だけを見る。
 -- 外部キーは接続ごとの設定なので、実装は接続のたびに PRAGMA foreign_keys = ON を実行する。
 PRAGMA foreign_keys = ON;
