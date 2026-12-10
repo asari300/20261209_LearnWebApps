@@ -1,6 +1,6 @@
 # portal
 
-LearnWebApps の入口になる Astro のサイト。いまは 1.1 の骨組みだけ（レイアウト、トップ、`/healthz`）。章の一覧やギャラリー、Wiki のページは 1.2 以降で足す。
+LearnWebApps の入口になる Astro のサイト。いまは 1.1 の骨組み（レイアウト、トップ、`/healthz`）と、用語集のページ（`/glossary/`、2.3）。章の一覧、ギャラリー、検索は 1.2 以降で足す。
 
 ```bash
 pnpm install --frozen-lockfile
@@ -15,10 +15,12 @@ pnpm glossary:seed   # build のあと dist/glossary/seed.json を spec/wiki/see
 
 機械可読な出力（2.4）: `/glossary/seed.json`（全実装の初期データ）と `/glossary/terms.jsonld`（JSON-LD。`@id` の元は `astro.config.mjs` の `site`）。作る関数は `src/glossary/seed.ts`・`jsonld.ts`。
 
+用語集の画面（2.3）: `/glossary/`（五十音・ABC・分類の 3 つの節を 1 ページに並べた索引。JavaScript なし）と `/glossary/<slug>/`（定義・出典・関係 8 種・近傍の静的 SVG・その語の JSON-LD・原稿の本文）。ページは `src/pages/glossary/`、純粋な部分は `src/glossary/` の `relations.ts`（逆向きの導出）・`groups.ts`（索引の分け方）・`neighborhood.ts`（図の座標）。Wiki のページの URL は `/glossary/` に揃えた（`/wiki/` は使わない。`doc/plan/README.md` の 7.4）。
+
 リポジトリの根からは `mise run portal:check`（上の導入・check・build・test を順に）。ツールの版（Node、pnpm）は根の `mise.toml`。Astro の利用状況の送信は、根の `mise.toml` の `[env]` で止めている（`mise` の外で動かすときは `ASTRO_TELEMETRY_DISABLED=1` を付ける）。
 
-解説の下書き: [1.1 骨組み](../../../content/chapters/01-astro-portal/1-1-skeleton.md)、[2.1 用語のスキーマ](../../../content/chapters/02-glossary-ontology/2-1-schema.md)、[2.4 機械可読な出力](../../../content/chapters/02-glossary-ontology/2-4-export.md)
+解説の下書き: [1.1 骨組み](../../../content/chapters/01-astro-portal/1-1-skeleton.md)、[2.1 用語のスキーマ](../../../content/chapters/02-glossary-ontology/2-1-schema.md)、[2.3 Wiki の画面](../../../content/chapters/02-glossary-ontology/2-3-pages.md)、[2.4 機械可読な出力](../../../content/chapters/02-glossary-ontology/2-4-export.md)
 
 ## Summary (English)
 
-The entry-point site of LearnWebApps, built with Astro 7 (`output: 'static'`). This is only the 1.1 skeleton: a base layout, an index page and a static `/healthz` endpoint (JSON containing `{"status":"ok"}`). The glossary manuscripts in `content/glossary/` are validated during build and `astro check` (`src/glossary/`); `GLOSSARY_DIR` points to another directory (tests use fixtures). Static endpoints `/glossary/seed.json` and `/glossary/terms.jsonld` emit the machine-readable glossary; `pnpm glossary:seed` copies the former to `spec/wiki/seed.json`, and a test fails if the copy is stale. Dependencies are pinned in `package.json` and `pnpm-lock.yaml`; Node and pnpm versions come from the root `mise.toml`. `mise run portal:check` runs install (frozen lockfile), `astro check`, `astro build` and a small `node:test` check of `dist/`. `app.toml` has `kind = "static"` (format: `spec/wiki/README.md` section 13).
+The entry-point site of LearnWebApps, built with Astro 7 (`output: 'static'`). The base is the 1.1 skeleton: a base layout, an index page and a static `/healthz` endpoint (JSON containing `{"status":"ok"}`). The glossary manuscripts in `content/glossary/` are validated during build and `astro check` (`src/glossary/`); `GLOSSARY_DIR` points to another directory (tests use fixtures). The glossary pages (2.3) are static: `/glossary/` (index with three sections: gojuon, ABC, categories; no JavaScript) and `/glossary/<slug>/` (definition, sources, eight relation kinds with inverses derived at build time, a static SVG of the one-step neighborhood, per-term JSON-LD). Static endpoints `/glossary/seed.json` and `/glossary/terms.jsonld` emit the machine-readable glossary; `pnpm glossary:seed` copies the former to `spec/wiki/seed.json`, and a test fails if the copy is stale. Dependencies are pinned in `package.json` and `pnpm-lock.yaml`; Node and pnpm versions come from the root `mise.toml`. `mise run portal:check` runs install (frozen lockfile), `astro check`, `astro build` and a small `node:test` check of `dist/`. `app.toml` has `kind = "static"` (format: `spec/wiki/README.md` section 13).

@@ -67,3 +67,10 @@ export function buildJsonLd(seed: Seed, site: string) {
     ],
   };
 }
+
+// 詳細ページに埋める 1 語分。terms.jsonld の @graph にある、その語の節に同じ @context をつけただけ（食い違わない）
+export function termJsonLd(doc: ReturnType<typeof buildJsonLd>, slug: string) {
+  const node = doc['@graph'].find((n) => 'termCode' in n && n.termCode === slug);
+  if (!node) throw new Error(`JSON-LD に ${slug} が無い`);
+  return { '@context': doc['@context'], ...node };
+}
