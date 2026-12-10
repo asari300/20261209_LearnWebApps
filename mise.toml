@@ -1,0 +1,16 @@
+[settings]
+lockfile = true                   # 解決した正確な版を mise.lock に記録する
+
+[tools]
+uv = "0.13.13"                    # Python 本体と依存は uv が管理する（Python は mise に入れない）
+node = "26"                       # LTS。解決した版は mise.lock
+"npm:markdownlint-cli2" = "0.24.2"
+
+[tasks."md:lint"]
+description = "Markdown の lint（markdownlint-cli2）"
+run = 'markdownlint-cli2 "**/*.md" "#**/node_modules" "#.git-worktree"'
+
+[tasks.check]
+description = "md:lint と uv.lock の整合を確かめる"
+depends = ["md:lint"]
+run = "uv sync --locked"

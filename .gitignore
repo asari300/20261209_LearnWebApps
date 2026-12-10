@@ -15,3 +15,12 @@ wheels/
 # 秘密を置くファイル（API キーなど）。コミットしない
 .env
 mise.local.toml
+
+# Node（markdownlint など）
+node_modules/
+
+# セッション記録の生ログとローカル整形版（コミットしない）
+log/local/
+
+# mise のローカル設定とそのロック（.mise/locks/ は mise.lock が参照するのでコミットする）
+mise.local.lock
