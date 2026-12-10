@@ -13,12 +13,11 @@ const htmls = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.
 const hrefs = (html) => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((m) => m[1]);
 const ldOf = (html) => JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 
-test('語は 63 語ある（原稿の数と同じ）', () => {
+test('語の数は原稿のファイル数と同じ', () => {
   assert.equal(slugs.length, readdirSync(new URL('../../../../content/glossary/', import.meta.url)).filter((f) => f.endsWith('.md') && f !== 'README.md').length);
-  assert.equal(slugs.length, 63);
 });
 
-test('索引: 63 語のリンクがあり、3 つの見方のどれにも全語が出る', () => {
+test('索引: 全語のリンクがあり、3 つの見方のどれにも全語が出る', () => {
   const html = read('glossary/index.html');
   for (const id of ['gojuon', 'abc', 'category']) {
     const section = html.split(`<section aria-labelledby="${id}">`)[1].split('</section></section>')[0];

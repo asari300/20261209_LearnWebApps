@@ -40,7 +40,7 @@ test('違反は全件を出してから落ちる（スキーマ違反も含め�
   assert.match(r.log, /違反が 6 件/);
 });
 
-// 詳細ページの試験（画面 2.3）。本文（Markdown）は、実際の原稿が 63 語とも空なので、fixtures の tls.md で確かめる
+// 詳細ページの試験（画面 2.3）。本文（Markdown）は、実際の原稿は本文が空なので、fixtures の tls.md で確かめる
 test('原稿に本文（Markdown）があれば、詳細ページの「解説」に描かれ、空なら節を出さない', () => {
   const r = build('ok', (out) => {
     const html = (slug) => readFileSync(join(out, `glossary/${slug}/index.html`), 'utf8');
