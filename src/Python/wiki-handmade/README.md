@@ -1,6 +1,6 @@
 # wiki-handmade（生のソケットから作る HTTP/1.1 と、ミニフレームワーク）
 
-第 4 章の学習用の実装。フレームワークも `http.server` も使わず、標準ライブラリの `socket` だけで、(1) HTTP/1.1 のサーバを 4 段階で作り（4.1）、(2) その上に、ルータとミドルウェアを持つ小さなフレームワーク `handmade/` を作って、共通お題（用語集 Wiki）の **L1 まで**を契約テストで通す（4.2）。解説は [4.1 ソケットから HTTP/1.1](../../../content/chapters/04-web-protocols/4-1-socket-http1.md)、[4.2 ミニフレームワーク](../../../content/chapters/04-web-protocols/4-2-mini-framework.md)。外へ出さない学習用で、既定では `127.0.0.1` だけで待つ。
+第 4 章の学習用の実装。フレームワークも `http.server` も使わず、標準ライブラリの `socket` だけで、(1) HTTP/1.1 のサーバを 4 段階で作り（4.1）、(2) その上に、ルータとミドルウェアを持つ小さなフレームワーク `handmade/` を作って、共通お題（用語集 Wiki）の **L1 まで**を契約テストで通す（4.2）。(3) 4.3 で CORS と Cookie を足した。解説は [4.1 ソケットから HTTP/1.1](../../../content/chapters/04-web-protocols/4-1-socket-http1.md)、[4.2 ミニフレームワーク](../../../content/chapters/04-web-protocols/4-2-mini-framework.md)、[4.3 オリジン・Cookie・CORS](../../../content/chapters/04-web-protocols/4-3-origin-cookie-cors.md)。外へ出さない学習用で、既定では `127.0.0.1` だけで待つ。
 
 | ファイル | 中身 |
 | --- | --- |
@@ -8,10 +8,11 @@
 | `handmade/http.py` | 要求と応答の型、要求の解析（`steps/04` の部品を写して整えたもの）、`Accept` の交渉 |
 | `handmade/server.py` | ソケット、接続ごとのスレッド（上限 16）、1 本の接続あたりの要求数の上限（100）、応答の書き出し |
 | `handmade/router.py` | `/terms/{slug}` の形のパターン、経路の引数、404・405（`Allow`） |
-| `handmade/middleware.py` | 鎖（`chain`）、`access_log`、`catch_errors`、`conditional`（`ETag` と 304）、`gzip_response` |
-| `handmade/app.py` | 用語集の L0・L1（HTML と JSON）、`/about`（`Accept` で出し分ける、契約に無い URL）、起動 |
+| `handmade/middleware.py` | 鎖（`chain`）、`access_log`、`cors`（4.3。単純要求とプリフライト）、`catch_errors`、`conditional`（`ETag` と 304）、`gzip_response` |
+| `handmade/cookie.py` | 4.3。`make_cookie`（`Set-Cookie` の 1 行を、属性と接頭辞の条件を検査して作る）、`parse_cookie_header` |
+| `handmade/app.py` | 用語集の L0・L1（HTML と JSON）、`/about`（`Accept` で出し分ける、契約に無い URL）、観察用の `/lab/cookie`・`/lab/echo`・`/lab/page`（4.3。契約に無い URL）、起動 |
 | `app.toml`・`schema.sql`・`wiki.css` | 契約の 13 のメタ情報（`level = "L1"`）。`schema.sql` と `wiki.css` は `spec/wiki/` の正の写し（`mise run spec:check` が一致を見る） |
-| `tests/` | `test_steps.py`（4.1）、`test_handmade.py`（4.2）。標準の `unittest` |
+| `tests/` | `test_steps.py`（4.1）、`test_handmade.py`（4.2）、`test_origin.py`（4.3）。標準の `unittest` |
 | `pyproject.toml` | `dependencies = []`。Python の版と lock のためだけに置く（パッケージではない） |
 
 `handmade/` は `steps/` を import しない（`steps/` は単独で動く教材なので、部品を写して使っている）。
@@ -26,6 +27,15 @@ curl -si http://127.0.0.1:8004/api/terms/http
 curl -s -H 'Accept: text/plain' http://127.0.0.1:8004/about
 ```
 
+CORS と Cookie の観察（4.3）。CORS の設定は契約に無い環境変数で渡す（既定は空 = 何も許さない）。
+
+```bash
+PORT=8004 WIKI_DB=/tmp/wiki-a.db WIKI_SEED=../../../spec/wiki/seed.json HANDMADE_CORS_ORIGINS=http://127.0.0.1:8005 python3 -m handmade   # API（別オリジン 8005 に読み取りを許す。資格情報も許すなら HANDMADE_CORS_CREDENTIALS=1）
+PORT=8005 WIKI_DB=/tmp/wiki-b.db WIKI_SEED=../../../spec/wiki/seed.json python3 -m handmade                                             # ページを出す側
+curl -s -D - -o /dev/null -H 'Origin: http://127.0.0.1:8005' http://127.0.0.1:8004/lab/echo
+# ブラウザで http://127.0.0.1:8005/lab/page?api=http://127.0.0.1:8004 と http://127.0.0.1:8004/lab/cookie（手順は 4.3 の解説の 7 章）
+```
+
 `python3 -m handmade` に `-I` を付けないのは、`-I`（隔離モード）が cwd を import の探索に入れず、`handmade` が見つからないため。
 
 ## 試験
@@ -37,4 +47,4 @@ mise run wiki:test src/Python/wiki-handmade     # 契約テスト（Hurl）。re
 
 ## English summary
 
-A learning implementation for chapter 4, using only the Python standard library (`dependencies = []`). Section 4.1 builds an HTTP/1.1 server from a raw TCP socket in four self-contained steps (`steps/`). Section 4.2 adds `handmade/`, a mini framework on top of the same socket code: a path-pattern router (404/405 with `Allow`), a middleware chain (access log, error-to-response, `ETag` with `304`, gzip), and the glossary wiki levels L0 and L1 of the shared contract (`app.toml` says `level = "L1"`; `mise run wiki:test src/Python/wiki-handmade` reports `reached L1`). `/about` is an extra, non-contract URL that demonstrates `Accept` content negotiation. Start it with `PORT=8004 python3 -m handmade` (it listens on `127.0.0.1` unless `HOST` says otherwise). Tests are plain `unittest` (`mise run handmade:test`).
+A learning implementation for chapter 4, using only the Python standard library (`dependencies = []`). Section 4.1 builds an HTTP/1.1 server from a raw TCP socket in four self-contained steps (`steps/`). Section 4.2 adds `handmade/`, a mini framework on top of the same socket code: a path-pattern router (404/405 with `Allow`), a middleware chain (access log, CORS, error-to-response, `ETag` with `304`, gzip), and the glossary wiki levels L0 and L1 of the shared contract (`app.toml` says `level = "L1"`; `mise run wiki:test src/Python/wiki-handmade` reports `reached L1`). `/about` is an extra, non-contract URL that demonstrates `Accept` content negotiation. Section 4.3 adds a CORS middleware (simple requests and preflight; empty allow-list by default, configured with `HANDMADE_CORS_ORIGINS`), multiple `Set-Cookie` lines, a validated cookie builder (attributes, `__Host-` rules, no CR/LF injection) and non-contract lab pages under `/lab/`. Start it with `PORT=8004 python3 -m handmade` (it listens on `127.0.0.1` unless `HOST` says otherwise). Tests are plain `unittest` (`mise run handmade:test`).

@@ -3,6 +3,7 @@
 ハンドラは `Request -> Response` の関数（ミドルウェアの鎖の頭）。HTTP の文面（枠）はここと http.py だけが知っている。
 """
 
+import re
 import socket
 import sys
 import threading
@@ -19,6 +20,10 @@ def send_response(conn, req, resp, keep):
     status = resp.status
     lines = [f"HTTP/1.1 {status} {REASONS[status]}", f"Date: {formatdate(usegmt=True)}"]
     lines += [f"{k}: {v}" for k, v in resp.headers.items()]
+    lines += [f"Set-Cookie: {c}" for c in resp.cookies]  # 同じ名前の行を、値ごとに 1 行ずつ出す
+    if any(re.search(r"[\r\n\x00]", line) for line in lines):
+        # 値に CR・LF が入ると、そこでヘッダが割れて、別のヘッダや応答が差し込まれる（応答分割）。作る側で防ぐが、最後の砦としてここでも拒む
+        raise ValueError("CR, LF or NUL in a response header")
     if status != 304 and status != 204:  # 304 と 204 は本文が無い。長さの行も付けない（RFC 9110 の 8.6）
         lines.append(f"Content-Length: {len(resp.body)}")
     if not keep:

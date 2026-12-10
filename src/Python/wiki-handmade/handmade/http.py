@@ -11,7 +11,7 @@ REQUEST_TIMEOUT = 10  # 1 つの要求を読み切るまでの合計の秒数（
 IDLE_TIMEOUT = 5  # 持続接続で、次の要求の最初のバイトを待つ秒数。過ぎたら黙って閉じる
 
 REASONS = {
-    100: "Continue", 200: "OK", 304: "Not Modified", 400: "Bad Request", 404: "Not Found",
+    100: "Continue", 200: "OK", 204: "No Content", 304: "Not Modified", 400: "Bad Request", 403: "Forbidden", 404: "Not Found",
     405: "Method Not Allowed", 406: "Not Acceptable", 408: "Request Timeout", 413: "Content Too Large",
     414: "URI Too Long", 417: "Expectation Failed", 422: "Unprocessable Content",
     431: "Request Header Fields Too Large", 500: "Internal Server Error", 501: "Not Implemented",
@@ -53,11 +53,14 @@ class Request:
 
 class Response:
     """本文は bytes。ヘッダは dict で、名前は正規の綴り（Content-Type など）で持つ。
+    Set-Cookie だけは dict に入れず、cookies（Set-Cookie の値の文字列のリスト）に入れる。同じ名前の行を複数出す必要があるのは、このヘッダだけだから
+    （ほかのヘッダは、同じ名前の行をカンマでつなげて 1 行にできる。Set-Cookie は値にカンマを含みうるので、つなげない）。server.send_response が 1 つずつ 1 行にする。
     shortcut: 本文は全部メモリに置く（bytes だけ）。4.1 の chunked の応答を出す道は持たない。大きな応答や逐次の出力が要る章で足す。
     """
 
     def __init__(self, status=200, body=b"", headers=None):
         self.status, self.body, self.headers = status, body, dict(headers or {})
+        self.cookies = []
 
 
 class Reader:

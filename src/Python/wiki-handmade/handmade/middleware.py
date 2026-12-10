@@ -77,6 +77,13 @@ def conditional(req, call_next):
     return resp
 
 
+def add_vary(resp, name):
+    """Vary に名前を足す（内側が Accept などで付けた分は残す。同じ名前を 2 度書かない）。"""
+    vary = [v.strip() for v in resp.headers.get("Vary", "").split(",") if v.strip()]
+    if name.lower() not in [v.lower() for v in vary]:
+        resp.headers["Vary"] = ", ".join(vary + [name])
+
+
 GZIP_MIN = 256  # これより小さい本文は圧縮しない（ヘッダと CPU の分で得にならない）
 COMPRESSIBLE = ("text/", "application/json", "application/problem+json", "image/svg+xml")
 
@@ -91,10 +98,57 @@ def gzip_response(req, call_next):
     ctype = resp.headers.get("Content-Type", "")
     if resp.status != 200 or "Content-Encoding" in resp.headers or not ctype.startswith(COMPRESSIBLE) or len(resp.body) < GZIP_MIN:
         return resp
-    vary = [v.strip() for v in resp.headers.get("Vary", "").split(",") if v.strip()]  # 内側が Accept などで付けた分は残す
-    if "Accept-Encoding" not in vary:
-        resp.headers["Vary"] = ", ".join(vary + ["Accept-Encoding"])
+    add_vary(resp, "Accept-Encoding")
     if accepts_coding(req.header("accept-encoding"), "gzip"):
         resp.body = gzip.compress(resp.body, compresslevel=6, mtime=0)
         resp.headers["Content-Encoding"] = "gzip"
     return resp
+
+
+ORIGIN = re.compile(r"https?://[A-Za-z0-9.\-]+(:[0-9]{1,5})?")  # scheme://host[:port]。パスも末尾の / も付けない（ブラウザが送る Origin の形）
+
+
+def cors(origins=(), methods=("GET", "HEAD", "POST"), headers=("Content-Type",), max_age=60, credentials=False):
+    """CORS（WHATWG Fetch の 3.3）。許可するオリジンの一覧（既定は空 = 何も許さない）にある Origin だけに、応答の読み取りを許すヘッダを付ける。
+
+    - Origin の付いた要求（単純要求）: 内側の応答に Access-Control-Allow-Origin（要求の Origin をそのまま。一覧に "*" があるときだけ "*"）を付ける。
+      一覧に無い Origin には CORS のヘッダを付けない。要求は処理される（CORS は、ブラウザが「読ませるか」を決めるもので、サーバが「処理するか」を決めるものではない）。
+    - プリフライト（OPTIONS で Access-Control-Request-Method 付き）: 内側を呼ばずにここで答える。オリジン・メソッド・ヘッダがすべて許されたときだけ 204、それ以外は 403（CORS のヘッダなし）。
+    - credentials=True なら Access-Control-Allow-Credentials: true を付ける。"*" との組み合わせは、設定の時点で ValueError（Fetch 3.3.5: 資格情報つきでは "*" を受け付けない）。
+    - Vary: Origin。応答が Origin によって変わるので、"*" だけのとき以外は、許す・許さないにかかわらず付ける。
+    shortcut: Access-Control-Expose-Headers は出さない（JS が読めるのは安全な応答ヘッダだけ）。プリフライトの結果の Vary（Access-Control-Request-*）は付けない。オリジンは完全一致だけ（ワイルドカードのサブドメインなし）。
+    """
+    origins = list(origins)
+    for o in origins:
+        if o != "*" and not ORIGIN.fullmatch(o):
+            raise ValueError(f"not an origin (scheme://host[:port]): {o!r}")
+    if credentials and "*" in origins:
+        raise ValueError("'*' cannot be combined with credentials")
+    wildcard = "*" in origins
+    allowed_headers = {h.lower() for h in headers}
+
+    def mw(req, call_next):
+        origin = req.header("origin")
+        if not origins or origin is None:  # 設定が空か、CORS の要求でない（同じオリジンの読み込み、curl など）
+            return call_next(req)
+        allow = "*" if wildcard else (origin if origin in origins else None)
+        want = req.header("access-control-request-method")
+        if req.method == "OPTIONS" and want is not None:  # プリフライト
+            asked = {h.strip().lower() for h in req.header("access-control-request-headers", "").split(",") if h.strip()}
+            if allow and want in methods and asked <= allowed_headers:
+                resp = Response(204, b"", {"Access-Control-Allow-Methods": ", ".join(methods),
+                                           "Access-Control-Allow-Headers": ", ".join(headers), "Access-Control-Max-Age": str(max_age)})
+            else:
+                resp = Response(403, b"CORS preflight not allowed\n", {"Content-Type": "text/plain; charset=utf-8"})
+                allow = None
+        else:
+            resp = call_next(req)
+        if allow:
+            resp.headers["Access-Control-Allow-Origin"] = allow
+            if credentials:
+                resp.headers["Access-Control-Allow-Credentials"] = "true"
+        if not wildcard:
+            add_vary(resp, "Origin")
+        return resp
+
+    return mw

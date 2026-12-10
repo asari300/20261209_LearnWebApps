@@ -1,0 +1,166 @@
+# 4.3 CORS（handmade/middleware.py の cors）: 単純要求とプリフライト
+# 取得日: 2026-12-10
+# 道具: curl 8.18.0, Python 3.14.7, WSL2 (Ubuntu 26.04)
+# サーバは 127.0.0.1 の自作の handmade/ だけ（用語 77 語の seed.json で起動）。Date ヘッダは取得のたびに変わる
+# 8004: HANDMADE_CORS_ORIGINS=http://127.0.0.1:8005（資格情報なし）
+# 8006: HANDMADE_CORS_ORIGINS=http://127.0.0.1:8005,http://localhost:8005 と HANDMADE_CORS_CREDENTIALS=1
+# 8007: 設定なし（既定。何も許さない）
+# curl は CORS の判定をしない。ブラウザが見る応答のヘッダを、サーバがどう出すかを見るだけ（ブラウザでの観察は 4-3 の解説の手順）
+
+# --- 1. 単純要求（Origin 付きの GET）---
+
+$ curl -s -D - -o /dev/null -H 'Origin: http://127.0.0.1:8005' http://127.0.0.1:8004/lab/echo
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: application/json
+Cache-Control: no-store
+ETag: "4367c687fd34f092c557"
+Access-Control-Allow-Origin: http://127.0.0.1:8005
+Vary: Origin
+Content-Length: 117
+
+
+# 一覧に無いオリジン（localhost は、127.0.0.1 とは別のオリジン）: CORS のヘッダが付かない。要求は処理され、本文は返る（読ませるかを決めるのはブラウザ）
+
+$ curl -si -H 'Origin: http://localhost:8005' http://127.0.0.1:8004/lab/echo
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: application/json
+Cache-Control: no-store
+ETag: "a44875e14811345f64a1"
+Vary: Origin
+Content-Length: 117
+
+{"method": "GET", "origin": "http://localhost:8005", "cookie": null, "x_lab": null, "content_type": null, "body": ""}
+
+# Origin の無い要求（同じオリジンの読み込み、curl の直接の要求）: CORS のヘッダも Vary も付かない
+
+$ curl -s -D - -o /dev/null http://127.0.0.1:8004/lab/echo
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: application/json
+Cache-Control: no-store
+ETag: "c86281f6ef946017077e"
+Content-Length: 98
+
+
+# 既定（設定なし）は何も許さない
+
+$ curl -s -D - -o /dev/null -H 'Origin: http://127.0.0.1:8005' http://127.0.0.1:8007/lab/echo
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: application/json
+Cache-Control: no-store
+ETag: "4367c687fd34f092c557"
+Content-Length: 117
+
+
+# 404 にも CORS のヘッダが付く（cors は catch_errors の外側）
+
+$ curl -s -D - -o /dev/null -H 'Origin: http://127.0.0.1:8005' http://127.0.0.1:8004/api/terms/no-such-term
+HTTP/1.1 404 Not Found
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: application/problem+json
+Cache-Control: no-cache
+Access-Control-Allow-Origin: http://127.0.0.1:8005
+Vary: Origin
+Content-Length: 60
+
+
+# --- 2. プリフライト（OPTIONS と Access-Control-Request-Method）---
+
+$ curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: http://127.0.0.1:8005' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' http://127.0.0.1:8004/lab/echo
+HTTP/1.1 204 No Content
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Access-Control-Allow-Methods: GET, HEAD, POST
+Access-Control-Allow-Headers: Content-Type, X-Lab
+Access-Control-Max-Age: 60
+Access-Control-Allow-Origin: http://127.0.0.1:8005
+Vary: Origin
+
+
+# 許さないヘッダ（x-other）: 403、CORS のヘッダなし
+
+$ curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: http://127.0.0.1:8005' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: x-other' http://127.0.0.1:8004/lab/echo
+HTTP/1.1 403 Forbidden
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: text/plain; charset=utf-8
+Vary: Origin
+Content-Length: 27
+
+
+# 許さないメソッド（PUT）
+
+$ curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: http://127.0.0.1:8005' -H 'Access-Control-Request-Method: PUT' http://127.0.0.1:8004/lab/echo
+HTTP/1.1 403 Forbidden
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: text/plain; charset=utf-8
+Vary: Origin
+Content-Length: 27
+
+
+# 許さないオリジン
+
+$ curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: http://localhost:8005' -H 'Access-Control-Request-Method: POST' http://127.0.0.1:8004/lab/echo
+HTTP/1.1 403 Forbidden
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: text/plain; charset=utf-8
+Vary: Origin
+Content-Length: 27
+
+
+# Access-Control-Request-Method の無い OPTIONS は、プリフライトではない。ルータへ回って 405（Allow つき）
+
+$ curl -s -D - -o /dev/null -X OPTIONS http://127.0.0.1:8004/lab/echo
+HTTP/1.1 405 Method Not Allowed
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: text/html; charset=utf-8
+Cache-Control: no-cache
+Allow: DELETE, GET, HEAD, POST, PUT
+Content-Length: 369
+
+
+# --- 3. 資格情報つき（8006）---
+# Access-Control-Allow-Origin は要求のオリジンをそのまま返し、* にしない。Allow-Credentials は true
+
+$ curl -s -D - -o /dev/null -H 'Origin: http://localhost:8005' http://127.0.0.1:8006/lab/echo
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: application/json
+Cache-Control: no-store
+ETag: "a44875e14811345f64a1"
+Access-Control-Allow-Origin: http://localhost:8005
+Access-Control-Allow-Credentials: true
+Vary: Origin
+Content-Length: 117
+
+
+$ curl -s -D - -o /dev/null -H 'Origin: http://evil.example' http://127.0.0.1:8006/lab/echo
+HTTP/1.1 200 OK
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Content-Type: application/json
+Cache-Control: no-store
+ETag: "9f976c649b2c0d9d6018"
+Vary: Origin
+Content-Length: 115
+
+
+$ curl -s -D - -o /dev/null -X OPTIONS -H 'Origin: http://127.0.0.1:8005' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: x-lab' http://127.0.0.1:8006/lab/echo
+HTTP/1.1 204 No Content
+Date: Thu, 10 Dec 2026 06:48:54 GMT
+Access-Control-Allow-Methods: GET, HEAD, POST
+Access-Control-Allow-Headers: Content-Type, X-Lab
+Access-Control-Max-Age: 60
+Access-Control-Allow-Origin: http://127.0.0.1:8005
+Access-Control-Allow-Credentials: true
+Vary: Origin
+
+
+# --- 4. 設定の誤りは、起動のときに止まる（* と資格情報の組み合わせ。最後の 1 行だけ）---
+
+$ cd src/Python/wiki-handmade && HANDMADE_CORS_ORIGINS='*' HANDMADE_CORS_CREDENTIALS=1 PORT=8008 python3 -m handmade 2>&1 | tail -n 1; echo "exit: ${PIPESTATUS[0]}"
+ValueError: '*' cannot be combined with credentials
+exit: 1
+
+$ cd src/Python/wiki-handmade && HANDMADE_CORS_ORIGINS='http://127.0.0.1:8005/' PORT=8008 python3 -m handmade 2>&1 | tail -n 1
+ValueError: not an origin (scheme://host[:port]): 'http://127.0.0.1:8005/'
