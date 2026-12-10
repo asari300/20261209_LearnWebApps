@@ -11,6 +11,11 @@ description = "Markdown の lint（markdownlint-cli2）"
 run = 'markdownlint-cli2 "**/*.md" "#**/node_modules" "#.git-worktree"'
 
 [tasks.check]
-description = "md:lint と uv.lock の整合を確かめる"
+description = "md:lint、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
 depends = ["md:lint"]
-run = "uv sync --locked"
+run = [
+  "uv sync --locked",
+  "python3 -I .claude/hooks/test_save_session_log.py",
+  # 公開用の記録（log/sessions/*.md）があるときだけ、伏せ字の取りこぼしを検査する（CI での最後の確認）
+  "if ls log/sessions/*.md >/dev/null 2>&1; then python3 .claude/hooks/save_session_log.py --check log/sessions/*.md; fi",
+]
