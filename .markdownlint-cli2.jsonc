@@ -1,6 +1,8 @@
 {
   // .gitignore に載せたもの（.venv、node_modules など）は検査しない
   "gitignore": true,
+  // フックが生成する公開用のセッション記録は検査しない（本文は会話の写しで、書き直さない）
+  "ignores": ["log/sessions/**"],
   // 行の長さ（MD013）だけを外す。日本語の文書は 1 行で書く
   "config": {
     "default": true,

@@ -6,6 +6,7 @@
 | ブランチ | `feature/sNNN-<topic>` |
 | worktree | `.git-worktree/sNNN-<topic>` |
 | 章と節 | 第 N 章 N.N |
+| セッション記録 | `log/sessions/YYYY-MM-DD-<セッションID>.md`（サブエージェントの分は `-agent-<id>.md`）。スーパーバイザーが保存したら書く |
 
 ## 依頼
 

@@ -29,8 +29,10 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | --- | --- | --- |
 | `doc/plan/` | 方針と章ごとのプラン（S001） | ○（計画を変えるときは同じコミットで直す） |
 | `log/work/` | 作業記録（1 セッション 1 枚） | ○ |
-| `log/local/` | ローカルだけのログ | ×（**コミットしない**） |
+| `log/sessions/` | セッション記録（伏せ字にしたもの。フックが作った写しを `finish-session` が置く） | ×（手で直さない。**コミットする**） |
+| `log/local/` | ローカルだけのログ（フックが書く整形版と生ログ `raw/`、`redact-terms.txt`） | ×（**コミットしない**） |
 | `.claude/skills/` | スキル（`start-session`、`finish-session`） | ○ |
+| `.claude/hooks/` | セッション記録を保存するフックとその試験 | ○（伏せ字の規則は弱めない） |
 | `.github/workflows/` | CI | ○ |
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
 | `src/<言語>/…` | 実装（まだ無い） | ○ |
@@ -49,7 +51,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - ツールは `mise.toml` に足し、`mise lock` で `mise.lock` を更新する。`.mise/locks/` も `mise.lock` が参照するのでコミットする。
 - Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す）。
 - ロックファイルはすべてコミットする。
-- タスクの名前は `<対象>:<動詞>`。今あるのは `check` と `md:lint`。
+- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）と `md:lint`。
 - 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node npm:markdownlint-cli2` のように名前を指す。
 
 ## 4. 共通お題の契約
@@ -75,7 +77,25 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 
 権限で拒まれた操作を、別の方法で通そうとしない。何を拒まれたかを報告する。
 
-## 7. 締めのチェックリスト
+## 7. セッション記録（伏せ字にした全量のログを残す）
+
+`.claude/settings.json` の `Stop`・`SessionEnd` フックが [.claude/hooks/save_session_log.py](.claude/hooks/save_session_log.py)（標準ライブラリだけ）を呼び、会話をそのつど保存する（2026-12-10 にユーザーが決めた）。
+
+```text
+log/local/<日付>-<セッションID>.md                    本体の整形版（伏せ字済み）   … コミットしない
+log/local/<日付>-<セッションID>-agent-<id>.md          サブエージェントの整形版（同上）… コミットしない
+log/local/raw/*.jsonl.gz                              完全な生ログ（伏せ字なし）  … 絶対にコミットしない
+log/sessions/                                         公開用の写し。上の整形版を置く … コミットする
+```
+
+- 作業はサブエージェントが行うので、その会話（`~/.claude/projects/<slug>/<セッションID>/subagents/`）も同じ整形と伏せ字で保存する。見出しに説明・モデル・effort が出る。
+- 伏せ字にするもの: トークン、メールアドレス、ホームのパス、LAN のアドレス、ローカルの名前（ホームのディレクトリ名、ログイン名、Windows のプロファイル名、`git config user.name`）、`redact-terms.txt` の語。
+- **生ログ（`log/local/raw/`）は絶対にコミットしない。** メールアドレスやパスがそのまま入っている。
+- `log/local/redact-terms.txt`（コミットしない）: 機械からは求められない個人の名前（ツール結果に出たものなど）を、1 行に 1 語で書く。空行と `#` で始まる行、3 字未満の語は無視する。大文字小文字は区別しない。`<redacted>` に置き換わり、`--check` でも取りこぼしとして数える。置き場は `CLAUDE_PROJECT_DIR`（あればそちら）か、このリポジトリの `log/local/`。worktree から `--check` をかけるときは `CLAUDE_PROJECT_DIR="$MAIN"` を付ける。
+- 公開用の写しを置くのは `finish-session` の付録（スーパーバイザーの手順）。コミットの前に `--check` が 0 件であること。1 件でもあれば、スクリプトの規則を直して作り直す。記録を手で直さない。
+- 取りこぼしが出たら、規則（`REDACTIONS`）を足し、試験（`.claude/hooks/test_save_session_log.py`）にも足す。伏せ字の規則を弱めない。
+
+## 8. 締めのチェックリスト
 
 `/finish-session` の手順に従う。**どれかが落ちたらそこで止めて報告する。**
 
