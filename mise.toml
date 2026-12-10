@@ -44,7 +44,7 @@ description = "契約テストの期待値を Python のモデルと照合する
 run = "python3 -I spec/wiki/run.py selftest"
 
 [tasks."handmade:test"]
-description = "wiki-handmade（生のソケットから作る HTTP/1.1 サーバ）の試験: steps/ の解析・chunked・keep-alive と、handmade/ のルータ・ミドルウェア・ETag・gzip・エスケープ。標準ライブラリだけ（unittest）"
+description = "wiki-handmade（生のソケットから作る HTTP/1.1 サーバ）の試験: steps/ の解析・chunked・keep-alive と、handmade/ のルータ・ミドルウェア・ETag・gzip・エスケープ・CORS・Cookie。標準ライブラリだけ（unittest）"
 dir = "src/Python/wiki-handmade"
 run = "uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests"
 

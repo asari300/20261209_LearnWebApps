@@ -383,6 +383,34 @@
       ]
     },
     {
+      "slug": "cookie-prefix",
+      "ja": "Cookie 接頭辞",
+      "en": "Cookie prefix",
+      "yomi": "くっきーせっとうじ",
+      "aliases": [
+        "__Host-",
+        "__Secure-"
+      ],
+      "definition": "Cookie の名前の先頭に付ける __Host- や __Secure- の印。ブラウザーはこの名前の Cookie を、Secure などの条件を満たすときだけ受け入れる。",
+      "category": "security",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Set-Cookie | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "draft-ietf-httpbis-rfc6265bis-22 Cookies: HTTP State Management Mechanism（RFC 6265 を置き換える草案）",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "cors",
       "ja": "CORS",
       "en": "Cross-Origin Resource Sharing",
@@ -400,6 +428,33 @@
         {
           "title": "オリジン間リソース共有 (CORS) | MDN",
           "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/CORS",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "cors-preflight",
+      "ja": "プリフライトリクエスト",
+      "en": "Preflight request",
+      "yomi": "ぷりふらいとりくえすと",
+      "aliases": [
+        "プリフライト"
+      ],
+      "definition": "ブラウザーが本番の CORS リクエストの前に自動で送る OPTIONS リクエスト。サーバーが、そのメソッドとヘッダーを許すかを確かめる。",
+      "category": "protocol",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Preflight request (プリフライトリクエスト) | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/Preflight_request",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "Fetch Standard 3.3 CORS protocol",
+          "url": "https://fetch.spec.whatwg.org/#http-cors-protocol",
           "checked": "2026-12-10"
         }
       ]
@@ -736,6 +791,33 @@
       ]
     },
     {
+      "slug": "httponly-attribute",
+      "ja": "HttpOnly 属性",
+      "en": "HttpOnly attribute",
+      "yomi": "えいちてぃーてぃーぴーおんりーぞくせい",
+      "aliases": [
+        "HttpOnly"
+      ],
+      "definition": "Cookie の属性。付いた Cookie は JavaScript から読めなくなるが、サーバーへのリクエストには従来どおり付いて送られる。",
+      "category": "security",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Set-Cookie | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 6265 4.1.2.6 The HttpOnly Attribute",
+          "url": "https://www.rfc-editor.org/rfc/rfc6265.html#section-4.1.2.6",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "https",
       "ja": "HTTPS",
       "en": "HTTP over TLS",
@@ -1040,6 +1122,31 @@
       ]
     },
     {
+      "slug": "origin",
+      "ja": "オリジン",
+      "en": "Origin",
+      "yomi": "おりじん",
+      "aliases": [],
+      "definition": "URL のスキーム、ホスト、ポートの組。ブラウザーが、2 つの文書やリソースを同じ出どころとみなすかを決める単位になる。",
+      "category": "protocol",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Origin (オリジン) | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/Origin",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "HTML Standard 7.1.1 Origins",
+          "url": "https://html.spec.whatwg.org/multipage/browsers.html#origin",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "owl",
       "ja": "OWL",
       "en": "Web Ontology Language",
@@ -1275,6 +1382,58 @@
       ]
     },
     {
+      "slug": "same-site",
+      "ja": "同一サイト",
+      "en": "Same-site",
+      "yomi": "どういつさいと",
+      "aliases": [
+        "サイト"
+      ],
+      "definition": "2 つの URL の、スキームと登録可能なドメイン（公開接尾辞の 1 つ下まで）が同じであること。ポートは見ない。",
+      "category": "protocol",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Site (サイト) | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Glossary/Site",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "HTML Standard 7.1.1.1 Sites",
+          "url": "https://html.spec.whatwg.org/multipage/browsers.html#sites",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "samesite-attribute",
+      "ja": "SameSite 属性",
+      "en": "SameSite attribute",
+      "yomi": "せーむさいとぞくせい",
+      "aliases": [],
+      "definition": "Cookie の属性。サイトをまたぐリクエストに、その Cookie を付けるかを、Strict・Lax・None で指定する。",
+      "category": "security",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Set-Cookie | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "draft-ietf-httpbis-rfc6265bis-22 Cookies: HTTP State Management Mechanism（RFC 6265 を置き換える草案）",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
       "slug": "schema-org",
       "ja": "schema.org",
       "en": "schema.org",
@@ -1290,6 +1449,33 @@
         {
           "title": "Getting started with schema.org",
           "url": "https://schema.org/docs/gs.html",
+          "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "secure-attribute",
+      "ja": "Secure 属性",
+      "en": "Secure attribute",
+      "yomi": "せきゅあぞくせい",
+      "aliases": [
+        "Secure"
+      ],
+      "definition": "Cookie の属性。付いた Cookie は、暗号化された接続（HTTPS）のリクエストにだけ付けて送られる。",
+      "category": "security",
+      "chapters": [
+        4,
+        13
+      ],
+      "sources": [
+        {
+          "title": "Set-Cookie | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Set-Cookie",
+          "checked": "2026-12-10"
+        },
+        {
+          "title": "RFC 6265 4.1.2.5 The Secure Attribute",
+          "url": "https://www.rfc-editor.org/rfc/rfc6265.html#section-4.1.2.5",
           "checked": "2026-12-10"
         }
       ]
@@ -1859,9 +2045,29 @@
       "to": "http"
     },
     {
+      "from": "cookie-prefix",
+      "type": "broader",
+      "to": "cookie"
+    },
+    {
+      "from": "cookie-prefix",
+      "type": "requires",
+      "to": "secure-attribute"
+    },
+    {
       "from": "cors",
       "type": "requires",
       "to": "same-origin-policy"
+    },
+    {
+      "from": "cors-preflight",
+      "type": "broader",
+      "to": "cors"
+    },
+    {
+      "from": "csrf",
+      "type": "related",
+      "to": "samesite-attribute"
     },
     {
       "from": "csrf",
@@ -1924,9 +2130,24 @@
       "to": "http"
     },
     {
+      "from": "httponly-attribute",
+      "type": "broader",
+      "to": "cookie"
+    },
+    {
+      "from": "httponly-attribute",
+      "type": "related",
+      "to": "xss"
+    },
+    {
       "from": "https",
       "type": "broader",
       "to": "http"
+    },
+    {
+      "from": "https",
+      "type": "related",
+      "to": "secure-attribute"
     },
     {
       "from": "https",
@@ -2054,6 +2275,11 @@
       "to": "http"
     },
     {
+      "from": "origin",
+      "type": "requires",
+      "to": "url"
+    },
+    {
       "from": "owl",
       "type": "related",
       "to": "rdfs"
@@ -2117,6 +2343,26 @@
       "from": "same-origin-policy",
       "type": "requires",
       "to": "browser"
+    },
+    {
+      "from": "same-site",
+      "type": "requires",
+      "to": "origin"
+    },
+    {
+      "from": "samesite-attribute",
+      "type": "broader",
+      "to": "cookie"
+    },
+    {
+      "from": "samesite-attribute",
+      "type": "requires",
+      "to": "same-site"
+    },
+    {
+      "from": "secure-attribute",
+      "type": "broader",
+      "to": "cookie"
     },
     {
       "from": "semantic-versioning",

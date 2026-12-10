@@ -1,0 +1,87 @@
+# 4.3 Cookie（handmade/cookie.py と /lab/cookie）: 属性、複数の Set-Cookie、入力の検査
+# 取得日: 2026-12-10
+# 道具: curl 8.18.0, Python 3.14.7, WSL2 (Ubuntu 26.04)
+# サーバは 127.0.0.1:8004 の自作の handmade/ だけ（HANDMADE_CORS_ORIGINS=http://127.0.0.1:8005）。Date ヘッダは取得のたびに変わる
+# curl の Cookie の扱い（-c・-b）は curl 自身の実装。ブラウザの SameSite・Secure の扱いとは違う（ブラウザでの観察は 4-3 の解説の手順）
+
+# --- 1. 属性を付けて発行する（Set-Cookie の行だけ）---
+
+$ curl -s -D - -o /dev/null 'http://127.0.0.1:8004/lab/cookie?value=hello&samesite=Lax&path=/&max_age=3600&httponly=1' | grep -i '^set-cookie'
+Set-Cookie: lab=hello; Max-Age=3600; Path=/; HttpOnly; SameSite=Lax
+
+
+$ curl -s -D - -o /dev/null 'http://127.0.0.1:8004/lab/cookie?value=hello&samesite=None&secure=1' | grep -i '^set-cookie'
+Set-Cookie: lab=hello; Secure; SameSite=None
+
+# SameSite=None は Secure が要る。無ければ発行しない（Set-Cookie は 0 行。ページに理由が出る）
+
+$ curl -s -D - -o /dev/null 'http://127.0.0.1:8004/lab/cookie?value=hello&samesite=None' | grep -ic '^set-cookie'
+0
+
+
+$ curl -s 'http://127.0.0.1:8004/lab/cookie?value=hello&samesite=None' | grep -o '<p id="lab-error">[^<]*</p>'
+<p id="lab-error">発行しなかった: SameSite=None requires Secure</p>
+
+# --- 2. __Host- の接頭辞: Secure・Path=/・Domain なし ---
+
+$ curl -s -D - -o /dev/null 'http://127.0.0.1:8004/lab/cookie?value=hello&prefix=host&secure=1&path=/' | grep -i '^set-cookie'
+Set-Cookie: __Host-lab=hello; Path=/; Secure
+
+# 条件を満たさない組み合わせ（Secure なし、Path が / でない）は、発行しない
+
+$ curl -s 'http://127.0.0.1:8004/lab/cookie?value=hello&prefix=host&path=/' | grep -o '<p id="lab-error">[^<]*</p>'
+<p id="lab-error">発行しなかった: __Host- requires Secure, Path=/ and no Domain</p>
+
+
+$ curl -s 'http://127.0.0.1:8004/lab/cookie?value=hello&prefix=host&secure=1&path=/lab' | grep -o '<p id="lab-error">[^<]*</p>'
+<p id="lab-error">発行しなかった: __Host- requires Secure, Path=/ and no Domain</p>
+
+# --- 3. 複数の Set-Cookie（1 つの応答に 2 行）---
+
+$ curl -s -D - -o /dev/null 'http://127.0.0.1:8004/lab/cookie?value=one&also=1' | grep -i '^set-cookie'
+Set-Cookie: lab=one
+Set-Cookie: lab-also=1; Path=/lab; SameSite=Lax
+
+# --- 4. 入力の検査: 値にヘッダを割る文字を入れる ---
+# 値はパーセントエンコードされ、CR・LF・; は残らない。Set-Cookie は 1 行のまま（pwn という Cookie も、Domain=evil.example も発行されない）
+
+$ curl -s -D - -o /dev/null 'http://127.0.0.1:8004/lab/cookie?value=a%0D%0ASet-Cookie:%20pwn=1;%20Domain=evil.example' | grep -ic '^set-cookie'
+1
+
+
+$ curl -s -D - -o /dev/null 'http://127.0.0.1:8004/lab/cookie?value=a%0D%0ASet-Cookie:%20pwn=1;%20Domain=evil.example' | grep -i '^set-cookie'
+Set-Cookie: lab=a%0D%0ASet-Cookie%3A%20pwn%3D1%3B%20Domain%3Devil.example
+
+# 接頭辞が不正、Max-Age が整数でない: 422
+
+$ curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8004/lab/cookie?value=x&prefix=nope'
+422
+
+$ curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8004/lab/cookie?value=x&max_age=abc'
+422
+# --- 5. 届いた Cookie（Cookie ヘッダを手で付ける）---
+
+$ curl -s -H 'Cookie: lab=hello; other=2' 'http://127.0.0.1:8004/lab/cookie' | grep -o '<tr><td>[^<]*</td><td>[^<]*</td></tr>'
+<tr><td>lab</td><td>hello</td></tr>
+<tr><td>other</td><td>2</td></tr>
+
+# 値に HTML が入っていても、画面ではエスケープされる
+
+$ curl -s -H 'Cookie: lab=<b>x</b>' 'http://127.0.0.1:8004/lab/cookie' | grep -o '<tr><td>[^<]*</td><td>[^<]*</td></tr>'
+<tr><td>lab</td><td>&lt;b&gt;x&lt;/b&gt;</td></tr>
+
+# --- 6. 同じサーバでも、ホスト名が違えば Cookie は届かない（ホスト限定の Cookie。curl の cookie jar）---
+
+$ curl -s -o /dev/null -c jar.txt 'http://127.0.0.1:8004/lab/cookie?value=jarred&path=/'; grep -v '^# ' jar.txt | grep .  | cut -f1,3,6,7
+127.0.0.1	/	lab	jarred
+
+# 127.0.0.1 へは届く
+
+$ curl -s -b jar.txt http://127.0.0.1:8004/lab/echo; echo
+{"method": "GET", "origin": null, "cookie": "lab=jarred", "x_lab": null, "content_type": null, "body": ""}
+
+# localhost へは届かない（Domain を付けていないので、発行したホストにだけ返す。RFC 6265 の 4.1.2.3）
+
+$ curl -s -b jar.txt http://localhost:8004/lab/echo; echo
+{"method": "GET", "origin": null, "cookie": null, "x_lab": null, "content_type": null, "body": ""}
+

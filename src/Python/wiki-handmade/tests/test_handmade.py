@@ -405,7 +405,7 @@ class WikiTests(AppTestCase):
 
     def test_about_lists_the_chain_in_order(self):
         names = json.loads(self.call("/about", accept="application/json").body)["middleware"]
-        self.assertEqual(names, ["access_log", "catch_errors", "conditional", "gzip_response", "db_session", "router"])
+        self.assertEqual(names, ["access_log", "cors", "catch_errors", "conditional", "gzip_response", "db_session", "router"])
 
 
 def hhttp_urlencode(q):

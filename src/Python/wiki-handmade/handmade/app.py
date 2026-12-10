@@ -2,6 +2,7 @@
 
 読む順番: 設定 → DB → 応答の作り方 → ハンドラ → 鎖の組み立て（create_app）→ 起動（main）。
 起動: PORT=8004 WIKI_DB=wiki.db WIKI_SEED=seed.json python3 -m handmade   （このフォルダで。HOST は省略なら 127.0.0.1）
+CORS と Cookie の観察（4.3）: HANDMADE_CORS_ORIGINS=http://127.0.0.1:8005 [HANDMADE_CORS_CREDENTIALS=1] を付ける。観察用の経路は /lab/…（契約に無い）。
 契約の URL は HTML（/terms…）と JSON（/api/terms…）をパスで分ける。Accept で出し分ける教材は、契約に無い /about に置いた。
 """
 
@@ -14,8 +15,9 @@ import sys
 from urllib.parse import quote, urlencode
 
 from . import server
+from .cookie import make_cookie, parse_cookie_header
 from .http import REASONS, HttpError, Response, negotiate
-from .middleware import access_log, catch_errors, chain, conditional, gzip_response
+from .middleware import access_log, catch_errors, chain, conditional, cors, gzip_response
 from .router import Router
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # app.toml のあるフォルダ。schema.sql と wiki.css がある
@@ -237,6 +239,103 @@ def css(req):
         return Response(200, f.read(), {"Content-Type": "text/css; charset=utf-8", "Cache-Control": "public, max-age=3600"})
 
 
+# ---------------------------------------------------------------- 観察用の経路（契約に無い。4.3）
+# /lab/cookie: Cookie の属性を切り替えて発行し、届いた Cookie を見せる。/lab/echo: 別のオリジンから fetch される相手（CORS の対象）。
+# /lab/page: 別のポートで起こしたこのサーバから開く、fetch の観察ページ。
+
+
+def lab_cookie(req):
+    errs, issued, note = [], [], ""
+    value = req.arg("value")
+    if value is not None:
+        prefix = {"": "", "host": "__Host-", "secure": "__Secure-"}.get(req.arg("prefix") or "")
+        max_age = int_arg(req, "max_age", None, 0, 31536000, errs) if req.arg("max_age") else None  # 空欄は「付けない」
+        if prefix is None or len(value) > 100 or errs:
+            raise HttpError(422)
+        try:
+            issued.append(make_cookie(prefix + "lab", quote(value, safe=""),  # 値は利用者の入力。パーセントエンコードしてから入れる（CR・LF・; が残らない）
+                                      max_age=max_age, path=req.arg("path") or None, secure=req.arg("secure") == "1",
+                                      httponly=req.arg("httponly") == "1", samesite=req.arg("samesite") or None))
+        except ValueError as e:
+            note = f'<p id="lab-error">発行しなかった: {esc(str(e))}</p>'
+        if req.arg("also") == "1":  # 複数の Set-Cookie（1 つの応答に 2 行）
+            issued.append(make_cookie("lab-also", "1", path="/lab", samesite="Lax"))
+    got = parse_cookie_header(req.all("cookie"))
+    rows = "".join(f"<tr><td>{esc(n)}</td><td>{esc(v)}</td></tr>" for n, v in got) or '<tr><td colspan="2">（Cookie は届かなかった）</td></tr>'
+    sent = "".join(f"<li><code>{esc(c)}</code></li>" for c in issued) or "<li>（発行していない。value を付けると発行する）</li>"
+
+    def opt(name, values):
+        return f'<select name="{name}">' + "".join(f'<option value="{esc(v)}">{esc(v or "（なし）")}</option>' for v in values) + "</select>"
+
+    form = ('<form method="get" action="/lab/cookie">'
+            '<label>値 <input name="value" value="hello" maxlength="100"></label> '
+            f'<label>接頭辞 {opt("prefix", ["", "host", "secure"])}</label> '
+            f'<label>SameSite {opt("samesite", ["", "Strict", "Lax", "None"])}</label> '
+            '<label>Path <input name="path" size="8" value="/"></label> '
+            '<label>Max-Age <input name="max_age" size="6"></label> '
+            '<label><input type="checkbox" name="secure" value="1">Secure</label> '
+            '<label><input type="checkbox" name="httponly" value="1">HttpOnly</label> '
+            '<label><input type="checkbox" name="also" value="1">もう 1 つ発行</label> '
+            '<button>発行</button></form>')
+    body = (f"<h1>Cookie の観察</h1>{form}{note}<h2>発行した Set-Cookie</h2><ul id=\"issued\">{sent}</ul>"
+            f'<h2>届いた Cookie</h2><table id="received"><tr><th>名前</th><th>値</th></tr>{rows}</table>')
+    resp = page(200, body, "Cookie の観察", {"Cache-Control": "no-store"})
+    resp.cookies = issued
+    return resp
+
+
+def lab_echo(req):
+    """要求が運んできたものを、JSON で返す。資格情報つきで届いたかは cookie で、プリフライトを通ったかは method と x_lab で分かる。"""
+    return json_response(200, {"method": req.method, "origin": req.header("origin"), "cookie": req.header("cookie"),
+                               "x_lab": req.header("x-lab"), "content_type": req.header("content-type"), "body": req.body.decode("utf-8", "replace")[:200]},
+                         headers={"Cache-Control": "no-store"})
+
+
+LAB_PAGE = """<h1>別のオリジンから fetch する</h1>
+<p>このページのオリジン: <code id="me"></code></p>
+<p><label>API のオリジン（127.0.0.1 か localhost の http だけ） <input id="api" size="28"></label> <button id="run">実行</button></p>
+<table id="out"><thead><tr><th>要求</th><th>結果</th></tr></thead><tbody></tbody></table>
+<script>
+const q = new URLSearchParams(location.search), api = document.getElementById("api"), tbody = document.querySelector("#out tbody");
+api.value = q.get("api") || "http://127.0.0.1:8004";
+document.getElementById("me").textContent = location.origin;
+const J = {"Content-Type": "application/json"};
+const cases = [
+  ["1 単純要求: GET", {}],
+  ["2 GET + credentials: include", {credentials: "include"}],
+  ["3 単純要求: POST text/plain", {method: "POST", headers: {"Content-Type": "text/plain"}, body: "hi"}],
+  ["4 プリフライト: POST application/json", {method: "POST", headers: J, body: "{}"}],
+  ["5 プリフライト: ヘッダ X-Lab（許可済み）", {headers: {"X-Lab": "1"}}],
+  ["6 プリフライト: ヘッダ X-Other（未許可）", {headers: {"X-Other": "1"}}],
+  ["7 プリフライト: PUT（未許可のメソッド）", {method: "PUT"}],
+  ["8 プリフライト + credentials: include", {credentials: "include", headers: {"X-Lab": "1"}}],
+];
+function base() {
+  try { const u = new URL(api.value); if (u.protocol === "http:" && ["127.0.0.1", "localhost"].includes(u.hostname)) return u.origin; } catch (e) {}
+  return null;
+}
+document.getElementById("run").onclick = async () => {
+  tbody.replaceChildren();
+  const b = base();
+  for (const [label, opts] of cases) {
+    const tr = tbody.insertRow(), c1 = tr.insertCell(), c2 = tr.insertCell();
+    c1.textContent = label;
+    if (!b) { c2.textContent = "API のオリジンが不正（127.0.0.1 か localhost の http だけ）"; continue; }
+    try {
+      const r = await fetch(b + "/lab/echo", {cache: "no-store", ...opts});
+      const j = await r.json();
+      c2.textContent = "読めた: " + r.status + " " + JSON.stringify(j);
+    } catch (e) { c2.textContent = "失敗: " + e.name + "（理由は Console。JS には CORS の失敗の詳細は渡らない）"; }
+  }
+};
+if (q.get("api")) document.getElementById("run").click();
+</script>"""
+
+
+def lab_page(req):
+    return page(200, LAB_PAGE, "fetch の観察", {"Cache-Control": "no-store"})
+
+
 # ---------------------------------------------------------------- 鎖の組み立て
 
 
@@ -280,11 +379,12 @@ def make_about(router, names):
     return about
 
 
-def create_app(db_path, seed=None, log=None):
-    """DB を用意して、ミドルウェアの鎖つきのハンドラ（Request -> Response）を返す。log はアクセスログの書き先（省略は標準エラー出力）。"""
+def create_app(db_path, seed=None, log=None, cors_origins=(), cors_credentials=False):
+    """DB を用意して、ミドルウェアの鎖つきのハンドラ（Request -> Response）を返す。log はアクセスログの書き先（省略は標準エラー出力）。
+    cors_origins は CORS で読み取りを許すオリジンの一覧（既定は空 = 何も許さない）。cors_credentials は資格情報つきの要求も許すか。"""
     init_db(db_path, seed)
     router = Router()
-    names = ["access_log", "catch_errors", "conditional", "gzip_response", "db_session", "router"]
+    names = ["access_log", "cors", "catch_errors", "conditional", "gzip_response", "db_session", "router"]
     router.get("/healthz", healthz)
     router.get("/", home)
     router.get("/assets/wiki.css", css)
@@ -293,13 +393,21 @@ def create_app(db_path, seed=None, log=None):
     router.get("/terms/{slug}", html_detail)
     router.get("/api/terms", api_list)
     router.get("/api/terms/{slug}", api_get)
-    # 外側から内側へ。access_log は catch_errors の外（500 も記録する）。conditional は gzip_response の外（送る形のバイト列で ETag を作る）。
-    return chain([access_log(log) if log else access_log(), catch_errors(render_error), conditional, gzip_response, db_session(db_path)], router)
+    router.get("/lab/cookie", lab_cookie)
+    router.get("/lab/page", lab_page)
+    for method in ("GET", "POST", "PUT", "DELETE"):
+        router.add(method, "/lab/echo", lab_echo)
+    # 外側から内側へ。access_log は catch_errors の外（500 も記録する）。cors も catch_errors の外（404 や 405 の応答にも CORS のヘッダを付ける。
+    # 付けないと、ブラウザは「状態が 404」ではなく「CORS の失敗」としか見えない）。conditional は gzip_response の外（送る形のバイト列で ETag を作る）。
+    cors_mw = cors(cors_origins, headers=("Content-Type", "X-Lab"), credentials=cors_credentials)
+    return chain([access_log(log) if log else access_log(), cors_mw, catch_errors(render_error), conditional, gzip_response, db_session(db_path)], router)
 
 
 def main():
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ["PORT"])  # shortcut: HOST で 127.0.0.1 以外も選べるが、学習用なので外へ出さない。
-    handler = create_app(os.environ.get("WIKI_DB", "wiki.db"), os.environ.get("WIKI_SEED"))
+    origins = [o.strip() for o in os.environ.get("HANDMADE_CORS_ORIGINS", "").split(",") if o.strip()]  # 契約の変数ではない。例 http://127.0.0.1:8005
+    handler = create_app(os.environ.get("WIKI_DB", "wiki.db"), os.environ.get("WIKI_SEED"), cors_origins=origins,
+                         cors_credentials=os.environ.get("HANDMADE_CORS_CREDENTIALS") == "1")
     srv = server.listen(host, port)
     print(f"listening on {host}:{srv.getsockname()[1]}", file=sys.stderr, flush=True)
     server.run(srv, handler)
