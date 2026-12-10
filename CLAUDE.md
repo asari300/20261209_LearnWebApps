@@ -37,7 +37,8 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
 | `src/<言語>/…` | 実装。今は `src/Python/wiki-stdlib/`（契約の基準実装）と `src/Astro/portal/`（ポータル。`kind = "static"`）。各実装は `app.toml` を置く（契約の 13） | ○ |
 | `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ、契約テスト `tests/*.hurl`、実行器 `run.py`） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
-| `content/` | 原稿（用語、章の解説、Anki）。今は `content/chapters/01-astro-portal/` の解説の下書きだけ | ○ |
+| `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今は見本の 2 語だけ | ○ |
+| `content/chapters/` | 章の解説の下書き（`01-astro-portal/`、`02-glossary-ontology/`）。Anki の原稿 `content/cards/` はまだ無い | ○ |
 
 全体の配置の案は [doc/plan/README.md](doc/plan/README.md) の 2.3。できたものは、この表に足す。
 
@@ -72,7 +73,8 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - 文書は日本語。README は英語の要約を付ける。
 - 版・日付・仕様の状態は一次情報（公式の文書、レジストリ）か手元の実行で確かめる。出典 URL と確認日を付ける。確かめられなかったものには【未確認】と書く。推測を事実のように書かない。
 - Markdown は markdownlint の警告を出さない（行の長さ MD013 だけ外してある）。見出し・リスト・表・コードブロックの前後は空行にする。
-- 原稿の置き場、カードの記法、用語の書き方は、まだ無い。決まるまでは [doc/plan/README.md](doc/plan/README.md) の 2.2・5.1・7.3 に従う。
+- 用語の書き方は [content/glossary/README.md](content/glossary/README.md)（スキーマ、関係の 5 種、書き方の規則、出典）。frontmatter の項目名は契約 `spec/wiki/` と同じ。契約に無い項目（`chapters`・`sources`）だけが原稿のもの。
+- カードの記法は、まだ無い。決まるまでは [doc/plan/README.md](doc/plan/README.md) の 5.1・7.3 に従う。
 
 ## 6. エージェントがしないこと
 
