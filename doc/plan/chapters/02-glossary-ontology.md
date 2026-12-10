@@ -139,10 +139,10 @@ const glossary = defineCollection({
 
 ### 3.7 機械可読な出力
 
-- `/glossary/seed.json`（Astro の静的エンドポイント。検査を通った後でしか出ない）。`pnpm glossary:seed` で `spec/wiki/seed.json` に複製する。差分が安定するよう、時刻は入れず、slug 順に並べる。
+- `/glossary/seed.json`（Astro の静的エンドポイント。検査を通った後でしか出ない）。`pnpm glossary:seed` で `spec/wiki/seed.json` に複製する（S010 で実装。複製が今の原稿の出力と一致することは `pnpm test` が見る）。差分が安定するよう、時刻は入れず、slug 順に並べる。
 - 形: `{ "version": 1, "categories": [{id, ja, en}], "terms": [{slug, ja, en, yomi, aliases, definition, category, chapters, sources}], "relations": [{from, type, to}] }`。`relations` は保存する 5 種だけ。対称の `related` と `alternative` は `from < to` に揃えて 1 行にする。
-- SQLite の案（第 0 章へ提案）: `categories(id, ja, en)`、`terms(slug PK, ja, en, yomi, definition, category, aliases_json, chapters_json, sources_json)`、`relations(from_slug, type, to_slug, PK 3 列)`。逆向きと対称は問い合わせで導く。
-- `/glossary/terms.jsonld`: `DefinedTermSet` 1 つに `hasDefinedTerm` で全語。各語は `"@type": ["DefinedTerm", "skos:Concept"]`、`termCode` に slug、`name` に `ja`（`@language: ja`）と `en`、`alternateName`、`description`、`inDefinedTermSet`、`skos:broader` などの関係。`@id` は `<site>/glossary/<slug>/`（`site` は Astro の設定。未定の間は `http://localhost:4321`）。詳細ページにも同じ 1 語分を `<script type="application/ld+json">` で埋める。
+- SQLite の案（第 0 章へ提案。契約 1.0.1 で、`aliases` を別表にするなど、少し変えて採られた。正は `spec/wiki/schema.sql`）: `categories(id, ja, en)`、`terms(slug PK, ja, en, yomi, definition, category, aliases_json, chapters_json, sources_json)`、`relations(from_slug, type, to_slug, PK 3 列)`。逆向きと対称は問い合わせで導く。
+- `/glossary/terms.jsonld`: `DefinedTermSet` 1 つに `hasDefinedTerm` で全語。各語は `"@type": ["DefinedTerm", "skos:Concept"]`、`termCode` に slug、`name` に `ja`（`@language: ja`）と `en`、`alternateName`、`description`、`inDefinedTermSet`、`skos:broader` などの関係。`@id` は `<site>/glossary/<slug>/`（`site` は Astro の設定。未定の間は `http://localhost:4321`）。詳細ページにも同じ 1 語分を `<script type="application/ld+json">` で埋める。S010 の実装は `@graph` に、集合・分類 11 個（`skos:ConceptScheme`）・語・自前の語彙の宣言（`lwa:`）を並べる形で、5 種の関係の対応づけは [2.4 の解説](../../../content/chapters/02-glossary-ontology/2-4-export.md)にある（詳細ページへの埋め込みは 2.3）。
 
 ### 3.8 Wiki の画面
 
