@@ -1,0 +1,9 @@
+# 用語集 Wiki の実装のメタ情報（形は spec/wiki/README.md の 13）
+id = "wiki-stdlib"
+name = "Python 標準ライブラリ（基準実装）"
+language = "Python"
+framework = "python-stdlib"   # /healthz の framework と #fw-name の文字列。run.py が Hurl の変数 framework に渡す
+kind = "server"               # server | client | static
+start = "python3 -I app.py"   # シェルで実行する。cwd はこのフォルダ。環境変数 PORT・HOST・WIKI_DB・WIKI_SEED を受ける
+level = "L2"                  # 狙うレベル（L0 | L1 | L2）。run.py はここまで当てる
+state = "done"                # planned | wip | done

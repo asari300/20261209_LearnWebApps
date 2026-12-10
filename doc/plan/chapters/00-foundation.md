@@ -183,7 +183,7 @@ ORM のマイグレーションで同じものを作ってよい。契約テス�
 Hurl を採る。1 つの実行ファイルで言語を問わず、HTML を XPath で、JSON を JSONPath で確かめられ、CSRF のトークンを `xpath` で取って `urlEncode` で本文に埋められる。Playwright は JS の実行が要る検査が出たら第 17 章で足す。Schemathesis（OpenAPI からの自動生成）は第 17 章の演習に回す。
 
 - ファイル: `spec/wiki/tests/{l0_health,l1_read,l2_write,l2_errors}.hurl`。変数は `base` と `framework`。
-- `run.py test <dir>`: `<dir>/app.toml` を読み、空きポートと一時ディレクトリの `WIKI_DB` を用意して `start` を新しいプロセスグループで起動し、`/healthz` を 0.5 秒ごとに最大 60 秒待ち、L0 → L1 → L2 の順に `hurl --test --variable base=… --variable framework=…` を回し、最後にプロセスグループごと SIGTERM（5 秒後に SIGKILL）する。結果は `spec/wiki/results/<id>.json`（`{"id","level":"L2","checked_at","hurl":"8.1.0"}`、通った最高のレベル）。
+- `run.py test <dir>`: `<dir>/app.toml` を読み、空きポートと一時ディレクトリの `WIKI_DB` を用意して `start` を新しいプロセスグループで起動し、`/healthz` を 0.5 秒ごとに最大 60 秒待ち、L0 → L1 → L2 の順に `hurl --test --variable base=… --variable framework=…` を回し、最後にプロセスグループごと SIGTERM（5 秒後に SIGKILL）する。結果は `spec/wiki/results/<id>.json`（`{"id","level":"L2","checked_at","hurl":"8.1.0"}`、通った最高のレベル）。**（S005 の状況: 0.4 は達したレベルの表示と終了コードまで。この JSON の書き出しは 0.5 の `index` と一緒に作る。）**
 - `run.py selftest`: Python で検索と関係の導出の規則を `seed.test.json` に当て、Hurl の期待値（件数）と一致するかを確かめる。
 
 ## 5. ポータルへの載せ方
@@ -202,6 +202,7 @@ setup = ""                # 任意。例 "uv sync --locked"
 start = "python3 -I app.py"
 ```
 
+- **S005 で決めた `app.toml` の形は [spec/wiki/README.md](../../../spec/wiki/README.md) の 13 が正（上の例の `title`・`summary`・`tags`・`chapter`・`[run]` は古い案）。**
 - サムネイル: `run.py thumb <dir>` が実装を起動し、`/terms/http` を 1280×800・倍率 0.5 で PNG に撮り、`src/Astro/portal/public/thumbs/<id>.png`（640×400）に置く。コミットする（ポータルのビルドで全実装を起動しないため）。
 - カード: 「基盤と共通お題」（概要「全フレームワークが従う用語集 Wiki の契約と、それを確かめる契約テストの仕組み」、サムネイルは契約の一覧表）と「wiki-stdlib」。
 - 島の案: 実装 × L0〜L2 の達成の表（`apps.json` から。第 1 章が作る）。

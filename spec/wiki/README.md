@@ -4,7 +4,7 @@
 
 - 契約の版は `1.0.0`。`openapi.yaml` の `info.version`、`/healthz` の `contract`、この文書の見出しは同じ値にする（12）。
 - 項目の名前は第 2 章の用語のスキーマに揃えてある（[doc/plan/README.md](../../doc/plan/README.md) の 7.1）。契約に入れるのは `slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`・`relations` だけ。
-- 契約テスト（Hurl）、実行器 `run.py`、基準実装、`app.toml` の形は第 0 章の 0.4 以降で作る。ここでは決めない。
+- 契約テスト（Hurl）は `tests/`、実行器は `run.py`、基準実装は `src/Python/wiki-stdlib/`（第 0 章の 0.4）。実装のメタ情報 `app.toml` の形は 13。
 
 | ファイル | 中身 |
 | --- | --- |
@@ -15,6 +15,8 @@
 | `seed.test.json` | 契約テスト用の固定データ 12 語 |
 | `assets/wiki.css` | 最小の CSS（配色の変数だけ） |
 | `tools/check_spec.py` | 上のデータの整合の検査（`mise run spec:check`） |
+| `tests/*.hurl` | 契約テスト（Hurl）。L0〜L2 の 4 ファイル（13） |
+| `run.py` | 実装を起動して契約テストを当てる実行器。`mise run wiki:test <dir>`（13） |
 
 ## 1. レベル
 
@@ -41,7 +43,7 @@ L3 ログイン、L4 リアルタイム、L5 LLM は、その章のセッショ�
 | `WIKI_DB` | SQLite のファイルのパス。無ければ作り、スキーマ（9）を適用する |
 | `WIKI_SEED` | 初期データ（10）の JSON のパス。DB の `terms` が空のときだけ読む。無ければ空の DB で始める |
 
-- 起動のコマンド（`start`）は**シェルで実行される**。`$PORT` などの環境変数は、シェルが展開する。シェルスクリプトを書いてもよい。`app.toml` の形そのものは 0.4 で決める。
+- 起動のコマンド（`start`）は**シェルで実行される**。`$PORT` などの環境変数は、シェルが展開する。シェルスクリプトを書いてもよい。`start` を書く `app.toml` の形は 13。
 - 起動から 60 秒以内に `GET /healthz` が 200 を返すこと。
 - 外部の CDN に頼らない。画面の CSS は `assets/wiki.css` の写しを各実装が持つ。
 
@@ -251,6 +253,63 @@ Content-Type: application/problem+json
 - 契約を変えるときは、同じコミットで `openapi.yaml` の `info.version`（`Health` の `contract` の値も）とこの文書の見出しを上げ、`seed.test.json` などへの影響を直す。全実装の契約テストをやり直す。
 - `spec/wiki/` を変えるセッションは同時に 1 つだけ。順番はスーパーバイザーが決める。
 
+## 13. 実装のフォルダと契約テスト
+
+各実装は自分のフォルダ（例 `src/Python/wiki-stdlib/`）に `app.toml` を置く。アプリのメタ情報の唯一の出どころで、`run.py` と、あとのポータルのビルド（0.5）が読む。この節は文書の追記で、契約の動き（URL・状態コード・検証）は変えない（版は 1.0.0 のまま）。
+
+### 13.1 `app.toml`
+
+TOML。0.4 では次の 9 個だけ。0.5 以降で他の章が鍵を足してよい（7.2 の要望の表）。`run.py` は知らない鍵を読み飛ばす。
+
+| 鍵 | 必須 | 意味 |
+| --- | --- | --- |
+| `id` | ○ | 実装の ID。フォルダ名と同じにする（例 `wiki-stdlib`） |
+| `name` | ○ | 表示名 |
+| `language` | ○ | 言語（例 `Python`） |
+| `framework` | ○ | `/healthz` の `framework` と `#fw-name` と同じ文字列。契約テストの変数 `framework` になる |
+| `kind` | ○ | `server`・`client`・`static`。契約テストの対象は `server` だけ |
+| `start` | ○ | 起動のコマンド。シェルで実行し、cwd は `app.toml` のあるフォルダ。環境変数は 2 |
+| `build` | 任意 | 起動の前に 1 度だけ、同じシェル・cwd で実行するコマンド。失敗したら契約テストは落ちる。起動待ちの 60 秒には含めない |
+| `level` | 任意 | 狙うレベル（`L0`・`L1`・`L2`）。省略は `L2`。`run.py` はここまで当てる |
+| `state` | ○ | `planned`・`wip`・`done`。`run.py` は見ない（ポータルが使う） |
+
+```toml
+id = "wiki-stdlib"
+name = "Python 標準ライブラリ（基準実装）"
+language = "Python"
+framework = "python-stdlib"
+kind = "server"
+start = "python3 -I app.py"
+level = "L2"
+state = "done"
+```
+
+### 13.2 `run.py`
+
+標準ライブラリだけの Python（3.11 以降）。`python3 -I spec/wiki/run.py …` か `mise run wiki:test <dir>`。
+
+| 命令 | 動き |
+| --- | --- |
+| `test <dir>` | `<dir>/app.toml` を読む。空きポートと一時ディレクトリの `WIKI_DB`（毎回新しい DB）を用意し、`WIKI_SEED` に `seed.test.json` を渡す。`build` があれば実行し、`start` をシェルで新しいプロセスグループとして起動する。`/healthz` を 0.5 秒ごとに最大 60 秒待つ。L0 → L1 → L2 の順に（`level` まで）`hurl --test` を当て、落ちたらそこで止める。最後にプロセスグループごと SIGTERM し、5 秒待って残っていれば SIGKILL する。達したレベルを `<id>: reached L2 (target L2)` の形で出す |
+| `selftest` | Python で書いた検索と関係の導出のモデルを `seed.test.json` に当て、`tests/l1_read.hurl` の期待値（検索の件数と並び、関係の件数と slug）と照合する。契約テストの期待値の書き間違いを、実装なしで見つける |
+
+終了コード: 0 は狙うレベルまで通った。1 は落ちた（起動しない、60 秒で `/healthz` が返らない、Hurl が落ちた、`build` が失敗）。2 は使い方か `app.toml` の誤り、`hurl` が無い、`kind` が `server` でない。サーバの出力は一時ファイルに取り、落ちたときだけ末尾を出す。
+
+### 13.3 契約テスト（`tests/`）
+
+| ファイル | 中身 |
+| --- | --- |
+| `l0_health.hurl` | `/healthz` の 3 項目、`/` の必須要素、`#fw-name` |
+| `l1_read.hurl` | 一覧（件数・並び・`limit`・`offset`）、検索、詳細の 8 個の鍵と逆向きの導出、`aliases` の昇順、404、HTML の一覧と詳細 |
+| `l2_write.hurl` | JSON の作成・置き換え・削除、対称関係の置き換え、HTML のフォーム（作成・編集・削除）、エスケープ、ページ送り |
+| `l2_errors.hurl` | JSON の 400・404・409・415・422（項目とコードごと）、HTML の 403・404・422 |
+
+- 変数は `base`（`http://127.0.0.1:<port>`）と `framework`。
+- 前提は、`seed.test.json` の 12 語だけが入った新しい DB。L1 は読むだけ。L2 は作った語（`x-` と `zz-` で始まる slug）を自分で消し、seed の語は変えない（`l2_errors.hurl` の終わりで、語が 12 語のまま変わっていないことを確かめる）。
+- CSRF のトークンの名前は実装によるので、`xpath "string(//input[@data-csrf]/@name)"` で取り出して `[Form]` に使う。作成と更新の成功の `Location` は、相対でも絶対でも通す（RFC 9110 が許す）。
+- Hurl の癖: `[Form]` の値は `#` から先がコメントになる。配列は直接比べられないので `[i].slug` を 1 つずつ書く（`run.py selftest` はこの書き方を読む）。単一の一致のフィルタ式（`$.errors[?(...)]`）は `exists` で確かめる。
+- Hurl は `mise.toml` で 8.1.0 に固定している。配布のバイナリは `libxml2.so.2` を要する。Ubuntu 26.04 のように `libxml2.so.16` しか無い環境では動かないので、その環境の人が自分で用意する（CI の ubuntu-24.04 は動く）。
+
 ## English summary
 
-`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.0.0). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format, and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Contract tests (Hurl) and the reference implementation come in a later session.
+`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.0.0). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format, and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Section 13 defines the per-implementation `app.toml`, the runner `run.py` (`test <dir>` starts an implementation on a free port with a fresh SQLite file and runs the Hurl tests in `tests/` level by level; `selftest` checks the expected values in the tests against a small Python model), and the contract tests themselves. The reference implementation is `src/Python/wiki-stdlib/` (standard library only).
