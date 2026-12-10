@@ -24,8 +24,10 @@ log/local/ から worktree の log/sessions/ にコピーし、`--check` で取�
   - git の名前を伏せ字にする
   - 追加の語のファイル（redact-terms.txt）を読む。置き場は CLAUDE_PROJECT_DIR（あれば）か、このリポジトリの log/local/
   - サブエージェントの会話も保存する
-  - CI（環境変数 CI）では、ホームディレクトリ名とログイン名を取りこぼしの検査に使わない
-    （GitHub Actions の runner は "runner" で、「test runner」のような普通の語に当たるため）
+  - "runner" はローカルの名前として扱わない
+    （GitHub Actions の runner はログイン名もホームのディレクトリ名も "runner" で、「test runner」のような普通の語に当たるため）
+  - サブエージェントの整形版は、元の会話・redact-terms.txt・このスクリプトのどれよりも新しいときだけ飛ばす
+    （追加の語や規則を直したあとは、伏せ字をかけ直す）
   - 取りこぼしの表示で、ローカルの名前と追加の語は中身を出さない（CI のログに残さないため）
 
 フックとして呼ばれたときは、失敗しても黙って終了する（終了コードは常に0）。
@@ -60,19 +62,17 @@ MAX_TOOL_INPUT_CHARS = 600
 def _local_names() -> set[str]:
     """伏せ字にするローカルの名前。ホームディレクトリ名・ログイン名・Windows のプロファイル名・git の名前。
 
-    CI（環境変数 CI）では、ホームディレクトリ名とログイン名（"runner"）を含めない。
-    記録を作った手元の名前ではなく、普通の語に当たって誤検出になるため。
+    "root"・"user"・"runner" は含めない。普通の語に当たって誤検出になるため
+    （GitHub Actions の runner は、ログイン名もホームのディレクトリ名も "runner"）。
     """
-    names: set[str] = set()
-    if not os.environ.get("CI"):
-        names.add(Path.home().name)
-        try:
-            names.add(getpass.getuser())
-        except Exception:                        # noqa: BLE001
-            pass
+    names = {Path.home().name}
+    try:
+        names.add(getpass.getuser())
+    except Exception:                            # noqa: BLE001
+        pass
     names |= _windows_profiles()
     names.add(_git_user_name())
-    return {n for n in names if n and len(n) >= 3 and n not in {"root", "user"}}
+    return {n for n in names if n and len(n) >= 3 and n not in {"root", "user", "runner"}}
 
 
 @functools.cache
@@ -86,15 +86,18 @@ def _git_user_name() -> str:
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
+def _terms_path() -> Path:
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or ROOT) / "log" / "local" / "redact-terms.txt"
+
+
 def _extra_terms() -> set[str]:
     """手元だけの追加の語。`log/local/redact-terms.txt`（CLAUDE_PROJECT_DIR があればそちら）から読む。
 
     1 行に 1 語。空行と `#` で始まる行、3 字未満の語は無視する。ファイルが無ければ空。
     機械からは求められない個人の名前（ツール結果に出たもの）を消すのに使う。
     """
-    path = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ROOT) / "log" / "local" / "redact-terms.txt"
     try:
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        lines = _terms_path().read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
         return set()
     terms = {ln.strip() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")}
@@ -388,17 +391,20 @@ def read_meta(path: Path) -> dict:
 def save_subagents(src: Path, session_id: str, name: str, out_dir: Path) -> list[Path]:
     """<transcript の stem>/subagents/agent-<id>.jsonl を、本体と同じ整形・伏せ字で保存する。
 
-    すでに整形版と生ログがあり、整形版が元より新しいものは飛ばす（フックを遅くしないため）。
+    すでに整形版と生ログがあり、整形版が元の会話・redact-terms.txt（あれば）・このスクリプトのどれよりも
+    新しいものは飛ばす（フックを遅くしないため）。追加の語や規則を直したあとは、かけ直す。
     1 つが失敗しても、残りは続ける。書いた整形版のパスを返す。
     """
     written = []
+    rules = [p.stat().st_mtime for p in (_terms_path(), Path(__file__)) if p.exists()]   # 伏せ字の規則の更新時刻
     for sub in sorted((src.parent / src.stem / "subagents").glob("agent-*.jsonl")):
         try:
             agent_id = sub.stem[len("agent-"):]
             sub_name = f"{name}-agent-{agent_id}"
             md = out_dir / f"{sub_name}.md"
             if (md.exists() and (out_dir / "raw" / f"{sub_name}.jsonl.gz").exists()
-                    and md.stat().st_mtime >= sub.stat().st_mtime):
+                    and md.stat().st_mtime >= sub.stat().st_mtime
+                    and all(md.stat().st_mtime > t for t in rules)):
                 continue
             agent = {**read_meta(sub.with_name(f"agent-{agent_id}.meta.json")), "id": agent_id}
             written.append(write_log(sub, out_dir, sub_name, read_records(sub), session_id, agent))

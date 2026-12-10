@@ -186,16 +186,27 @@ class GitName(unittest.TestCase):
         with mock.patch.object(sl, "_git_user_name", return_value=""):
             self.assertNotIn("", sl._local_names())
 
-    def test_ci_does_not_use_home_and_login_names(self):
-        # CI の runner の名前（"runner"）は「test runner」のような普通の語に当たる
-        with mock.patch.object(sl.Path, "home", return_value=Path(FAKE_HOME)), \
-                mock.patch.object(sl.getpass, "getuser", return_value="fakelogin"), \
-                mock.patch.object(sl, "_windows_profiles", return_value=set()), \
-                mock.patch.object(sl, "_git_user_name", return_value=GIT_NAME):
-            with mock.patch.dict(os.environ, {"CI": ""}):
-                self.assertTrue({"fakehomeuser", "fakelogin", GIT_NAME} <= sl._local_names())
-            with mock.patch.dict(os.environ, {"CI": "true"}):
+    def test_generic_names_are_not_local_names(self):
+        # GitHub Actions の runner は、ログイン名もホームのディレクトリ名も "runner"。「test runner」に当たらないようにする。
+        # 環境変数（CI）には左右されない
+        for env in ({"CI": ""}, {"CI": "true"}):
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(sl.Path, "home", return_value=Path("/home/runner")), \
+                    mock.patch.object(sl.getpass, "getuser", return_value="root"), \
+                    mock.patch.object(sl, "_windows_profiles", return_value=set()), \
+                    mock.patch.object(sl, "_git_user_name", return_value=GIT_NAME):
                 self.assertEqual(sl._local_names(), {GIT_NAME})
+                self.assertEqual(redact("a test runner"), "a test runner")
+                self.assertFalse(leftovers("a test runner"))
+
+    def test_home_and_login_names_are_local_names_whatever_ci_says(self):
+        for env in ({"CI": ""}, {"CI": "true"}):
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(sl.Path, "home", return_value=Path(FAKE_HOME)), \
+                    mock.patch.object(sl.getpass, "getuser", return_value="fakelogin"), \
+                    mock.patch.object(sl, "_windows_profiles", return_value=set()), \
+                    mock.patch.object(sl, "_git_user_name", return_value=GIT_NAME):
+                self.assertEqual(sl._local_names(), {"fakehomeuser", "fakelogin", GIT_NAME})
 
 
 class ExtraTerms(unittest.TestCase):
@@ -358,6 +369,30 @@ class Subagents(unittest.TestCase):
         raw.unlink()                                               # 生ログが無ければ書き直す
         self.run_save(main)
         self.assertTrue(raw.exists())
+        self.assertIn("サブエージェント記録", md.read_text(encoding="utf-8"))
+
+    def test_newer_terms_file_or_script_rebuilds_up_to_date_files(self):
+        main = make_project(self.base, agents={"a1": {"description": "d", "model": "m", "effort": "e"}})
+        md = self.out / "2026-01-02-sid-agent-a1.md"
+        terms = Path(self._tmp.name) / "log" / "local" / "redact-terms.txt"
+        terms.parent.mkdir(parents=True)
+        old = time.time() - 100
+        os.utime(self.base / "sid" / "subagents" / "agent-a1.jsonl", (old, old))
+        terms.write_text("zzzzz\n", encoding="utf-8")
+        os.utime(terms, (old, old))
+        self.run_save(main)
+        md.write_text("MARK", encoding="utf-8")                   # 元・語のファイルより新しい: 飛ばされる
+        self.run_save(main)
+        self.assertEqual(md.read_text(encoding="utf-8"), "MARK")
+        terms.write_text("zzzzz\nwumpleton\n", encoding="utf-8")   # 語を足した: 作り直される
+        self.run_save(main)
+        self.assertIn("サブエージェント記録", md.read_text(encoding="utf-8"))
+        md.write_text("MARK", encoding="utf-8")
+        with mock.patch.object(sl, "__file__", str(terms.with_name("script.py"))):   # スクリプトが md より新しい
+            Path(sl.__file__).write_text("", encoding="utf-8")
+            new = time.time() + 100
+            os.utime(sl.__file__, (new, new))
+            self.run_save(main)
         self.assertIn("サブエージェント記録", md.read_text(encoding="utf-8"))
 
     def test_one_broken_agent_does_not_stop_the_others_or_the_main(self):

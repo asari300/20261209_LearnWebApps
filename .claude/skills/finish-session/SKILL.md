@@ -78,12 +78,9 @@ cd "$MAIN/.git-worktree/${BRANCH#feature/}"
 # 1. 保存し直す（最後の行に、本体の記録のパスが出る）
 MD=$(CLAUDE_PROJECT_DIR="$MAIN" python3 .claude/hooks/save_session_log.py --latest --match "$BRANCH" --out "$MAIN/log/local" | tail -n 1)
 
-# 2. 本体の記録と、まだ log/sessions/ に無いサブエージェントの記録を写す（サブエージェントの記録は「本体の記録の名前 + -agent-<id>.md」）
+# 2. 本体の記録と、サブエージェントの記録（本体の記録の名前 + -agent-<id>.md）をすべて上書きで写す
 mkdir -p log/sessions
-cp "$MD" log/sessions/
-for f in "${MD%.md}"-agent-*.md; do
-  [ -e "$f" ] && { [ -e "log/sessions/$(basename "$f")" ] || cp "$f" log/sessions/; }
-done
+cp "$MD" "${MD%.md}"-agent-*.md log/sessions/
 
 # 3. 伏せ字の取りこぼしが 0 件か（CLAUDE_PROJECT_DIR を付けて、手元の追加の語 redact-terms.txt も見る）
 CLAUDE_PROJECT_DIR="$MAIN" python3 .claude/hooks/save_session_log.py --check log/sessions/*.md
@@ -98,7 +95,7 @@ git commit -m "S<NNN>: セッション記録を保存" -m "<Co-Authored-By の�
 - `--check` が 1 件でも出たら、コミットしない。スクリプトの規則か `redact-terms.txt` を直し、1 からやり直す。記録を手で直さない。`--check` の表示はローカルの名前と追加の語の中身を出さない。
 - `LEAK` は 3 の定義。別のシェルなら、3 の 1 行を再度実行する。
 - 写すのは `log/local/` の整形版（`*.md`）だけ。`log/local/raw/` の生ログは絶対にコミットしない（`git status` に出たら止める）。
-- 2 で、すでに `log/sessions/` にある本体の記録は上書きする（同じセッションの新しい写し）。サブエージェントの記録は、すでにあれば写さない（終わった会話は変わらない）。
+- 2 は毎回すべて上書きで写す。中身が同じなら git の差分は出ない。伏せ字の規則や `redact-terms.txt` を直したあと、終わったサブエージェントに追加で頼んで会話が延びたあとも、古い記録が残らない。サブエージェントの記録は、規則・語・元の会話のどれかが新しくなったときに保存し直される。
 - この記録は保存した時点までの写し。これ以降のやり取りは、次のセッションの保存で入る。
 - 同じセッションの記録を別のブランチが先にマージしていて、マージで衝突したら、新しい写し（この feature ブランチ側）を採る。
 
