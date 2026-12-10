@@ -4,6 +4,7 @@
 2. 参照が閉じている（関係の先が語の中にある、分類が 11 個のどれか、対称の関係は from < to）
 3. 分類の 11 個が、schema.sql・seed.schema.json・openapi.yaml で同じ
 4. schema.sql が SQLite で通り、seed.test.json を読み込んで外部キーの違反が 0 件
+5. 実装のフォルダ（src/*/*/）にある schema.sql・wiki.css の写しが、正（spec/wiki/）と同じ内容
 """
 
 import json
@@ -74,6 +75,11 @@ def main() -> list[str]:
         errors.append(f"SQLite への読み込みに失敗: {e}")
     if violations:
         errors.append(f"外部キーの違反 {len(violations)} 件")
+    # 写しの取り忘れを見つける。実装のフォルダの名前は、正の名前（schema.sql、assets/wiki.css）の末尾と同じ
+    for src in (WIKI / "schema.sql", WIKI / "assets" / "wiki.css"):
+        for copy in sorted((WIKI.parent.parent / "src").glob(f"*/*/{src.name}")):
+            if copy.read_bytes() != src.read_bytes():
+                errors.append(f"{copy.relative_to(WIKI.parent.parent)}: {src.relative_to(WIKI.parent.parent)} の写しと違う")
     print(f"terms={len(seed['terms'])} relations={len(seed['relations'])} fk_violations={len(violations)}")
     return errors
 

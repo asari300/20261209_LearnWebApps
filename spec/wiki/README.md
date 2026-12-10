@@ -1,8 +1,8 @@
-# 用語集 Wiki の契約（契約の版 1.0.0）
+# 用語集 Wiki の契約（契約の版 1.0.1）
 
 全フレームワークの実装（20 個以上）が従う、用語集 Wiki の契約の正典。ここに無いことは、実装が自由に決めてよい。
 
-- 契約の版は `1.0.0`。`openapi.yaml` の `info.version`、`/healthz` の `contract`、この文書の見出しは同じ値にする（12）。
+- 契約の版は `1.0.1`。`openapi.yaml` の `info.version`、`/healthz` の `contract`、この文書の見出しは同じ値にする（12）。
 - 項目の名前は第 2 章の用語のスキーマに揃えてある（[doc/plan/README.md](../../doc/plan/README.md) の 7.1）。契約に入れるのは `slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`・`relations` だけ。
 - 契約テスト（Hurl）は `tests/`、実行器は `run.py`、基準実装は `src/Python/wiki-stdlib/`（第 0 章の 0.4）。実装のメタ情報 `app.toml` の形は 13。
 
@@ -51,7 +51,7 @@ L3 ログイン、L4 リアルタイム、L5 LLM は、その章のセッショ�
 
 | レベル | HTML | JSON |
 | --- | --- | --- |
-| L0 | `GET /`（フレームワーク名、検索窓、`/terms` へのリンク） | `GET /healthz` → 200 `{"status":"ok","framework":"<名前>","contract":"1.0.0"}` |
+| L0 | `GET /`（フレームワーク名、検索窓、`/terms` へのリンク、`#new-link`） | `GET /healthz` → 200 `{"status":"ok","framework":"<名前>","contract":"1.0.1"}` |
 | L1 | `GET /terms?q=&page=`（20 件ずつ）、`GET /terms/{slug}` | `GET /api/terms?q=&limit=&offset=`、`GET /api/terms/{slug}` |
 | L2 | `GET /terms/new`、`POST /terms`、`GET /terms/{slug}/edit`、`POST /terms/{slug}`、`POST /terms/{slug}/delete` | `POST /api/terms` → 201 と `Location`、`PUT /api/terms/{slug}` → 200（全置換）、`DELETE /api/terms/{slug}` → 204 |
 
@@ -96,6 +96,8 @@ JSON の用語（`GET /api/terms/{slug}`、作成と置き換えの応答）。
 | `category` | 分類。11 個のどれか（下） |
 | `relations` | 関係（4.1） |
 
+- 応答の用語は、上の 8 項目だけを持つ（余計な項目を出さない）。`relations` は 4.1 の 8 個の鍵だけ。一覧の `items` は 6 項目だけ（5）、`/healthz` は 3 項目だけ。契約テストは項目の数を見る。
+
 分類（11 個で固定）: `protocol`（プロトコルと通信）、`rendering`（ブラウザと描画）、`data-api`（データと API）、`framework`（言語とフレームワーク）、`security`（セキュリティと認証）、`ui-ux`（UI/UX とアクセシビリティ）、`dev-process`（開発の流れとテスト）、`infrastructure`（サーバ・コンテナ・クラウド）、`hardware`（ハードウェア）、`ai`（LLM とエージェント）、`semantics`（意味とオントロジー）。
 
 ### 4.1 関係
@@ -133,7 +135,7 @@ JSON の用語（`GET /api/terms/{slug}`、作成と置き換えの応答）。
 | 状態 | 意味 |
 | --- | --- |
 | 200 | 読めた、置き換えた（本文は用語） |
-| 201 | 作った（`Location: /api/terms/{slug}`、本文は用語） |
+| 201 | 作った（`Location` は `/api/terms/{slug}`、本文は用語） |
 | 204 | 消した |
 | 400 | 本文が JSON として読めない、または JSON のオブジェクトでない |
 | 404 | その `slug` の用語が無い（PUT・DELETE・GET） |
@@ -142,8 +144,10 @@ JSON の用語（`GET /api/terms/{slug}`、作成と置き換えの応答）。
 | 422 | 入力の検証の失敗（7）。`limit`・`offset` の範囲外 |
 
 - エラーの本文は RFC 9457（`Content-Type: application/problem+json`）。`{"type":"about:blank","title":…,"status":…}`。`errors`（`[{"field","code"}]`）は 409 と 422 だけ必須。`title` と `detail` の文言は実装が決める。
+- 成功の `Location`（JSON の 201、HTML の 303）は、相対（`/api/terms/{slug}`）でも絶対（`http://host/api/terms/{slug}`）でもよい（RFC 9110）。契約テストは、どちらでも通る形で、パスの部分だけを見る。
 - `POST /api/terms` と `PUT /api/terms/{slug}` は、`Content-Type: application/json` 以外を 415 にする。L2 の API はログインが無く、これを CSRF の守りとする（HTML のフォームからは JSON を送れない）。
 - 作成のあと `slug` は変えられない。PUT の本文の `slug` は無視する（`slug` が無くてもよい）。未知のフィールドは無視する。
+- PUT は全置換。本文に `aliases` や `relations`（またはその中の鍵）が無ければ、空に置き換える（今の値を残さない）。HTML の更新フォームも同じで、空の入力は空にする。
 - 複数の失敗が重なるときの優先は、404 → 415 → 400 → 422 → 409。409 は、ほかの違反が無いときだけ返す。
 
 要求の例（`POST /api/terms`）と応答は、4 の例と `openapi.yaml` の `example` を見る。
@@ -168,12 +172,13 @@ Content-Type: application/problem+json
 | 422 | 入力の検証の失敗。入力を残したフォームを再表示する |
 
 - 書き込みのフォームは `application/x-www-form-urlencoded`。優先は 403 → 404 → 422。
+- CSRF のトークンは、フォームを取った同じクライアント（Cookie を保つ）が送り返す。あるページで取ったトークンは、同じクライアントの別のフォームの POST にも、何度でも使える（1 回で使い捨てにしない。ページごとに別のトークンにしない）。契約テストは、トークンを 1 度取って、続く POST にそのまま使う。
 - HTML で `slug` が既にあるときは、409 ではなく **422**（`duplicate`）でフォームを再表示する。
 - 作成のフォームだけが `slug` の入力を持つ。編集のフォームは `slug` を表示するだけで、入力を持たない（`POST /terms/{slug}` は本文の `slug` を無視する）。
 
 ## 7. 入力の検証
 
-実装が行うのは、必須かどうかと長さ、型、形、参照の存在だけ。**第 2 章の書き方の規則（定義の文字数の下限、「。」で終わる、`yomi` の文字の種類など）は契約に持ち込まない。** 長さは Unicode のコードポイントで数える。前後の空白は削らない（保存もそのまま）。
+実装が行うのは、必須かどうかと長さ、型、形、参照の存在だけ。**第 2 章の書き方の規則（定義の文字数の下限、「。」で終わる、`yomi` の文字の種類など）は契約に持ち込まない。** 長さは Unicode のコードポイントで数える。前後の空白は削らない（保存もそのまま）。「空白だけ」の判定は、ASCII の空白（半角の空白・タブ・改行）を必ず含む。全角の空白（U+3000）などそれ以外の Unicode の空白を含めるかは、実装の言語の標準の trim に任せる（基準実装は Python の `str.strip()` で、Unicode の空白も含む）。契約テストが見ているのは、半角の空白だけの値だけ。
 
 | 項目 | 規則 | コード |
 | --- | --- | --- |
@@ -186,11 +191,14 @@ Content-Type: application/problem+json
 | `category` | 必須。11 個のどれか | `required`・`invalid_type`・`invalid_value` |
 | `relations` | 省略は空。5 個の鍵のそれぞれが slug の配列で、すべて既にある slug。自分自身は不可。同じ slug の重複は 1 つにまとめる | `invalid_type`・`unknown_term`・`self_reference` |
 
-- `required`: 項目が無い、`null`、または（文字列で）空白だけ。型が違えば `invalid_type`。
+- `required`: 項目が無い、`null`、または（文字列で）空白だけ（`slug` と `category` も同じ）。型が違えば `invalid_type`。
+- 任意の項目（`aliases`、`relations`、`relations` の中の各鍵）の `null` は、省略と同じ（空として扱う。エラーにしない）。
 - `errors[].field` の道筋は、`slug`、`aliases`、`aliases[1]`、`relations`、`relations.broader`、`relations.broader[0]`。HTML でも同じ文字列を使う。
 - 範囲外の `limit`・`offset` は `field` が `limit`・`offset`、`code` が `out_of_range`（整数でなければ `invalid_type`）。
 - 同じ項目の違反は 1 つ以上出す。契約テストは、違反が 1 つだけの入力で確かめる。
 - HTML のフォームは、同じ名前の入力（`slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`）に加えて、関係の 5 つ（`broader`・`related`・`requires`・`alternative`・`implements`）を持つ。`aliases` と関係の 5 つは、**カンマ区切りの 1 行**の入力にする。送られた値は `,` で分け、各要素の前後の空白（ASCII）を削り、空の要素は捨てる。`category` は `<select>`（値は分類の `id`）。
+- 編集のフォームは、今の値を入力欄に入れて出す。`aliases` と関係の 5 つは、昇順の slug や別名を**カンマ区切りの 1 行**にした文字列（`,` の後の空白の有無は自由）。契約テストは、入力欄の値に各要素が含まれること（`contains`）だけを見る。
+- 検証に失敗して出し直すフォームは、送られた文字列をそのまま入力欄に戻す（整形しない。`aliases` に `a, b` を送れば `a, b` が戻る）。`<textarea name="definition">` の中身も送られた値そのまま。
 
 ## 8. 画面の要素
 
@@ -199,12 +207,15 @@ Content-Type: application/problem+json
 | 画面 | 必須の要素 |
 | --- | --- |
 | 全ページ | `<html lang="ja">`、`<footer>` の中の `<span id="fw-name">`（`/healthz` の `framework` と同じ文字列）、外部 CDN なし |
-| `/`・一覧 | `<form id="search" method="get" action="/terms">` の `<input type="search" name="q">`、`<ul id="term-list">` の `<li><a href="/terms/{slug}">`、`<p id="total">` に件数の数字、`<a id="new-link" href="/terms/new">`、前後のページの `<a rel="prev">`・`<a rel="next">` |
+| `/`（L0） | `<form id="search" method="get" action="/terms">` の `<input type="search" name="q">`、`/terms` へのリンク（`<a href="/terms">`）、`<a id="new-link" href="/terms/new">`。**これだけ**（L0 は DB を要らない。`#term-list`・`#total`・前後のリンクは出さなくてよい） |
+| 一覧 `/terms`（L1） | `/` と同じ検索窓（`#search`）と `#new-link` に加えて、`<ul id="term-list">` の `<li><a href="/terms/{slug}">`（0 件でも `<ul>` を出す）、`<p id="total">` に件数、前後のページの `<a rel="prev">`・`<a rel="next">`（ページが無ければ出さない） |
 | 詳細 | `<h1 id="term-ja">`、`<p id="term-en">`、`<p id="term-yomi">`、`<p id="term-category">`（分類の `id`）、`<p id="term-definition">`、`<ul id="term-aliases">`（空でも出す）、関係ごとに `<ul data-rel="broader">` など 8 個（4.1 の鍵。空でも出す。中は `<li><a href="/terms/{slug}">`）、`<a id="edit-link" href="/terms/{slug}/edit">` |
 | フォーム | `<form id="term-form" method="post">`、7 の入力、CSRF のトークンは `<input type="hidden" data-csrf name="…" value="…">`（名前はフレームワークのままでよい） |
 | 検証の失敗 | `<ul id="errors">` の `<li data-field="slug" data-code="invalid_format">`。入力した値をフォームに残す |
 | 削除 | 詳細の `<form id="delete-form" method="post" action="/terms/{slug}/delete">`（CSRF のトークンつき） |
 
+- `<p id="total">` は、`limit`・`offset` を掛ける前の一致数の数字を含めばよい（周りの文言は自由。例 `12`、`全 12 件`）。数字は前後が数字でない並びとして現れること（`12` に `112` を含めない）。
+- `#term-ja` と `#term-definition` の中身は、値をエスケープしただけにする（前後に空白や改行を足さない。契約テストが、空白を削らずに比べる）。ほかの `#term-*` は、前後の空白を削って比べる。
 - 値は HTML でエスケープして出す（Markdown や HTML として解釈しない）。
 - 最小の CSS は `assets/wiki.css`（配色の変数 `--bg`・`--fg`・`--accent`・`--err` だけ）。各実装が写して持つ。正は、あとで第 15 章に移る。
 
@@ -239,6 +250,7 @@ Content-Type: application/problem+json
 - 関係の先が 12 語の中にある。自分自身を指さない。対称の関係は `from < to`。分類が 11 個のどれか。
 - 分類の 11 個が、`schema.sql`・`seed.schema.json`・`openapi.yaml` で同じ。
 - `schema.sql` が SQLite で通り、`seed.test.json` を入れて外部キーの違反が 0 件。
+- `assets/wiki.css` と `schema.sql` の写しが、`src/*/*/` の下に同名のファイルがあれば、正と同じ内容（実装のフォルダの写しの取り忘れを見つける）。
 
 ## 12. 契約の版
 
@@ -253,9 +265,14 @@ Content-Type: application/problem+json
 - 契約を変えるときは、同じコミットで `openapi.yaml` の `info.version`（`Health` の `contract` の値も）とこの文書の見出しを上げ、`seed.test.json` などへの影響を直す。全実装の契約テストをやり直す。
 - `spec/wiki/` を変えるセッションは同時に 1 つだけ。順番はスーパーバイザーが決める。
 
+履歴:
+
+- 1.0.0: 最初の版（S004）。
+- 1.0.1: 曖昧だった点を文面で確定（S007。動きは変えない）。`/` と一覧の必須要素の分離、「空白だけ」の範囲、任意の項目の `null`、PUT の全置換、`Location`、`#total`、フォームの初期値と再表示、CSRF のトークンの使い回し、応答の項目の数。
+
 ## 13. 実装のフォルダと契約テスト
 
-各実装は自分のフォルダ（例 `src/Python/wiki-stdlib/`）に `app.toml` を置く。アプリのメタ情報の唯一の出どころで、`run.py` と、あとのポータルのビルド（0.5）が読む。この節は文書の追記で、契約の動き（URL・状態コード・検証）は変えない（版は 1.0.0 のまま）。
+各実装は自分のフォルダ（例 `src/Python/wiki-stdlib/`）に `app.toml` を置く。アプリのメタ情報の唯一の出どころで、`run.py` と、あとのポータルのビルド（0.5）が読む。この節は文書の追記で、契約の動き（URL・状態コード・検証）は変えない（版は上げない）。
 
 ### 13.1 `app.toml`
 
@@ -312,4 +329,4 @@ state = "done"
 
 ## English summary
 
-`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.0.0). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format, and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Section 13 defines the per-implementation `app.toml`, the runner `run.py` (`test <dir>` starts an implementation on a free port with a fresh SQLite file and runs the Hurl tests in `tests/` level by level; `selftest` checks the expected values in the tests against a small Python model), and the contract tests themselves. The reference implementation is `src/Python/wiki-stdlib/` (standard library only).
+`spec/wiki/` is the contract that every implementation of the LearnWebApps glossary wiki follows (version 1.0.1). A term has `slug`, `ja`, `en`, `yomi`, `aliases`, `definition`, `category` (one of 11 fixed ids) and `relations` (five stored kinds: `broader`, `related`, `requires`, `alternative`, `implements`; the inverse kinds `narrower`, `required_by` and `implemented_by` are derived in responses). The contract defines startup (`PORT`, optional `HOST`, `WIKI_DB`, `WIKI_SEED`; the start command runs in a shell), the HTML and JSON URLs for levels L0 to L2, search and ordering, status codes (RFC 9457 problem details for JSON errors), input validation (required and length only), the XPath hooks the contract tests look for, a STRICT SQLite schema, the seed format, and the versioning rule. `openapi.yaml` is OpenAPI 3.2.0 and is checked with `redocly lint`; `tools/check_spec.py` checks the fixture data. Section 13 defines the per-implementation `app.toml`, the runner `run.py` (`test <dir>` starts an implementation on a free port with a fresh SQLite file and runs the Hurl tests in `tests/` level by level; `selftest` checks the expected values in the tests against a small Python model), and the contract tests themselves. The reference implementation is `src/Python/wiki-stdlib/` (standard library only).

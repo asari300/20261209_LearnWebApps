@@ -1,4 +1,4 @@
-"""用語集 Wiki の基準実装（契約 1.0.0）。Python の標準ライブラリだけ。
+"""用語集 Wiki の基準実装（契約 1.0.1）。Python の標準ライブラリだけ。
 
 wsgiref の上に、WSGI のアプリを 1 つ書いた。読む順番は、上から（設定 → DB → 検証 → リクエストとレスポンス → JSON → HTML → 経路）。
 起動: PORT=8000 WIKI_DB=wiki.db WIKI_SEED=seed.json python3 -I app.py
@@ -20,7 +20,7 @@ from wsgiref.simple_server import make_server
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRAMEWORK = "python-stdlib"  # /healthz の framework と #fw-name。app.toml の framework と同じ
-CONTRACT = "1.0.0"
+CONTRACT = "1.0.1"
 DB_PATH = os.environ.get("WIKI_DB", "wiki.db")
 PAGE_SIZE = 20
 MAX_BODY = 1_000_000
