@@ -1,0 +1,9 @@
+{
+  // .gitignore に載せたもの（.venv、node_modules など）は検査しない
+  "gitignore": true,
+  // 行の長さ（MD013）だけを外す。日本語の文書は 1 行で書く
+  "config": {
+    "default": true,
+    "MD013": false
+  }
+}

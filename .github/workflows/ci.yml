@@ -1,0 +1,23 @@
+# LearnWebApps の CI。ツールの版は mise.toml / mise.lock、Python の依存は uv.lock で固定する。
+# main への push と手動起動で、`mise run check` を回す。差分だけを検査する仕組みは、実装が増えてから足す。
+name: ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # mise の shim が、指定していないツールを実行時に自動で入れないようにする
+  MISE_AUTO_INSTALL: "false"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: mise run check
