@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "categories": [
+    {"id": "protocol", "ja": "プロトコルと通信", "en": "Protocols and Communication"},
+    {"id": "rendering", "ja": "ブラウザと描画", "en": "Browsers and Rendering"},
+    {"id": "data-api", "ja": "データと API", "en": "Data and APIs"},
+    {"id": "framework", "ja": "言語とフレームワーク", "en": "Languages and Frameworks"},
+    {"id": "security", "ja": "セキュリティと認証", "en": "Security and Authentication"},
+    {"id": "ui-ux", "ja": "UI/UX とアクセシビリティ", "en": "UI/UX and Accessibility"},
+    {"id": "dev-process", "ja": "開発の流れとテスト", "en": "Development Process and Testing"},
+    {"id": "infrastructure", "ja": "サーバ・コンテナ・クラウド", "en": "Servers, Containers and Cloud"},
+    {"id": "hardware", "ja": "ハードウェア", "en": "Hardware"},
+    {"id": "ai", "ja": "LLM とエージェント", "en": "LLMs and Agents"},
+    {"id": "semantics", "ja": "意味とオントロジー", "en": "Semantics and Ontology"}
+  ],
+  "terms": [
+    {"slug": "content-security-policy", "ja": "コンテンツセキュリティポリシー", "en": "Content Security Policy", "yomi": "こんてんつせきゅりてぃぽりしー", "aliases": ["CSP"], "definition": "読み込んでよいスクリプトや画像の出どころを、応答ヘッダーでブラウザーに指示する仕組み。XSS の被害を減らす。", "category": "security", "chapters": [13]},
+    {"slug": "cookie", "ja": "Cookie", "en": "HTTP Cookie", "yomi": "くっきー", "aliases": ["HTTP Cookie", "クッキー"], "definition": "サーバーがブラウザーに預け、以降のリクエストで返してもらう小さなデータ。ログイン状態の保持などに使う。", "category": "protocol", "chapters": [4, 14]},
+    {"slug": "cors", "ja": "CORS", "en": "Cross-Origin Resource Sharing", "yomi": "こーす", "aliases": ["オリジン間リソース共有"], "definition": "別のオリジンから来たリクエストを許すかどうかを、サーバーが応答ヘッダーでブラウザーに伝える仕組み。", "category": "security", "chapters": [4, 13]},
+    {"slug": "csrf", "ja": "CSRF", "en": "Cross-Site Request Forgery", "yomi": "しーさーふ", "aliases": ["XSRF"], "definition": "ログイン中の利用者のブラウザーに、本人の意図しないリクエストを送らせる攻撃。トークンの検査などで防ぐ。", "category": "security", "chapters": [13]},
+    {"slug": "dns", "ja": "DNS", "en": "Domain Name System", "yomi": "でぃーえぬえす", "aliases": ["ドメインネームシステム"], "definition": "ドメイン名を IP アドレスなどの情報に対応づける、階層構造の分散した名前解決の仕組み。", "category": "infrastructure", "chapters": [4, 18]},
+    {"slug": "http", "ja": "HTTP", "en": "Hypertext Transfer Protocol", "yomi": "えいちてぃーてぃーぴー", "aliases": ["ハイパーテキスト転送プロトコル"], "definition": "ブラウザーとサーバーがリクエストとレスポンスをやり取りするための、Web の基本となるプロトコル。", "category": "protocol", "chapters": [4], "sources": [{"title": "RFC 9110 HTTP Semantics", "url": "https://www.rfc-editor.org/rfc/rfc9110", "checked": "2026-12-10"}]},
+    {"slug": "https", "ja": "HTTPS", "en": "HTTP over TLS", "yomi": "えいちてぃーてぃーぴーえす", "aliases": [], "definition": "HTTP の通信を TLS で暗号化し、盗み見や改ざんを防ぐ形。サーバーの身元も証明書で確かめる。", "category": "protocol", "chapters": [4]},
+    {"slug": "ip", "ja": "IP", "en": "Internet Protocol", "yomi": "あいぴー", "aliases": ["インターネットプロトコル"], "definition": "ネットワークをまたいでパケットを届けるための、アドレスと転送の規則を定めたプロトコル。", "category": "protocol", "chapters": [4]},
+    {"slug": "same-origin-policy", "ja": "同一オリジンポリシー", "en": "Same-Origin Policy", "yomi": "どういつおりじんぽりしー", "aliases": ["SOP"], "definition": "あるオリジンのスクリプトが、別のオリジンのデータを読むことを制限するブラウザーの基本の規則。", "category": "security", "chapters": [4, 13]},
+    {"slug": "tcp", "ja": "TCP", "en": "Transmission Control Protocol", "yomi": "てぃーしーぴー", "aliases": ["伝送制御プロトコル"], "definition": "データを順序どおり、欠けなく届ける接続型のプロトコル。HTTP の多くの通信はこの上で行われる。", "category": "protocol", "chapters": [4]},
+    {"slug": "tls", "ja": "TLS", "en": "Transport Layer Security", "yomi": "てぃーえるえす", "aliases": ["SSL"], "definition": "通信の暗号化、改ざんの検出、相手の認証を行うプロトコル。HTTPS の土台になる。", "category": "protocol", "chapters": [4, 18]},
+    {"slug": "xss", "ja": "クロスサイトスクリプティング", "en": "Cross-Site Scripting", "yomi": "くろすさいとすくりぷてぃんぐ", "aliases": ["XSS"], "definition": "攻撃者の書いたスクリプトを、他の利用者のブラウザーで実行させる脆弱性。出力のエスケープで防ぐ。", "category": "security", "chapters": [13]}
+  ],
+  "relations": [
+    {"from": "content-security-policy", "type": "related", "to": "xss"},
+    {"from": "content-security-policy", "type": "requires", "to": "same-origin-policy"},
+    {"from": "content-security-policy", "type": "alternative", "to": "cors"},
+    {"from": "cookie", "type": "broader", "to": "http"},
+    {"from": "cookie", "type": "related", "to": "same-origin-policy"},
+    {"from": "cors", "type": "requires", "to": "same-origin-policy"},
+    {"from": "csrf", "type": "related", "to": "xss"},
+    {"from": "csrf", "type": "requires", "to": "cookie"},
+    {"from": "dns", "type": "requires", "to": "ip"},
+    {"from": "http", "type": "requires", "to": "tcp"},
+    {"from": "https", "type": "broader", "to": "http"},
+    {"from": "https", "type": "requires", "to": "tcp"},
+    {"from": "https", "type": "implements", "to": "tls"},
+    {"from": "tcp", "type": "requires", "to": "ip"},
+    {"from": "tls", "type": "requires", "to": "tcp"}
+  ]
+}

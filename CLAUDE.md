@@ -36,7 +36,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `.github/workflows/` | CI | ○ |
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
 | `src/<言語>/…` | 実装（まだ無い） | ○ |
-| `spec/wiki/` | 共通お題の契約（まだ無い。第 0 章の 0.3 で作る） | 第 0 章のセッションだけ |
+| `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ。契約テストと `run.py` は 0.4 以降） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
 | `content/` | 原稿（用語、章の解説、Anki。まだ無い） | ○ |
 
 全体の配置の案は [doc/plan/README.md](doc/plan/README.md) の 2.3。できたものは、この表に足す。
@@ -45,18 +45,23 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 
 | 道具 | 受け持つもの | ロック |
 | --- | --- | --- |
-| mise | ツールの版（今は `uv`・`node`・`markdownlint-cli2`）とタスク | `mise.lock` |
+| mise | ツールの版（今は `uv`・`node`・`markdownlint-cli2`・`@redocly/cli`）とタスク | `mise.lock` |
 | uv | Python 本体（`.python-version`）と Python の依存 | `uv.lock` |
 
 - ツールは `mise.toml` に足し、`mise lock` で `mise.lock` を更新する。`.mise/locks/` も `mise.lock` が参照するのでコミットする。
-- Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す）。
+- Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す。今は `spec:check` が使う `jsonschema` と `pyyaml`）。
 - ロックファイルはすべてコミットする。
-- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）と `md:lint`。
-- 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node npm:markdownlint-cli2` のように名前を指す。
+- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`spec:lint`、`spec:check`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）、`md:lint`、`spec:lint`（`spec/wiki/openapi.yaml` の lint）、`spec:check`（`spec/wiki/` の試験データと SQL の整合）。
+- 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
 
 ## 4. 共通お題の契約
 
-用語集 Wiki の契約（API・SQLite・画面・契約テスト）は `spec/wiki/` に置く予定で、**まだ無い**。作るまでの前提は [doc/plan/README.md](doc/plan/README.md) の 2.1・7.1 と [第 0 章のプラン](doc/plan/chapters/00-foundation.md) の 4 章。契約ができたら、この章にリンクと「契約を変えたら `info.version` を上げ、全実装の試験をやり直す」を書く。
+用語集 Wiki の契約（API・SQLite・画面・初期データ）は [spec/wiki/README.md](spec/wiki/README.md)（契約の版 1.0.0。正典）と、同じフォルダの `openapi.yaml`・`schema.sql`・`seed.schema.json`・`seed.test.json` にある。契約テスト（Hurl）と `run.py`・基準実装は第 0 章の 0.4 で作る（まだ無い）。
+
+- 項目の名前は第 2 章に揃える（[doc/plan/README.md](doc/plan/README.md) の 7.1）。契約に入れるのは `slug`・`ja`・`en`・`yomi`・`aliases`・`definition`・`category`・`relations`（`broader`・`related`・`requires`・`alternative`・`implements`）だけ。第 0 章のプランの 4 章の古い名前（`title`・`reading`・`summary`・`body`・`specs`・`prerequisite`）は使わない。
+- **契約を変えたら `info.version`（`openapi.yaml`）と `spec/wiki/README.md` の版を上げ、全実装の試験をやり直す。** 上げ方は README の 12。
+- `spec/wiki/` を変えるセッションは同時に 1 つだけ（順番はスーパーバイザーが決める）。
+- 変えたら `mise run spec:lint` と `mise run spec:check` を通す。
 
 ## 5. 教材の書き方
 
