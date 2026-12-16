@@ -81,6 +81,25 @@
       ]
     },
     {
+      "slug": "alpn",
+      "ja": "ALPN",
+      "en": "Application-Layer Protocol Negotiation",
+      "yomi": "えーえるぴーえぬ",
+      "aliases": [],
+      "definition": "TLS のハンドシェイク中に、同じポートで動く複数のアプリケーションプロトコル（h2 や http/1.1 など）から、使うものを客とサーバーが合意する拡張。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 7301 TLS Application-Layer Protocol Negotiation Extension",
+          "url": "https://www.rfc-editor.org/rfc/rfc7301.html",
+          "checked": "2026-12-16"
+        }
+      ]
+    },
+    {
       "slug": "api",
       "ja": "API",
       "en": "Application Programming Interface",
@@ -569,6 +588,46 @@
       ]
     },
     {
+      "slug": "dns-https-record",
+      "ja": "HTTPS レコード",
+      "en": "HTTPS Resource Record",
+      "yomi": "えいちてぃーてぃーぴーえすれこーど",
+      "aliases": [],
+      "definition": "接続先の情報（対応するプロトコル、代替の宛先、アドレスのヒント）を、接続の前に DNS で知らせるレコード型。型番号は 65。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9460 Service Binding and Parameter Specification via the DNS (SVCB and HTTPS RRs)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9460.html",
+          "checked": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "dns-resolver",
+      "ja": "リゾルバ",
+      "en": "DNS Resolver",
+      "yomi": "りぞるば",
+      "aliases": [
+        "リゾルバー"
+      ],
+      "definition": "ドメイン名の問い合わせを受け、ネームサーバーから情報を引き出す側のプログラム。自分で引き切るものと、別のものに頼るものがある。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9499 DNS Terminology (6 DNS Servers and Clients)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9499.html",
+          "checked": "2026-12-16"
+        }
+      ]
+    },
+    {
       "slug": "dom",
       "ja": "DOM",
       "en": "Document Object Model",
@@ -612,6 +671,32 @@
           "title": "RFC 9110 HTTP Semantics (8.8.3 ETag)",
           "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "forward-proxy",
+      "ja": "フォワードプロキシ",
+      "en": "Forward Proxy",
+      "yomi": "ふぉわーどぷろきし",
+      "aliases": [
+        "順方向プロキシ"
+      ],
+      "definition": "客が選んで設定し、客の代わりに外部のサーバーへ要求を中継する仲介役。客は宛先を絶対形式の URI で伝える。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9110 HTTP Semantics (3.7 Intermediaries)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-intermediaries",
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "プロキシーサーバーとトンネリング | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling",
+          "checked": "2026-12-16"
         }
       ]
     },
@@ -738,6 +823,30 @@
           "title": "RFC 9112 HTTP/1.1",
           "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "http-connect",
+      "ja": "CONNECT メソッド",
+      "en": "HTTP CONNECT",
+      "yomi": "こねくとめそっど",
+      "aliases": [],
+      "definition": "プロキシに、指定したホストとポートへのトンネルを開かせる HTTP のメソッド。成功のあとは、バイト列をそのまま中継する。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9110 HTTP Semantics (9.3.6 CONNECT)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-connect",
+          "checked": "2026-12-16"
+        },
+        {
+          "title": "CONNECT リクエストメソッド | MDN",
+          "url": "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Methods/CONNECT",
+          "checked": "2026-12-16"
         }
       ]
     },
@@ -1544,6 +1653,25 @@
       ]
     },
     {
+      "slug": "sni",
+      "ja": "SNI",
+      "en": "Server Name Indication",
+      "yomi": "えすえぬあい",
+      "aliases": [],
+      "definition": "TLS のハンドシェイクで、客が接続したいホスト名をサーバーに伝える拡張。1 つの IP アドレスで複数のサイトを出し分けるのに使える。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 6066 TLS Extensions: Extension Definitions (3 Server Name Indication)",
+          "url": "https://www.rfc-editor.org/rfc/rfc6066.html#section-3",
+          "checked": "2026-12-16"
+        }
+      ]
+    },
+    {
       "slug": "socket",
       "ja": "ソケット",
       "en": "Socket",
@@ -1692,6 +1820,25 @@
           "title": "RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3",
           "url": "https://www.rfc-editor.org/rfc/rfc8446",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "tls-1-3",
+      "ja": "TLS 1.3",
+      "en": "TLS 1.3",
+      "yomi": "てぃーえるえすいってんさん",
+      "aliases": [],
+      "definition": "通信の暗号化と相手の確認を行うプロトコルの 1.3 版。ハンドシェイクの途中から暗号化され、RFC 9846 が定める。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9846 The Transport Layer Security (TLS) Protocol Version 1.3",
+          "url": "https://www.rfc-editor.org/rfc/rfc9846.html",
+          "checked": "2026-12-16"
         }
       ]
     },
@@ -1940,6 +2087,16 @@
   ],
   "relations": [
     {
+      "from": "alpn",
+      "type": "related",
+      "to": "dns-https-record"
+    },
+    {
+      "from": "alpn",
+      "type": "requires",
+      "to": "tls"
+    },
+    {
       "from": "astro",
       "type": "broader",
       "to": "web-framework"
@@ -2095,6 +2252,16 @@
       "to": "ip"
     },
     {
+      "from": "dns-https-record",
+      "type": "requires",
+      "to": "dns"
+    },
+    {
+      "from": "dns-resolver",
+      "type": "broader",
+      "to": "dns"
+    },
+    {
       "from": "dom",
       "type": "requires",
       "to": "html"
@@ -2103,6 +2270,11 @@
       "from": "etag",
       "type": "broader",
       "to": "http-header"
+    },
+    {
+      "from": "forward-proxy",
+      "type": "requires",
+      "to": "http"
     },
     {
       "from": "git-worktree",
@@ -2118,6 +2290,16 @@
       "from": "http-1-1",
       "type": "requires",
       "to": "tcp"
+    },
+    {
+      "from": "http-connect",
+      "type": "broader",
+      "to": "http"
+    },
+    {
+      "from": "http-connect",
+      "type": "requires",
+      "to": "forward-proxy"
     },
     {
       "from": "http-header",
@@ -2385,6 +2567,11 @@
       "to": "rdf"
     },
     {
+      "from": "sni",
+      "type": "requires",
+      "to": "tls"
+    },
+    {
       "from": "socket",
       "type": "related",
       "to": "tcp"
@@ -2423,6 +2610,11 @@
       "from": "tls",
       "type": "requires",
       "to": "tcp"
+    },
+    {
+      "from": "tls-1-3",
+      "type": "broader",
+      "to": "tls"
     },
     {
       "from": "turtle",

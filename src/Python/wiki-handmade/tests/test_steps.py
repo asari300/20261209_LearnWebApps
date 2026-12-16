@@ -364,8 +364,8 @@ class ServerTests(unittest.TestCase):
 
 class StdlibOnlyTests(unittest.TestCase):
     def test_only_standard_library(self):
-        """steps/・handmade/・tests/ が import するのは標準ライブラリだけ（プランの 11 の確認と同じ。パッケージ内の相対 import は数えない）。"""
-        for path in [*STEPS.glob("*.py"), *(ROOT / "handmade").glob("*.py"), *(ROOT / "tests").glob("*.py")]:
+        """steps/・handmade/・lab/・tests/ が import するのは標準ライブラリだけ（プランの 11 の確認と同じ。パッケージ内の相対 import は数えない）。"""
+        for path in [*STEPS.glob("*.py"), *(ROOT / "handmade").glob("*.py"), *(ROOT / "lab").glob("*.py"), *(ROOT / "tests").glob("*.py")]:
             tree = ast.parse(path.read_text(encoding="utf-8"))
             names = set()
             for node in ast.walk(tree):
@@ -373,7 +373,7 @@ class StdlibOnlyTests(unittest.TestCase):
                     names |= {a.name.split(".")[0] for a in node.names}
                 elif isinstance(node, ast.ImportFrom) and node.level == 0:
                     names.add((node.module or "").split(".")[0])
-            own = {"handmade"} if path.parent.name == "tests" else set()  # 試験は、試す相手の handmade を import する
+            own = {"handmade", "lab"} if path.parent.name == "tests" else set()  # 試験は、試す相手の handmade と lab を import する
             self.assertFalse(names - set(sys.stdlib_module_names) - {""} - own, path.name)
 
 

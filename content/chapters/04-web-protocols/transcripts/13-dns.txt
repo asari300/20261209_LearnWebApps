@@ -1,0 +1,121 @@
+# 4.4 DNS: lab/dns_query.py と dig の出力を比べる
+# 取得日: 2026-12-16
+# 道具: DiG 9.20.24-1ubuntu0.5-Ubuntu, Python 3.14.7（lab/dns_query.py。標準ライブラリだけ）, WSL2 (Ubuntu 26.04)
+# 外へ出した通信は、公開のリゾルバ 1.1.1.1 への DNS の問い合わせ（UDP 53）だけ。名前は予約済みの example.com と www.example.com。全部で 6 回（1 章の dns_query が 4 回、dig が 2 回。上限は 10 回）
+# 3 章（手元だけの応答役）は 127.0.0.1 の UDP。外へは出ない
+# 応答の中身（アドレス、TTL）は、取得の時刻と、リゾルバのキャッシュで変わる。dig には +tries=1 +retry=0 を付けて、再送で回数が増えないようにした
+
+# === 1. lab/dns_query.py（EDNS なし）。--hex で、送ったバイト列と受けたバイト列を出す
+# 送った 29 バイト: ID(2) フラグ 0100(RD) 質問 1 | 07 example 03 com 00 | 型 0001(A) クラス 0001(IN)
+# 受けた 61 バイト: ID が同じ、フラグ 8180(QR RD RA)、答え 2 件。答えの名前は c00c（12 バイト目の質問の名前への圧縮ポインタ）
+
+$ python3 -I src/Python/wiki-handmade/lab/dns_query.py example.com A --server 1.1.1.1 --hex
+;; sent 29 bytes: ca d6 01 00 00 01 00 00 00 00 00 00 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 01 00 01
+;; received 61 bytes: ca d6 81 80 00 01 00 02 00 00 00 00 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 01 00 01 c0 0c 00 01 00 01 00 00 00 f3 00 04 68 14 17 9a c0 0c 00 01 00 01 00 00 00 f3 00 04 ac 42 93 f3
+;; id=51926 opcode=0 rcode=NOERROR flags: qr rd ra
+;; QUESTION 1, ANSWER 2, AUTHORITY 0, ADDITIONAL 0
+;example.com	IN	A
+example.com	243	IN	A	104.20.23.154
+example.com	243	IN	A	172.66.147.243
+[exit 0]
+
+$ python3 -I src/Python/wiki-handmade/lab/dns_query.py example.com AAAA --server 1.1.1.1 --hex
+;; sent 29 bytes: 03 46 01 00 00 01 00 00 00 00 00 00 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 1c 00 01
+;; received 85 bytes: 03 46 81 80 00 01 00 02 00 00 00 00 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 1c 00 01 c0 0c 00 1c 00 01 00 00 00 a7 00 10 26 06 47 00 00 10 00 00 00 00 00 00 68 14 17 9a c0 0c 00 1c 00 01 00 00 00 a7 00 10 26 06 47 00 00 10 00 00 00 00 00 00 ac 42 93 f3
+;; id=838 opcode=0 rcode=NOERROR flags: qr rd ra
+;; QUESTION 1, ANSWER 2, AUTHORITY 0, ADDITIONAL 0
+;example.com	IN	AAAA
+example.com	167	IN	AAAA	2606:4700:10::6814:179a
+example.com	167	IN	AAAA	2606:4700:10::ac42:93f3
+[exit 0]
+
+# === 2. HTTPS レコード（型 65）。優先度 1、宛先 "."（= このホスト自身）、SvcParam の alpn、ipv4hint、ipv6hint
+# 受けたバイト列の中身: 00 01 | 00 | 00 01 00 06 02 68 33 02 68 32（alpn = h3, h2）| 00 04 00 08 ...（ipv4hint）| 00 06 00 20 ...（ipv6hint）
+
+$ python3 -I src/Python/wiki-handmade/lab/dns_query.py example.com HTTPS --server 1.1.1.1 --hex
+;; sent 29 bytes: 40 2d 01 00 00 01 00 00 00 00 00 00 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 41 00 01
+;; received 102 bytes: 40 2d 81 80 00 01 00 01 00 00 00 00 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 41 00 01 c0 0c 00 41 00 01 00 00 00 d6 00 3d 00 01 00 00 01 00 06 02 68 33 02 68 32 00 04 00 08 68 14 17 9a ac 42 93 f3 00 06 00 20 26 06 47 00 00 10 00 00 00 00 00 00 68 14 17 9a 26 06 47 00 00 10 00 00 00 00 00 00 ac 42 93 f3
+;; id=16429 opcode=0 rcode=NOERROR flags: qr rd ra
+;; QUESTION 1, ANSWER 1, AUTHORITY 0, ADDITIONAL 0
+;example.com	IN	HTTPS
+example.com	214	IN	HTTPS	1 . alpn=h3,h2 ipv4hint=104.20.23.154,172.66.147.243 ipv6hint=2606:4700:10::6814:179a,2606:4700:10::ac42:93f3
+[exit 0]
+
+# === 3. dig の同じ問い合わせ。dig は既定で EDNS0 の OPT を付ける（OPT PSEUDOSECTION の udp: 1232）。付けない lab/dns_query.py の応答は 512 バイトまで
+
+$ dig @1.1.1.1 example.com A +tries=1 +retry=0
+
+; <<>> DiG 9.20.24-1ubuntu0.5-Ubuntu <<>> @1.1.1.1 example.com A +tries=1 +retry=0
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 42107
+;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;example.com.			IN	A
+
+;; ANSWER SECTION:
+example.com.		182	IN	A	172.66.147.243
+example.com.		182	IN	A	104.20.23.154
+
+;; Query time: 7 msec
+;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)
+;; WHEN: Wed Dec 16 19:57:08 JST 2026
+;; MSG SIZE  rcvd: 72
+
+[exit 0]
+
+$ dig @1.1.1.1 example.com HTTPS +tries=1 +retry=0 +noall +answer +comments
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12693
+;; flags: qr rd ra ad; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; ANSWER SECTION:
+example.com.		300	IN	HTTPS	1 . alpn="h3,h2" ipv4hint=104.20.23.154,172.66.147.243 ipv6hint=2606:4700:10::6814:179a,2606:4700:10::ac42:93f3
+
+[exit 0]
+
+# === 4. www.example.com の A（CNAME を期待して問い合わせた。この取得では CNAME は無く、A が直接返った）
+
+$ python3 -I src/Python/wiki-handmade/lab/dns_query.py www.example.com A --server 1.1.1.1
+;; id=55748 opcode=0 rcode=NOERROR flags: qr rd ra
+;; QUESTION 1, ANSWER 2, AUTHORITY 0, ADDITIONAL 0
+;www.example.com	IN	A
+www.example.com	225	IN	A	104.20.23.154
+www.example.com	225	IN	A	172.66.147.243
+[exit 0]
+
+# 注: dig の flags の ad は、リゾルバが DNSSEC で検証できた印（lab/dns_query.py の表示は、このビットを出さない）。
+# 注: ここまでが、外へ出した 6 回。以降の応答は 127.0.0.1 の手元の応答役 lab/dns_fake.py（外へは出ない）
+
+# === 5. CNAME と圧縮ポインタ。CNAME の中身は edge + c0 10（先頭から 16 バイト目 = 質問の example.com への圧縮）。次の答えの名前 c0 2d は、CNAME の中身（45 バイト目の edge.example.com）を指す
+
+# --- 手元だけの応答役 lab/dns_fake.py（127.0.0.1:5353）。TC=1 と NXDOMAIN も
+
+$ python3 -I src/Python/wiki-handmade/lab/dns_query.py www.example.com A --server 127.0.0.1 --port 5353 --hex
+;; sent 33 bytes: 7a ab 01 00 00 01 00 00 00 00 00 00 03 77 77 77 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 01 00 01
+;; received 68 bytes: 7a ab 81 80 00 01 00 02 00 00 00 00 03 77 77 77 07 65 78 61 6d 70 6c 65 03 63 6f 6d 00 00 01 00 01 c0 0c 00 05 00 01 00 00 00 3c 00 07 04 65 64 67 65 c0 10 c0 2d 00 01 00 01 00 00 00 3c 00 04 c0 00 02 02
+;; id=31403 opcode=0 rcode=NOERROR flags: qr rd ra
+;; QUESTION 1, ANSWER 2, AUTHORITY 0, ADDITIONAL 0
+;www.example.com	IN	A
+www.example.com	60	IN	CNAME	edge.example.com
+edge.example.com	60	IN	A	192.0.2.2
+[exit 0]
+
+$ python3 -I src/Python/wiki-handmade/lab/dns_query.py big.example.com A --server 127.0.0.1 --port 5353
+;; id=41581 opcode=0 rcode=NOERROR flags: qr tc rd ra
+;; QUESTION 1, ANSWER 0, AUTHORITY 0, ADDITIONAL 0
+;; TC=1: 応答が UDP に収まらず切り詰められた。完全な応答は TCP で取り直す（このツールは取り直さない）
+;big.example.com	IN	A
+[exit 0]
+
+$ python3 -I src/Python/wiki-handmade/lab/dns_query.py nope.example.net A --server 127.0.0.1 --port 5353
+;; id=13620 opcode=0 rcode=NXDOMAIN flags: qr rd ra
+;; QUESTION 1, ANSWER 0, AUTHORITY 0, ADDITIONAL 0
+;nope.example.net	IN	A
+[exit 0]

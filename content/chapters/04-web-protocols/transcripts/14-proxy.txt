@@ -1,0 +1,111 @@
+# 4.4 プロキシ: lab/proxy.py（absolute-form と CONNECT）を curl -x で観察する
+# 取得日: 2026-12-16
+# 道具: curl 8.18.0 (libcurl/8.18.0 OpenSSL/3.5.5), Python 3.14.7, WSL2 (Ubuntu 26.04)
+# プロキシ: 127.0.0.1:8008（許可リストは既定の 127.0.0.1・localhost）。中継先: 127.0.0.1:8004 の handmade（平文）と 127.0.0.1:8444 の handmade（TLS）
+# 4 章の example.com は、許可リストの外なので 403 で断られる。プロキシは接続を試みない（外へは何も出ない）。curl はプロキシにだけ送る
+# 5 章の 502 は、閉じたポートへの接続が、この環境では 5 秒の待ちの末に失敗した（プロキシの記録は「timed out」。refused ではない）
+
+=== 1. absolute-form（プロキシへの要求。対象が絶対 URI）
+
+$ curl -sv -o /dev/null -x http://127.0.0.1:8008 --noproxy '' http://127.0.0.1:8004/healthz
+*   Trying 127.0.0.1:8008...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8008) from 127.0.0.1 port 47608 
+* using HTTP/1.x
+> GET http://127.0.0.1:8004/healthz HTTP/1.1
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.18.0
+> Accept: */*
+> Proxy-Connection: Keep-Alive
+> 
+* Request completely sent off
+< HTTP/1.1 200 OK
+< Date: Wed, 16 Dec 2026 10:58:46 GMT
+< Content-Type: application/json
+< Cache-Control: no-store
+< ETag: "d2e0d550af4796a2b0e0"
+< Content-Length: 62
+< Connection: close
+< Via: 1.1 lab-proxy
+< 
+{ [62 bytes data]
+* shutting down connection #0
+[exit 0]
+
+$ curl -s -x http://127.0.0.1:8008 --noproxy '' -H 'Accept: text/plain' http://127.0.0.1:8004/about | head -2
+framework: handmade
+middleware: access_log -> cors -> catch_errors -> conditional -> gzip_response -> db_session -> router
+[exit 0]
+
+=== 2. 比べる: 自作の origin server に absolute-form を直接送ると 400（プロキシではないので）
+
+$ curl -s -i --noproxy '*' --request-target 'http://127.0.0.1:8004/healthz' http://127.0.0.1:8004/ | head -8
+HTTP/1.1 400 Bad Request
+Date: Wed, 16 Dec 2026 10:58:46 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 44
+Connection: close
+
+400 Bad Request: unsupported request-target
+[exit 0]
+
+=== 3. CONNECT のあとに TLS（暗号文を写すだけ。プロキシは中身を見ない）
+
+$ curl -sv -o /dev/null -x http://127.0.0.1:8008 --noproxy '' --cacert log/local/certs/cert.pem https://localhost:8444/healthz 2>&1 | grep -E '^(\*   Trying|\* Establish|> CONNECT|> Host|> Proxy|< HTTP|\* CONNECT|\* ALPN|\* SSL connection|\* SSL certificate|> GET|< HTTP)'
+*   Trying 127.0.0.1:8008...
+* CONNECT: no ALPN negotiated
+* Establish HTTP proxy tunnel to localhost:8444
+> CONNECT localhost:8444 HTTP/1.1
+> Host: localhost:8444
+> Proxy-Connection: Keep-Alive
+< HTTP/1.1 200 Connection Established
+* CONNECT phase completed
+* CONNECT tunnel established, response 200
+* ALPN: curl offers h2,http/1.1
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey
+* ALPN: server accepted http/1.1
+* SSL certificate verified via OpenSSL.
+* Established connection to 127.0.0.1 (127.0.0.1 port 8008) from 127.0.0.1 port 47616 
+> GET /healthz HTTP/1.1
+> Host: localhost:8444
+< HTTP/1.1 200 OK
+[exit 0]
+
+=== 4. 許可リストの外は 403。接続を試みる前に断る（外へは何も出ない）
+
+$ curl -s -i -x http://127.0.0.1:8008 --noproxy '' http://example.com/ | head -8
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain; charset=utf-8
+Content-Length: 37
+Connection: close
+
+example.com is not in the allow-list
+[exit 0]
+
+$ curl -s -i -x http://127.0.0.1:8008 --noproxy '' https://example.com/ | head -8
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain; charset=utf-8
+Content-Length: 37
+Connection: close
+
+[exit 0]
+
+=== 5. chunked の要求の本文は 501、閉じたポートは 502
+
+$ printf 'POST http://127.0.0.1:8004/ HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n' | timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/8008; cat >&3; head -c 60 <&3; echo'
+HTTP/1.1 501 Not Implemented
+Content-Type: text/plain; char
+[exit 0]
+
+$ curl -s -i -x http://127.0.0.1:8008 --noproxy '' http://127.0.0.1:8099/ | head -1
+HTTP/1.1 502 Bad Gateway
+[exit 0]
+
+--- プロキシの標準エラー
+proxy listening on 127.0.0.1:8008 (allow: 127.0.0.1, localhost)
+GET http://127.0.0.1:8004/healthz -> forward
+GET http://127.0.0.1:8004/about -> forward
+CONNECT localhost:8444 -> tunnel
+GET http://example.com/ -> 403 host not allowed
+CONNECT example.com:443 -> 403 host not allowed
+POST http://127.0.0.1:8004/ -> forward
+GET http://127.0.0.1:8099/ -> 502 timed out
