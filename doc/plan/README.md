@@ -87,7 +87,7 @@ GlobeMode と同じく `src/<言語>/` に実装を置く。
 | `content/` | 原稿（2.2） |
 | `dist/` | Anki の生成物 |
 | `doc/` | `plan/`（この文書）、`adr/`、`research/`、正典の文書 |
-| `log/` | `work/`（作業記録）、`sessions/`、`local/`（コミットしない） |
+| `log/` | `work/`（作業記録）、`local/`（コミットしない。セッション記録の置き場） |
 | `.git-worktree/` | 作業用の worktree（コミットしない） |
 
 ### 2.4 章が出すもの

@@ -148,6 +148,8 @@ HTML のフォームは同じ名前の入力を持ち、`aliases`・`specs`・�
 | 検証の失敗 | `<ul id="errors">` の `<li data-field="slug" data-code="invalid_format">` |
 | 削除 | `<form id="delete-form" method="post" action="/terms/{slug}/delete">` |
 
+書き込みにかかわる要素（`#new-link`・`#edit-link`・`#delete-form`、CSRF のトークン）は L2 だけ（契約 1.1.0。L0・L1 の実装は出さなくてよい）。
+
 最小の CSS は `spec/wiki/assets/wiki.css`（配色の変数 `--bg`・`--fg`・`--accent`・`--err` だけ）を各実装が写して持つ。正は第 15 章に移す。
 
 ### 4.5 SQLite のスキーマ（`spec/wiki/schema.sql`）
