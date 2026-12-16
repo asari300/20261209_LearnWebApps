@@ -148,7 +148,7 @@ const glossary = defineCollection({
 
 - `/glossary/`: 索引を 3 つの見方（五十音・ABC・分類）。五十音は `yomi` の 1 文字目で「あかさたなはまやらわ」の行に分け、`Intl.Collator('ja')` で並べる。ABC は `en` の 1 文字目、英字以外は「#」。分類は `categories.json` の順。**S011 で、タブでなく、JavaScript なしで読める 3 つの節を 1 ページに並べ、ページ内リンクで飛ぶ形にした**（島は使わない）。
 - `/glossary/<slug>/`: 名前・読み・別名・定義・出典、関係（保存する 5 種と、導いた逆向き 3 種。契約 4.1 の 8 個の鍵と同じ。空の種類は出さない）、`chapters`（章のページが出来るまでは番号の表示だけ）、1 段の近傍を円周に置いた静的 SVG、その語 1 つ分の JSON-LD。逆向きは `src/glossary/relations.ts` が導く。**原稿の本文（Markdown）があれば「解説」として描く（今は 63 語とも空）**。
-- 分類の IRI（`/glossary/category/<id>/`）のページは作らない。索引の分類の節（`/glossary/#category-<id>`）へのページ内リンクで足りるため。JSON-LD の分類の IRI は、引いても何も返らないまま（IRI は名前であって取得先ではない）。
+- 分類の IRI（`/glossary/category/<id>/`）のページは作らない。索引の分類の節（`/glossary/#category-<id>`）へのページ内リンクで足りるため。JSON-LD の分類の IRI は、この索引の節（`<site>/glossary/#category-<id>`）を指す（S021。引くと索引が開く）。
 - 検索は第 1 章のポータルの方式に合わせる（3.4 の正規化を使う）。S011 では作っていない。
 - 解説は [2.3 の下書き](../../../content/chapters/02-glossary-ontology/2-3-pages.md)。
 
