@@ -43,7 +43,7 @@ pnpm --dir src/Astro/portal glossary:seed   # astro build のあと dist/glossar
 | `alternative` | `lwa:alternative`（`rdfs:subPropertyOf skos:related`、`owl:SymmetricProperty`） | 「同じ目的に使える別の選択肢」に当たる語が無い。連想の一種なので `skos:related` の下位にした。`skos:related` と `skos:broaderTransitive` は互いに素（S27）なので、`alternative` も階層の相手には書けない |
 | `implements` | `lwa:implements`（逆向きは `lwa:implementedBy`、互いに `owl:inverseOf`） | 「仕様を実装したもの」に当たる語が無い。逆向きは保存せず問い合わせで導くので、語彙の側で逆の関係を宣言する |
 
-schema.org には、用語集の 1 語（`DefinedTerm`）と集合（`DefinedTermSet`）の型、`termCode`（集合の中でその語を指す英数字の符号。slug を入れる）、`inDefinedTermSet`、`hasDefinedTerm` はあるが、語どうしの関係を表すプロパティは無い。そのため関係は SKOS と自前の語彙で表し、語は `["DefinedTerm", "skos:Concept"]` の 2 つの型を持つ。`name`・`description` と `skos:prefLabel`・`skos:definition` は同じ値を 2 つの語彙で出す（schema.org を読む側と、SKOS を読む側のどちらにも通じるように）。分類は、11 個の `DefinedTermSet`・`skos:ConceptScheme`（`<site>/glossary/category/<id>/`、`isPartOf` で全体の集合に属する）にして、各語から `skos:inScheme` で指す。
+schema.org には、用語集の 1 語（`DefinedTerm`）と集合（`DefinedTermSet`）の型、`termCode`（集合の中でその語を指す英数字の符号。slug を入れる）、`inDefinedTermSet`、`hasDefinedTerm` はあるが、語どうしの関係を表すプロパティは無い。そのため関係は SKOS と自前の語彙で表し、語は `["DefinedTerm", "skos:Concept"]` の 2 つの型を持つ。`name`・`description` と `skos:prefLabel`・`skos:definition` は同じ値を 2 つの語彙で出す（schema.org を読む側と、SKOS を読む側のどちらにも通じるように）。分類は、11 個の `DefinedTermSet`・`skos:ConceptScheme`（IRI は索引の分類の見出しを指す `<site>/glossary/#category-<id>`。引くと索引の該当の節が開く。`isPartOf` で全体の集合に属する）にして、各語から `skos:inScheme` で指す。
 
 ## 試してみる
 

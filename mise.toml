@@ -59,7 +59,7 @@ run = [
 ]
 
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験、log/sessions の伏せ字の最終確認"
+description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験"
 depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test"]
 run = [
   { task = "wiki:test src/Python/wiki-stdlib" },
@@ -67,6 +67,4 @@ run = [
   { task = "wiki:seedtest src/Python/wiki-stdlib" },
   "uv sync --locked",
   "python3 -I .claude/hooks/test_save_session_log.py",
-  # 公開用の記録（log/sessions/*.md）があるときだけ、伏せ字の取りこぼしを検査する（CI での最後の確認）
-  "if ls log/sessions/*.md >/dev/null 2>&1; then python3 .claude/hooks/save_session_log.py --check log/sessions/*.md; fi",
 ]

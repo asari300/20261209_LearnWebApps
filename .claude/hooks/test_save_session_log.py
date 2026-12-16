@@ -111,6 +111,30 @@ class Save(unittest.TestCase):
             with gzip.open(out / "raw" / "2026-01-02-sid.jsonl.gz") as f:
                 self.assertEqual(f.read(), src.read_bytes())
 
+    def test_failed_raw_copy_keeps_the_previous_gz(self):
+        # 生ログの gz も一時ファイル経由。コピーが途中で落ちても前の gz を壊さない
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            src = write_jsonl(d / "t.jsonl", [rec("user", "hi")])
+            out = d / "out"
+            (out / "raw").mkdir(parents=True)
+            gz = out / "raw" / "2026-01-02-sid.jsonl.gz"
+            gz.write_bytes(b"previous good gz")
+            with mock.patch.object(sl.shutil, "copyfileobj", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    save({"session_id": "sid", "transcript_path": str(src)}, out)
+            self.assertEqual(gz.read_bytes(), b"previous good gz")
+
+    def test_token_across_the_clip_boundary_is_redacted(self):
+        # 切り詰め（800 字）の境界にまたがったトークンも、切る前に伏せ字になる
+        token = "ghp_" + "a1B2" * 9
+        text = "x" * (sl.MAX_RESULT_CHARS - 11) + " " + token + " tail"
+        out = sl.clip(text, sl.MAX_RESULT_CHARS)
+        self.assertNotIn("ghp_", out)
+        self.assertEqual(leftovers(out), [])
+        r = {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "content": text}]}}
+        self.assertNotIn("ghp_", sl.render_user(r)[0])
+
 
 # --------------------------------------------------------------------------- 作り物の transcript
 

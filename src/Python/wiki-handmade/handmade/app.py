@@ -1,4 +1,4 @@
-"""用語集 Wiki の L0・L1（契約 1.1.0）を、handmade の部品（ルータ・ミドルウェア・サーバ）の上に書いたもの。
+"""用語集 Wiki の L0・L1（契約 1.1.1）を、handmade の部品（ルータ・ミドルウェア・サーバ）の上に書いたもの。
 
 読む順番: 設定 → DB → 応答の作り方 → ハンドラ → 鎖の組み立て（create_app）→ 起動（main）。
 起動: PORT=8004 WIKI_DB=wiki.db WIKI_SEED=seed.json python3 -m handmade   （このフォルダで。HOST は省略なら 127.0.0.1）
@@ -22,7 +22,7 @@ from .router import Router
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # app.toml のあるフォルダ。schema.sql と wiki.css がある
 FRAMEWORK = "handmade"  # /healthz の framework と #fw-name。app.toml の framework と同じ
-CONTRACT = "1.1.0"
+CONTRACT = "1.1.1"
 PAGE_SIZE = 20
 
 # 応答に出す 8 個の鍵と、画面での見出し

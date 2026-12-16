@@ -1,5 +1,6 @@
 // 用語の配列と分類から、共通お題の seed.json の中身（spec/wiki/seed.schema.json の形）を作る純粋な関数。
 // Astro にも時刻にも依存しない。同じ入力は、いつ・どこで作っても同じ出力になる（差分が安定する）。
+import { cmp } from './relations.ts';
 import type { Term } from './schema.ts';
 
 export type SeedEntry = { slug: string; data: Term };
@@ -8,7 +9,6 @@ export type Relation = { from: string; type: string; to: string };
 export type Seed = ReturnType<typeof buildSeed>;
 
 const SYMMETRIC = new Set(['related', 'alternative']);
-const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // コードポイントの順（契約の from < to と同じ）
 const ymd = (d: Date) => d.toISOString().slice(0, 10); // YAML の日付は UTC の 0 時で読まれる
 
 export function buildSeed(entries: SeedEntry[], categories: Category[]) {

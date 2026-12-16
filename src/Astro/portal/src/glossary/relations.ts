@@ -22,7 +22,7 @@ export const LABELS: Record<RelationKey, { label: string; short: string }> = {
   implemented_by: { label: '実装', short: '実装' },
 };
 
-const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // コードポイントの順（契約の slug の昇順）
+export const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // コードポイントの順（契約の slug の昇順。seed.ts の from < to も同じ）
 
 export type RelationInput = { slug: string; relations: Record<(typeof STORED)[number], string[]> };
 

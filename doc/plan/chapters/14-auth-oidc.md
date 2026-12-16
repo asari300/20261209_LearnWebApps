@@ -55,7 +55,7 @@ L3 を代表 2 実装で作る。L2 の契約テストはそのまま通し続�
 | Django（`wiki-django`、8103） | 第 8 章の提案どおり。組み込みの認証・Group・権限と django-allauth で、パスワード・TOTP・パスキー・OIDC が 1 つのライブラリで揃う。「全部入りは何を隠しているか」を見る側 |
 | SvelteKit（`wiki-sveltekit`、3071） | 第 7 章の提案どおり。openid-client で認可コード＋PKCE・コールバック・セッション・JWKS の検証を自分で書く。「プロトコルを手で追う」側 |
 
-### 4.1 L3 の契約（第 0 章の契約を 1.1.0 に上げる案）
+### 4.1 L3 の契約（第 0 章の契約を、そのときの次の版に上げる案）
 
 - 環境変数: `WIKI_AUTH=oidc`、`OIDC_ISSUER`、`OIDC_CLIENT_ID`、`OIDC_CLIENT_SECRET`、`WIKI_BASE_URL`（リダイレクト URI は `{WIKI_BASE_URL}/auth/callback`）。
 - 役割は ID トークンの `groups` claim から決める: `wiki-editors` → `editor`（作成・更新）、`wiki-admins` → `admin`（加えて削除）、どちらも無い → `reader`（読むだけ）。読む（L1）はログイン不要のまま。
@@ -159,7 +159,7 @@ cards:
 
 ## 12. 他章との分担と依頼
 
-- 第 0 章へ: 契約に L3 を足すこと（4.1・4.2）。`run.py test` に `--level L3` と IdP の起動の手順を足してよいか。契約の版を 1.1.0 に上げる扱い。ポート 5556（Dex）と 8180（Keycloak）の予約。
+- 第 0 章へ: 契約に L3 を足すこと（4.1・4.2）。`run.py test` に `--level L3` と IdP の起動の手順を足してよいか。契約の版を、そのときの次の版に上げる扱い（1.1.0 は S014 で使い済み）。ポート 5556（Dex）と 8180（Keycloak）の予約。
 - 第 7・8 章へ: `wiki-sveltekit` と `wiki-django` の L2 を、L3 を足しやすい形（書き込みの入口が 1 か所、`footer` が共通のテンプレート）にしておいてほしい。
 - 第 13 章へ: 認証まわりの攻撃（セッション固定、トークンの漏えい、`alg` の混同、オープンリダイレクト）の一般論はそちら。この章からリンクする。`next` のオープンリダイレクトの「壊して直す」題材に L3 の実装を使ってよい。
 - 第 17 章へ: `oidc-claims.yml` を GitHub Actions の解説の例に含めてよい。`actionlint` の導入。

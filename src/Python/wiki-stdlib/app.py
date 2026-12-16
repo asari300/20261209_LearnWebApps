@@ -1,4 +1,4 @@
-"""用語集 Wiki の基準実装（契約 1.1.0）。Python の標準ライブラリだけ。
+"""用語集 Wiki の基準実装（契約 1.1.1）。Python の標準ライブラリだけ。
 
 wsgiref の上に、WSGI のアプリを 1 つ書いた。読む順番は、上から（設定 → DB → 検証 → リクエストとレスポンス → JSON → HTML → 経路）。
 起動: PORT=8000 WIKI_DB=wiki.db WIKI_SEED=seed.json python3 -I app.py
@@ -16,11 +16,11 @@ import traceback
 from http import HTTPStatus
 from http.cookies import SimpleCookie
 from urllib.parse import parse_qs, urlencode
-from wsgiref.simple_server import make_server
+from wsgiref.simple_server import WSGIRequestHandler, make_server
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRAMEWORK = "python-stdlib"  # /healthz の framework と #fw-name。app.toml の framework と同じ
-CONTRACT = "1.1.0"
+CONTRACT = "1.1.1"
 DB_PATH = os.environ.get("WIKI_DB", "wiki.db")
 PAGE_SIZE = 20
 MAX_BODY = 1_000_000
@@ -81,6 +81,8 @@ def like_pattern(q):
 
 
 def search(conn, q, limit, offset):
+    if len(q) > 500:  # definition の上限より長い語は何にも一致しない（長すぎる LIKE は SQLite が 500 にする）
+        return [], 0
     where, args = "", []
     if q:
         p = like_pattern(q)
@@ -221,6 +223,7 @@ def validate(conn, data, slug=None):
 
 
 def int_arg(req, name, default, low, high, errs):
+    """high が None のときは 2**62（SQLite の整数に収まる大きさ）まで。"""
     v = req.arg(name)
     if v is None:
         return default
@@ -231,7 +234,7 @@ def int_arg(req, name, default, low, high, errs):
         n = int(v)
     except ValueError:  # 桁が多すぎる
         n = low - 1
-    if n < low or (high is not None and n > high):
+    if n < low or n > (2**62 if high is None else high):
         errs.append((name, "out_of_range"))
         return default
     return n
@@ -241,6 +244,10 @@ def int_arg(req, name, default, low, high, errs):
 
 
 class TooBig(Exception):
+    pass
+
+
+class BadRequest(Exception):
     pass
 
 
@@ -264,7 +271,10 @@ class Req:
         return self.query.get(name, [None])[0]
 
     def body(self):
-        n = int(self.env.get("CONTENT_LENGTH") or 0)
+        cl = self.env.get("CONTENT_LENGTH") or "0"
+        if not re.fullmatch("[0-9]+", cl):  # -1 だと read が EOF まで待つ
+            raise BadRequest
+        n = int(cl) if len(cl) < 10 else MAX_BODY + 1
         if n > MAX_BODY:
             raise TooBig
         return self.env["wsgi.input"].read(n)
@@ -360,7 +370,8 @@ def json_body(req):
         return None, problem(415)
     try:
         data = json.loads(req.body().decode("utf-8"))
-    except ValueError:  # UnicodeDecodeError も JSONDecodeError も ValueError
+        json.dumps(data, ensure_ascii=False).encode()  # 孤立サロゲートは、ここで UnicodeEncodeError にする
+    except (ValueError, RecursionError):  # UnicodeError も JSONDecodeError も ValueError。深い入れ子は RecursionError
         return None, problem(400)
     if not isinstance(data, dict):
         return None, problem(400)
@@ -422,7 +433,7 @@ def home(req):
 
 def html_list(req):
     errs = []
-    page = int_arg(req, "page", 1, 1, None, errs)
+    page = int_arg(req, "page", 1, 1, 2**58, errs)  # (page - 1) * 20 が 2**63 に収まる上限
     q = req.arg("q") or ""
     if errs:
         return html_resp(req, 422, error_list(errs))
@@ -590,6 +601,8 @@ def app(env, start_response):
         status, headers, body = dispatch(req)
     except TooBig:
         status, headers, body = problem(413)
+    except BadRequest:
+        status, headers, body = problem(400)
     except Exception:
         traceback.print_exc()
         status, headers, body = problem(500)
@@ -600,9 +613,19 @@ def app(env, start_response):
     return [body]
 
 
+class Handler(WSGIRequestHandler):
+    timeout = 10  # 何も送らない接続が、1 本のサーバ全体を止めないように
+
+    def handle(self):
+        try:
+            super().handle()
+        except TimeoutError:  # 時間切れの接続は、黙って閉じる
+            pass
+
+
 if __name__ == "__main__":
     init_db()
     host, port = os.environ.get("HOST", "127.0.0.1"), int(os.environ["PORT"])
-    with make_server(host, port, app) as server:
+    with make_server(host, port, app, handler_class=Handler) as server:
         print(f"listening on http://{host}:{port}", file=sys.stderr, flush=True)
         server.serve_forever()
