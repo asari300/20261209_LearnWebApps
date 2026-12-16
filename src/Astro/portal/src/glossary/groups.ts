@@ -21,7 +21,7 @@ export function kanaRow(yomi: string) {
 }
 
 export const abcLetter = (en: string) => {
-  const c = en.normalize('NFKC')[0]?.toUpperCase() ?? '';
+  const c = en.normalize('NFKD')[0]?.toUpperCase() ?? ''; // NFKD: É は E と結合文字に分かれ、先頭の E が残る
   return /^[A-Z]$/.test(c) ? c : '#';
 };
 

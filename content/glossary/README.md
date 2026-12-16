@@ -42,7 +42,7 @@ sources:
 | `chapters` | ○ | この語が出てくる章の番号（0〜26）の配列。1 個以上 |
 | `sources` | ○ | 4 の出典。1 個以上 |
 
-知らない鍵（`narrower`、`slug`、`title` など）は書けない。逆向きの関係（`narrower`、`required_by`）も書かない。
+知らない鍵（`narrower`、`slug`、`title` など）は書けない。逆向きの関係（`narrower`、`required_by`）も書かない。`ja`・`en`・`yomi`・`aliases`・`definition` は 1 行で書く（途中に改行を入れない）。`chapters` は同じ番号を 2 回書かない。`sources[].title` は空白だけにしない。
 
 ### ja・en・別名の重複
 
@@ -69,19 +69,19 @@ sources:
 | `broader` | 上位 | この語は挙げた語の「一種か一部」。`https` → `http`、`http-3` → `http`。「一種か一部」と言えないものは `broader` にしない |
 | `related` | 関連 | 階層でない連想。対称。`broader` で届く相手（上位の上位を含む）には使えない |
 | `requires` | 前提 | この語を学ぶ前に知っておく語。学習の順序。`csrf` → `cookie` |
-| `alternative` | 代替 | 同じ目的に使える別の選択肢。対称。`http-2` ↔ `http-3` |
+| `alternative` | 代替 | 同じ目的に使える別の選択肢。対称。`http-2` ↔ `http-3`。`broader` で届く相手には使えない（`related` と同じ） |
 | `implements` | 仕様 | この語は、挙げた仕様を実装したソフトウェアか機能。`nginx` → `http` |
 
 検査で落ちるもの:
 
 - 先の語が無い（`unknown-term`）。自分自身を指す（`self-reference`）。同じ先を 2 回書く（`duplicate-relation`）。
 - `broader` と `requires` の閉路。道筋が `a → b → c → a` の形で出る。
-- `related` の相手が、`broader` をたどって届く（`related-overlaps-broader`。SKOS の整合条件）。
+- `related` か `alternative` の相手が、`broader` をたどって届く（`related-overlaps-broader`。SKOS の整合条件。`alternative` は `skos:related` の部分プロパティ）。
 - 対称の 2 種（`related`・`alternative`）を両側に書くのは**よい**。どちらか片方に書けば足りる。出力（2.4）が `from < to` の 1 行にまとめる。
 
 ## 4. 出典（sources）
 
-1 語に 1 個以上。`{ title, url, checked }` の形で、`checked` は URL を開いて確かめた日（`YYYY-MM-DD`、日付は引用符なしで書く）。`url` は `http` か `https`。
+1 語に 1 個以上。`{ title, url, checked }` の形で、`checked` は URL を開いて確かめた日（`YYYY-MM-DD`、日付は引用符なしで書く）。実在しない日（`2026-02-31` など）は落ちる。YAML のパーサーは存在しない日を翌月に繰り上げて黙って通すので、読み込み（`content.config.ts`）が frontmatter の日付を文字列のまま検査に渡している。`url` は `http` か `https`。
 
 - 一次情報を選ぶ（RFC、W3C、WHATWG、MDN、公式の文書）。定義が出典の内容と合っていること。
 - 開けなかった URL、定義と合うか確かめていないものは、出典に書かない。語を書かずに報告する。
@@ -100,4 +100,4 @@ GLOSSARY_DIR=test/fixtures/glossary/bad-cycle-broader pnpm build   # 別の置�
 
 ## Summary (English)
 
-One glossary term is one Markdown file, `content/glossary/<slug>.md`; the file name is the slug. The frontmatter is validated by a Zod schema (`schema.ts`), and cross-term rules (unknown or self references, cycles in `broader`/`requires`, duplicate names and aliases, `related` overlapping `broader`) by a pure function (`validate.ts`). The portal build lists all violations and fails if there is at least one. Field names, length limits, the 11 categories (`categories.json`) and the 5 stored relation types (`broader`, `related`, `requires`, `alternative`, `implements`) match the shared contract in `spec/wiki/`; only `chapters` and `sources` are manuscript-only. Reverse relations are derived, never written; writing a symmetric relation (`related`, `alternative`) on both sides is allowed. Every term needs at least one source with a URL and a check date.
+One glossary term is one Markdown file, `content/glossary/<slug>.md`; the file name is the slug. The frontmatter is validated by a Zod schema (`schema.ts`), and cross-term rules (unknown or self references, cycles in `broader`/`requires`, duplicate names and aliases, `related` or `alternative` overlapping `broader`) by a pure function (`validate.ts`). The portal build lists all violations and fails if there is at least one. Field names, length limits, the 11 categories (`categories.json`) and the 5 stored relation types (`broader`, `related`, `requires`, `alternative`, `implements`) match the shared contract in `spec/wiki/`; only `chapters` and `sources` are manuscript-only. Reverse relations are derived, never written; writing a symmetric relation (`related`, `alternative`) on both sides is allowed. Every term needs at least one source with a URL and a check date.

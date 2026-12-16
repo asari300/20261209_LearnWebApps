@@ -14,7 +14,7 @@ const ref = (id: string) => ({ '@id': id });
 
 export function buildJsonLd(seed: Seed, site: string) {
   const base = `${site.replace(/\/+$/, '')}/glossary`;
-  const setId = `${base}/`, termId = (slug: string) => `${base}/${slug}/`, categoryId = (id: string) => `${base}/category/${id}/`;
+  const setId = `${base}/`, termId = (slug: string) => `${base}/${slug}/`, categoryId = (id: string) => `${base}/#category-${id}`; // 索引（/glossary/）の見出しの id。引くと索引が開く
   const relations = new Map<string, Record<string, { '@id': string }[]>>();
   for (const r of seed.relations) {
     const props = relations.get(r.from) ?? {};

@@ -49,3 +49,27 @@ test('原稿に本文（Markdown）があれば、詳細ページの「解説」
   });
   assert.equal(r.status, 0, r.log);
 });
+
+// 引用符なしの YAML の日付は、パーサーが 2026-02-31 を 03-03 に繰り上げて Date にする。読み込みが生の文字列を渡すので、ビルドでも落ちる
+test('引用符なしの存在しない日付（checked: 2026-02-31）でビルドが落ちる', () => {
+  const r = build('bad-date-unquoted');
+  assert.notEqual(r.status, 0);
+  assert.match(r.log, /a\.md: \[schema\] sources\.0\.checked: YYYY-MM-DD の、実在する日で書く/);
+});
+
+// 詳細ページの JSON-LD は <script> の中に生で埋める。値に </script> があっても、タグが閉じず、JSON として元に戻る
+test('定義に </script><img …> があっても、詳細ページの JSON-LD は閉じず、JSON.parse で元の文字列に戻る', () => {
+  const evil = '</script><img src=x onerror=alert(1)>';
+  const r = build('xss-script-close', (out) => {
+    const html = readFileSync(join(out, 'glossary/xss/index.html'), 'utf8');
+    // <meta name="description" content="…"> の属性値の中の < は、タグとして読まれない。属性値を除いて、生のタグが無いことを見る
+    const outsideAttrs = html.replace(/="[^"]*"/g, '=""');
+    assert.doesNotMatch(outsideAttrs, /<img src=x/);
+    assert.doesNotMatch(outsideAttrs, /<b>/);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.ok(ld.description['@value'].includes(evil));
+    assert.deepEqual(ld.alternateName, ['別名</script><b>']);
+    assert.ok(ld['skos:note'][0].startsWith('テスト用の出典</script>'));
+  });
+  assert.equal(r.status, 0, r.log);
+});

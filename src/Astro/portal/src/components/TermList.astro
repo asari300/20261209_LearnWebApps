@@ -11,7 +11,7 @@ const other = by === 'ja' ? 'en' : 'ja';
 {items.length === 0 ? <p>この分類の用語はまだ無い。</p> : (
   <ul class="terms">
     {items.map((t) => (
-      <li><TermLink slug={t.slug} name={t[by]} />{t[other] !== t[by] && <span class="sub">（<span lang={langOf(t[other]) ?? (other === 'en' ? 'en' : undefined)}>{t[other]}</span>）</span>}</li>
+      <li><TermLink slug={t.slug} name={t[by]} fallbackLang={by === 'en' ? 'en' : undefined} />{t[other] !== t[by] && <span class="sub">（<span lang={langOf(t[other]) ?? (other === 'en' ? 'en' : undefined)}>{t[other]}</span>）</span>}</li>
     ))}
   </ul>
 )}
