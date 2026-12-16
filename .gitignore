@@ -27,3 +27,6 @@ mise.local.lock
 
 # Astro ポータル（src/Astro/portal/）の生成物（出力の dist/ は上で無視している）
 .astro/
+
+# セッション記録は push しない（2026-12-16）
+log/sessions/

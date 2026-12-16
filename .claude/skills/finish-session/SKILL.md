@@ -66,40 +66,7 @@ git commit
 
 CI は main への push で回す（PR は使わない）。ユーザーの確認は要らない（2026-12-10 にユーザーが決めた）。**検収が済み、1 の検査が通っていること**が条件。
 
-### マージの前: セッション記録を保存してコミットする
-
-記録の保存は、サブエージェントの会話が終わってからでないとできない。検収のあと、マージの前に、feature ブランチの worktree で次を行う（フックは main の `log/local/` に書くので、保存し直してから写す）。
-
-```bash
-MAIN=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
-BRANCH=feature/sNNN-<topic>
-cd "$MAIN/.git-worktree/${BRANCH#feature/}"
-
-# 1. 保存し直す（最後の行に、本体の記録のパスが出る）
-MD=$(CLAUDE_PROJECT_DIR="$MAIN" python3 .claude/hooks/save_session_log.py --latest --match "$BRANCH" --out "$MAIN/log/local" | tail -n 1)
-
-# 2. 本体の記録と、サブエージェントの記録（本体の記録の名前 + -agent-<id>.md）をすべて上書きで写す
-mkdir -p log/sessions
-cp "$MD" "${MD%.md}"-agent-*.md log/sessions/
-
-# 3. 伏せ字の取りこぼしが 0 件か（CLAUDE_PROJECT_DIR を付けて、手元の追加の語 redact-terms.txt も見る）
-CLAUDE_PROJECT_DIR="$MAIN" python3 .claude/hooks/save_session_log.py --check log/sessions/*.md
-
-# 4. 3 の漏洩検査を、ステージした差分にかけ直してから、feature ブランチにコミットする
-git add -A
-git diff --cached -U0 | grep '^+' | grep -nE "$LEAK" \
-  && echo "漏洩の疑いあり。止める" || echo "漏洩の疑い 0 件"
-git commit -m "S<NNN>: セッション記録を保存" -m "<Co-Authored-By の行>"
-```
-
-- `--check` が 1 件でも出たら、コミットしない。スクリプトの規則か `redact-terms.txt` を直し、1 からやり直す。記録を手で直さない。`--check` の表示はローカルの名前と追加の語の中身を出さない。
-- `LEAK` は 3 の定義。別のシェルなら、3 の 1 行を再度実行する。
-- 写すのは `log/local/` の整形版（`*.md`）だけ。`log/local/raw/` の生ログは絶対にコミットしない（`git status` に出たら止める）。
-- 2 は毎回すべて上書きで写す。中身が同じなら git の差分は出ない。伏せ字の規則や `redact-terms.txt` を直したあと、終わったサブエージェントに追加で頼んで会話が延びたあとも、古い記録が残らない。サブエージェントの記録は、規則・語・元の会話のどれかが新しくなったときに保存し直される。
-- この記録は保存した時点までの写し。これ以降のやり取りは、次のセッションの保存で入る。
-- 同じセッションの記録を別のブランチが先にマージしていて、マージで衝突したら、新しい写し（この feature ブランチ側）を採る。
-
-コミットしたら、次のマージに進む。
+セッション記録は push しない（リポジトリが公開のため。2026-12-16 にユーザーが決めた）。フックが `log/local/` に書いたものを手元に残すだけで、`log/sessions/` には何も置かない。
 
 ```bash
 git -C "$MAIN" status --porcelain        # 未コミットの変更が無いか。あれば止めて伝える
@@ -117,4 +84,4 @@ git -C "$MAIN" push origin main
 - 3 の `LEAK` は、同じシェルで定義したものを使う。別のシェルなら、3 の 1 行を再度実行する。
 - feature ブランチは push しない。
 - push のあと、Actions の結果を確かめる。落ちたら、新しいセッション（worktree）で直す。
-- 取り込み済みで未コミットの変更が無い古い worktree は、ユーザーの確認を得てから `git worktree remove` と `git branch -d` で消す（`-D` と `--force` は使わない）。
+- push が済んだら、その worktree とブランチを `git worktree remove` と `git branch -d` で消す（`-D` と `--force` は使わない。ユーザーの確認は要らない。2026-12-16 にユーザーが決めた）。未コミットの変更が残っていたら、消さずに止めて伝える。
