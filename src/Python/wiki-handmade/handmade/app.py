@@ -408,6 +408,12 @@ def main():
     origins = [o.strip() for o in os.environ.get("HANDMADE_CORS_ORIGINS", "").split(",") if o.strip()]  # 契約の変数ではない。例 http://127.0.0.1:8005
     handler = create_app(os.environ.get("WIKI_DB", "wiki.db"), os.environ.get("WIKI_SEED"), cors_origins=origins,
                          cors_credentials=os.environ.get("HANDMADE_CORS_CREDENTIALS") == "1")
+    cert, key = os.environ.get("HANDMADE_TLS_CERT"), os.environ.get("HANDMADE_TLS_KEY")  # 契約の変数ではない。両方あるときだけ TLS
+    if bool(cert) != bool(key):
+        sys.exit("HANDMADE_TLS_CERT and HANDMADE_TLS_KEY must be set together")
+    tls = server.make_tls_context(cert, key, os.environ.get("SSLKEYLOGFILE")) if cert else None
     srv = server.listen(host, port)
     print(f"listening on {host}:{srv.getsockname()[1]}", file=sys.stderr, flush=True)
-    server.run(srv, handler)
+    if tls:
+        print("tls: on (TLS 1.2 or later, ALPN http/1.1)", file=sys.stderr, flush=True)
+    server.run(srv, handler, tls)

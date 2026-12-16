@@ -31,7 +31,7 @@
 | 4.1 ソケットから HTTP/1.1 | `steps/01_echo.py`〜`04_keepalive.py`（エコー → 固定応答 → 要求の解析 → keep-alive と chunked） | TCP の受け付け、要求行とヘッダの解析、`Content-Length`、chunked、持続接続 | Python 3.14.7（手元）、`socket`・`selectors`、curl 8.18.0（手元）、RFC 9112 |
 | 4.2 ミニフレームワーク | `handmade/`（ルータ、ミドルウェアの鎖、HTML と JSON の応答）。用語集の L0 と L1 の全部（検索を含む。S013） | ルーティング、ミドルウェア、コンテンツネゴシエーション（`Accept`）、`ETag` と `304`、`Cache-Control`、gzip | `sqlite3`・`gzip`・`hashlib`・`json`（標準）、RFC 9110・9111 |
 | 4.3 オリジン・Cookie・CORS | CORS のミドルウェア `cors`、Cookie の発行 `cookie.py` と属性の切り替え `/lab/cookie`、別ポートの観察用ページ `/lab/page`（S015。同じサーバを別のポートで 2 つ起こす。ブラウザでの観察はユーザー） | URL の構成、オリジンとサイトの違い、`SameSite`・`Secure`・`HttpOnly`・`__Host-`、単純要求とプリフライト | WHATWG Fetch（3.3 CORS protocol）、RFC 6265 と 6265bis-22 |
-| 4.4 TLS・DNS・プロキシ | `handmade` の TLS 化、DNS の問い合わせを UDP で組む `lab/dns_query.py`、`CONNECT` を通すフォワードプロキシ `lab/proxy.py` | TLS 1.3 のハンドシェイク、ALPN、SNI、鍵ログ、DNS のレコード型と再帰、`absolute-form` と `CONNECT` | `ssl`（OpenSSL 3.6.4 に結合）、`openssl` CLI 4.1.0、dig 9.20.24（すべて手元）、RFC 9846・9460 |
+| 4.4 TLS・DNS・プロキシ | `handmade` の TLS 化（環境変数 `HANDMADE_TLS_CERT`・`HANDMADE_TLS_KEY`。S017）、DNS の問い合わせを UDP で組む `lab/dns_query.py`（と、手元の応答役 `lab/dns_fake.py`）、`CONNECT` を通すフォワードプロキシ `lab/proxy.py`（中継先は許可リスト） | TLS 1.3 のハンドシェイク、ALPN、SNI、鍵ログ、DNS のレコード型と再帰、`absolute-form` と `CONNECT` | `ssl`（OpenSSL 3.6.4 に結合）、`openssl` CLI 4.1.0、dig 9.20.24（すべて手元）、RFC 9846・9460 |
 | 4.5 HTTP/2 と HTTP/3 の観察 | `src/Python/proto-lab-h2h3/`（Hypercorn で同じ応答を h1・h2・h3 で出す） | 接続の前置き、フレーム、ストリームの多重化、HPACK と QPACK、QUIC、`Alt-Svc` | Hypercorn 0.18.0、aioquic 1.9.3、curl の `--http2`（手元の nghttp2 1.68.0）、RFC 9113・9114・9000 |
 
 置き場所（案）:
@@ -41,14 +41,14 @@ src/Python/wiki-handmade/      # 共通お題の自作版。依存は標準ラ�
   pyproject.toml               # dependencies = []。dev に pytest と ruff（S012: 4.1 は unittest だけで、dev も空。pytest と ruff は第 0 章の設定が決まってから足す）
   handmade/{server,http,router,middleware,cookie,app}.py   # cookie.py は S015（4.3）
   steps/01_echo.py, 02_fixed_response.py, 03_parse.py, 04_keepalive.py   # S012 で作成済み
-  lab/{dns_query,proxy}.py, lab/README.md（観察の手順）
+  lab/{dns_query,dns_fake,proxy}.py, lab/README.md（観察の手順。S017 で作成済み）
   tests/
 src/Python/proto-lab-h2h3/     # 第三者のライブラリを使う観察用。wiki-handmade と分ける
 content/chapters/04-web-protocols/
 content/cards/04-web-protocols/
 ```
 
-起動は `uv run python -m handmade --port 8004`（TLS は `--tls-cert`・`--tls-key` を足して 8444）。観察の出力は `content/chapters/04-web-protocols/transcripts/` に、日付と道具の版を添えて保存する。
+起動は `PORT=8004 python3 -m handmade`（TLS は環境変数 `HANDMADE_TLS_CERT`・`HANDMADE_TLS_KEY` を足して、ポート 8444。契約の起動の約束は `PORT` などの環境変数で、`app.toml` の `start` も `python3 -m handmade` のため、コマンドの引数ではなく環境変数にした。S017）。観察の出力は `content/chapters/04-web-protocols/transcripts/` に、日付と道具の版を添えて保存する。
 
 ## 4. 共通お題との関係
 
@@ -133,6 +133,7 @@ content/cards/04-web-protocols/
 
 ## 9. 前提と環境
 
+- 外への通信の範囲（2026-12-16 にユーザーが決めた。7.8）: 4.4・4.5 で外へ出してよいのは、公開のリゾルバへの DNS の問い合わせだけ（予約済みの名前、全部で 10 回以内）。TLS・プロキシ・`curl` は `127.0.0.1` に限る。下の「公開ホストへの `dig`・`curl -I`・`openssl s_client`」はこの範囲に絞る（S017 は DNS を 6 回）。
 - 手元で確認済み（2026-12-09）: Python 3.14.7（uv には 3.15.2 もある）、curl 8.18.0（Features に `HTTP2` あり、**`HTTP3` は無い**。`--http3` の指定だけは存在する）、`openssl` 4.1.0（`s_client` に `-quic`・`-alpn`・`-keylogfile`・`-trace` がある）、dig 9.20.24、`ss`。
 - 無いもの: `nghttp`・`h2load`・`tcpdump`・`tshark`。
 - HTTP/2 の観察: Hypercorn（h2 は既定で入る）を TLS で立て、`curl -v --http2 --cacert <証明書> https://localhost:8443/` で `ALPN: server accepted h2` と `* using HTTP/2` を見る。h2c は `--http2-prior-knowledge`。
@@ -143,7 +144,7 @@ content/cards/04-web-protocols/
 エージェントができること:
 
 - uv での Python の依存の追加（`proto-lab-h2h3` だけ）、自己署名の証明書の生成（`openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 -subj /CN=localhost -addext subjectAltName=DNS:localhost,IP:127.0.0.1`。出力先は `log/local/certs/`）。
-- `127.0.0.1` での起動と観察、公開ホストへの読み取りだけの `dig`・`curl -I`・`openssl s_client`。
+- `127.0.0.1` での起動と観察、公開のリゾルバへの DNS の問い合わせ（上の範囲だけ。公開ホストへの `curl -I`・`openssl s_client` は行わない）。
 
 ユーザーが行うこと:
 
@@ -158,7 +159,7 @@ content/cards/04-web-protocols/
 | 1 | `web-proto-socket` | 4.1。`steps/`、解説、カード 12 枚 | 第 0 章の後ならいつでも |
 | 2 | `web-proto-minifw` | 4.2。`handmade/`、契約テストの L1 全部（S013 で通過） | 1 の後。契約テストの確定（第 0 章）が要る |
 | 3 | `web-proto-origin` | 4.3。CORS・Cookie のミドルウェアと観察ページ（S015 で作成。ブラウザでの観察はユーザーが行う） | 2 の後。4 と並行可 |
-| 4 | `web-proto-tls-dns` | 4.4。TLS 化、`dns_query.py`、`proxy.py` | 2 の後。3 と並行可 |
+| 4 | `web-proto-tls-dns` | 4.4。TLS 化、`dns_query.py`、`proxy.py`（S017 で作成。DNS の問い合わせは外へ 6 回、それ以外は 127.0.0.1。ブラウザでの観察はユーザーが行う） | 2 の後。3 と並行可 |
 | 5 | `web-proto-h2h3` | 4.5。`proto-lab-h2h3/`、比較の記録 | 1 の後。2〜4 と並行可 |
 | 6 | `web-proto-review` | 用語の参照、カードの解き直し、解説の通し読み、島 | 最後 |
 

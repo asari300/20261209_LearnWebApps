@@ -5,11 +5,12 @@
 
 import re
 import socket
+import ssl
 import sys
 import threading
 from email.utils import formatdate
 
-from .http import REASONS, HttpError, Reader, Request, Response, read_request
+from .http import REASONS, REQUEST_TIMEOUT, HttpError, Reader, Request, Response, read_request
 
 MAX_THREADS = 16  # 同時に扱う接続の数（RAM 7 GB の手元で、スレッドを増やしすぎない）
 MAX_REQUESTS_PER_CONNECTION = 100  # 1 本の接続で答える要求の数。使い続ける客が 1 つのスレッドを占め続けないように
@@ -71,6 +72,18 @@ def serve(conn, handler):
         conn.close()
 
 
+def make_tls_context(certfile, keyfile, keylog=None):
+    """TLS の設定（4.4）。TLS 1.2 未満は受けない（1.3 が使えれば 1.3 になる）。ALPN は http/1.1 だけ（h2 は話せないので名乗らない）。
+    keylog は鍵ログ（NSS 形式）の書き先。Wireshark で復号するための観察用で、鍵の秘密が出る。"""
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(certfile, keyfile)
+    ctx.set_alpn_protocols(["http/1.1"])
+    if keylog:
+        ctx.keylog_filename = keylog
+    return ctx
+
+
 def listen(host, port):
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -79,12 +92,22 @@ def listen(host, port):
     return server
 
 
-def run(server, handler):
-    """受け付けを繰り返す（戻らない）。接続ごとに 1 本のスレッド、同時に MAX_THREADS 本まで。"""
+def run(server, handler, tls=None):
+    """受け付けを繰り返す（戻らない）。接続ごとに 1 本のスレッド、同時に MAX_THREADS 本まで。
+    tls（SSLContext）があれば、各接続を TLS で包む。握手は接続のスレッドで行う（握手の途中で止まる客が、受け付けを止めないように）。"""
     slots = threading.BoundedSemaphore(MAX_THREADS)
 
     def work(conn):
         try:
+            if tls:
+                try:
+                    conn.settimeout(REQUEST_TIMEOUT)
+                    conn = tls.wrap_socket(conn, server_side=True, do_handshake_on_connect=False)
+                    conn.do_handshake()
+                except OSError as e:  # ssl.SSLError も TimeoutError もここ。平文で来た客・版が合わない客・握手の途中で切った客
+                    print(f"tls handshake failed: {e!r}", file=sys.stderr, flush=True)
+                    conn.close()
+                    return
             serve(conn, handler)
         finally:
             slots.release()

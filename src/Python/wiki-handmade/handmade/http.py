@@ -136,7 +136,8 @@ def read_request(r):
         raise HttpError(400, "malformed HTTP version")
     if version not in ("HTTP/1.0", "HTTP/1.1"):
         raise HttpError(505, "only HTTP/1.0 and HTTP/1.1")
-    # shortcut: origin-form（/ で始まる）だけ。absolute-form・authority-form・* は 400 にする。プロキシを作る 4.4 で足す。
+    # shortcut: origin-form（/ で始まる）だけ。absolute-form・authority-form・* は 400 にする（プロキシ lab/proxy.py は別の解析を持つ）。
+    # RFC 9112 の 3.2.2 は、サーバは absolute-form も受けなければならない（MUST）と言う。このサーバはそれを満たさない。
     if not target.startswith("/") or re.search(r"[\x00-\x20\x7f]", target):
         raise HttpError(400, "unsupported request-target")
 
