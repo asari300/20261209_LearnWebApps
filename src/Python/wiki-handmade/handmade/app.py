@@ -154,8 +154,11 @@ def int_arg(req, name, default, low, high, errs):
     if not re.fullmatch(r"[+-]?[0-9]+", v):
         errs.append((name, "invalid_type"))
         return default
-    n = int(v) if len(v) < 18 else low - 1  # 桁が多すぎれば範囲外
-    if n < low or (high is not None and n > high):
+    try:
+        n = int(v)  # 先頭の 0 は読み捨てる（"0005" は 5）。5000 桁は int() が ValueError にする（桁数の上限 4300）
+    except ValueError:
+        n = None
+    if n is None or abs(n) > 2**62 or n < low or (high is not None and n > high):  # 巨大な数は範囲外（型は整数）
         errs.append((name, "out_of_range"))
         return default
     return n

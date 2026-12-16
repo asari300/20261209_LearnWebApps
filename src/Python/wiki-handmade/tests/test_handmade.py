@@ -246,6 +246,18 @@ class WikiTests(AppTestCase):
         self.assertEqual(self.call("/api/terms/nope").headers["Content-Type"], "application/problem+json")
         self.assertEqual(self.call("/api/terms?limit=0").status, 422)
 
+    def test_integer_query_arguments(self):
+        offset = lambda v: self.call(f"/api/terms?offset={v}")  # noqa: E731
+        self.assertEqual(json.loads(offset("0000000000000000000005").body)["offset"], 5)  # 桁が多くても、値が 5 なら 5
+        for v, status in (("5", 200), ("%2B5", 200), ("-1", 422), ("x", 422), ("1" * 20, 422), ("9" * 5000, 422), ("-" + "9" * 5000, 422), (str(2**62), 200), (str(2**62 + 1), 422)):
+            with self.subTest(offset=v[:30]):
+                r = offset(v)
+                self.assertEqual(r.status, status)
+                if status == 422:  # 型は整数なので、invalid_type ではなく範囲外
+                    code = "invalid_type" if v == "x" else "out_of_range"
+                    self.assertIn(code, r.body.decode())
+        self.assertEqual(self.call("/api/terms?limit=" + "0" * 30 + "7").status, 200)
+
     def test_no_write_elements_in_l1(self):
         # 書き込みの入口（#new-link・#edit-link・削除フォームと CSRF の隠し入力）は L2 の要素。動かない偽物を出さない
         for path in ("/", "/terms", "/terms/a-http"):
@@ -436,6 +448,32 @@ class ConnectionTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(hhttp.HttpError) as cm:
                 parse(*bad)
             self.assertEqual(cm.exception.status, 400)
+
+    def test_408_when_the_head_arrived_but_no_body_byte(self):
+        old, hhttp.REQUEST_TIMEOUT = hhttp.REQUEST_TIMEOUT, 0.2
+        self.addCleanup(setattr, hhttp, "REQUEST_TIMEOUT", old)
+        self.a.sendall(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\n")  # 頭だけ。本文は 1 バイトも来ない（Reader の buf は空になる）
+        server.serve(self.b, lambda req: hhttp.Response(200, b"ok"))
+        self.a.settimeout(3)
+        self.assertTrue(self.a.recv(4096).startswith(b"HTTP/1.1 408 "))
+
+    def test_idle_persistent_connection_is_closed_silently(self):
+        old, hhttp.IDLE_TIMEOUT = hhttp.IDLE_TIMEOUT, 0.2
+        self.addCleanup(setattr, hhttp, "IDLE_TIMEOUT", old)
+        self.a.sendall(b"GET / HTTP/1.1\r\nHost: x\r\n\r\n")  # 1 つ答えたあと、次の要求が来ない
+        server.serve(self.b, lambda req: hhttp.Response(200, b"ok"))
+        self.a.settimeout(3)
+        out = b""
+        while data := self.a.recv(4096):
+            out += data
+        self.assertEqual(out.count(b"HTTP/1.1 "), 1)  # 408 は付かない
+        self.assertNotIn(b" 408 ", out)
+
+    def test_reader_is_not_quadratic_for_tiny_chunks(self):
+        n = hhttp.MAX_BODY  # 1 バイトずつの chunked で、上限いっぱいの 1 MiB。bytes を足して切り直す作りだと 24 秒かかり、10 秒の制限（TimeoutError）で落ちる。bytearray なら 3 秒ほど
+        raw = b"POST / HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n" + b"1\r\nx\r\n" * n + b"0\r\n\r\n"
+        threading.Thread(target=lambda: (self.a.sendall(raw), self.a.close()), daemon=True).start()
+        self.assertEqual(len(hhttp.read_request(hhttp.Reader(self.b)).body), n)
 
     def test_expect_100_continue_is_answered_before_the_body(self):
         self.a.sendall(b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 3\r\nExpect: 100-continue\r\n\r\n")

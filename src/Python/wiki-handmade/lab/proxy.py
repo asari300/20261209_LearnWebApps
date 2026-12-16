@@ -9,6 +9,7 @@
 """
 
 import argparse
+import contextlib
 import re
 import selectors
 import socket
@@ -21,6 +22,12 @@ MAX_HEAD = 16384
 MAX_THREADS = 16
 IDLE = 30  # トンネルで、どちらからも来ない秒数。過ぎたら閉じる
 VIA = "1.1 lab-proxy"  # RFC 9110 の 7.6.3: 転送する側は、要求と応答に Via を足す
+TOKEN = re.compile(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")  # RFC 9110 の 5.6.2。ヘッダ名の文字
+HOP_BY_HOP = ("connection", "proxy-connection", "keep-alive", "proxy-authorization", "via")  # 区間ごとのヘッダ。次へ渡さない
+
+
+class BadRequest(Exception):
+    """転送できない要求（400 にする）。上流へは 1 バイトも送らない。"""
 
 
 def split_target(method, target):
@@ -63,40 +70,60 @@ def reply(sock, status, reason, body=""):
 
 
 def tunnel(a, b, rest=b""):
-    """両方向にバイトを写す。中身は見ない（TLS なら暗号文のまま）。どちらかが閉じるか、IDLE 秒来なければ終わり。"""
+    """両方向にバイトを写す。中身は見ない（TLS なら暗号文のまま）。片側が送信を閉じても（半閉じ）、もう一方の残りを届ける。両方が閉じるか、IDLE 秒来なければ終わり。"""
     if rest:
         b.sendall(rest)
     sel = selectors.DefaultSelector()
     sel.register(a, selectors.EVENT_READ, b)
     sel.register(b, selectors.EVENT_READ, a)
     try:
-        while events := sel.select(IDLE):
+        while sel.get_map() and (events := sel.select(IDLE)):
             for key, _ in events:
                 data = key.fileobj.recv(65536)
-                if not data:
-                    return
-                key.data.sendall(data)
+                if data:
+                    key.data.sendall(data)
+                    continue
+                sel.unregister(key.fileobj)  # この側はもう来ない。相手には「送信は終わり」を伝え、相手から来る残りは読み続ける
+                with contextlib.suppress(OSError):
+                    key.data.shutdown(socket.SHUT_WR)
     finally:
         sel.close()
 
 
-def forward_http(client, upstream, head, rest, path):
-    """absolute-form の要求を origin-form に直して送り、応答を返す。Connection: close で 1 往復だけ（持続接続を扱わない）。"""
+def build_forward(head, path, rest):
+    """absolute-form の要求の頭を、origin-form に直して上流へ送るバイト列にする。(送るバイト列, まだ読むべき本文のバイト数) を返す。
+    送れない形（単独の CR・LF、折り返し、不正なヘッダ名、Content-Length の重複や不正）は BadRequest、chunked は NotImplementedError。
+    ここで全部確かめてから上流へつなぐ。ヘッダの途中の LF の後ろに Transfer-Encoding を隠す要求を、上流が別の要求の枠として読まないように。"""
     lines = head.decode("latin-1").split("\r\n")
+    if any("\r" in line or "\n" in line for line in lines):
+        raise BadRequest("bare CR or LF")  # handmade/http.py と同じ規則。行末は CRLF だけ
     method, _, version = lines[0].split(" ")
-    out = [f"{method} {path} {version}"]
+    out, lengths = [f"{method} {path} {version}"], []
     for line in lines[1:]:
-        name = line.partition(":")[0].strip().lower()
-        if name in ("connection", "proxy-connection", "keep-alive", "proxy-authorization", "via"):  # 区間ごとのヘッダ。次へ渡さない
+        name, colon, value = line.partition(":")
+        if line[:1] in (" ", "\t") or not colon or not TOKEN.fullmatch(name):  # 折り返し、名前と ":" の間の空白、":" が無い行
+            raise BadRequest("malformed header line")
+        name = name.lower()
+        if name in HOP_BY_HOP:
             continue
         if name == "transfer-encoding":
             raise NotImplementedError("chunked request bodies")  # shortcut: Content-Length の本文だけ。chunked は 501 にする
+        if name == "content-length":
+            lengths.append(value.strip(" \t"))
         out.append(line)
+    # shortcut: Connection に挙げられた名前のヘッダ（RFC 9110 の 7.6.1）は消さない。
+    if len(lengths) > 1 or (lengths and not re.fullmatch(r"[0-9]{1,15}", lengths[0])):
+        raise BadRequest("invalid Content-Length")  # 2 行・"5, 5"・"+5"・桁あふれ。重複は、上流と食い違えば密輸の入口になるので、同じ値でも拒む
+    n = int(lengths[0]) if lengths else 0
+    body = rest[:n]  # 本文のあとに続く余分なバイトは、上流へ渡さない（次の要求として読まれないように）
     out += [f"Via: {VIA}", "Connection: close"]
-    upstream.sendall(("\r\n".join(out) + "\r\n\r\n").encode("latin-1") + rest)
-    # 要求の本文の残りを送る（Content-Length のぶん）
-    need = sum(int(v) for n, _, v in (ln.partition(":") for ln in lines[1:]) if n.strip().lower() == "content-length") - len(rest)
-    while need > 0:
+    return ("\r\n".join(out) + "\r\n\r\n").encode("latin-1") + body, n - len(body)
+
+
+def forward_http(client, upstream, wire, need):
+    """build_forward の結果を上流へ送り、応答を返す。Connection: close で 1 往復だけ（持続接続を扱わない）。"""
+    upstream.sendall(wire)
+    while need > 0:  # 要求の本文の残りを送る（Content-Length のぶん）
         data = client.recv(min(need, 65536))
         if not data:
             break
@@ -131,6 +158,17 @@ def handle(client, allow, log):
             log(f"{method} {target} -> 403 host not allowed")
             reply(client, 403, "Forbidden", f"{host} is not in the allow-list\n")
             return
+        wire = need = None
+        if method != "CONNECT":  # 上流へつなぐ前に、転送できる形かを確かめる
+            try:
+                wire, need = build_forward(head, path, rest)
+            except BadRequest as e:
+                log(f"{method} {target} -> 400 {e}")
+                reply(client, 400, "Bad Request", f"{e}\n")
+                return
+            except NotImplementedError as e:
+                reply(client, 501, "Not Implemented", f"{e}\n")
+                return
         try:
             upstream = socket.create_connection((host, port), timeout=5)
         except OSError as e:
@@ -145,10 +183,7 @@ def handle(client, allow, log):
                 tunnel(client, upstream, rest)
             else:
                 log(f"{method} {target} -> forward")
-                try:
-                    forward_http(client, upstream, head, rest, path)
-                except NotImplementedError as e:
-                    reply(client, 501, "Not Implemented", f"{e}\n")
+                forward_http(client, upstream, wire, need)
     except (OSError, ValueError):
         pass  # 相手が先に切った、応答の頭が壊れていた、など。学習用なので黙って閉じる
     finally:

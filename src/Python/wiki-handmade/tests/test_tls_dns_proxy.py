@@ -12,9 +12,11 @@ import http.client
 import http.server
 import os
 import pathlib
+import re
 import shutil
 import socket
 import ssl
+import stat
 import subprocess
 import sys
 import tempfile
@@ -256,6 +258,20 @@ class TlsTests(unittest.TestCase):
         self.assertIn("SERVER_HANDSHAKE_TRAFFIC_SECRET", text)  # TLS 1.3 の鍵ログの行（NSS 形式）
         self.assertIn("CLIENT_TRAFFIC_SECRET_0", text)
 
+    def test_keylog_file_is_private(self):
+        server = handmade_server()
+        fresh, old = pathlib.Path(self.td.name) / "fresh-keys.log", pathlib.Path(self.td.name) / "old-keys.log"
+        old.write_text("")
+        old.chmod(0o644)  # 前からあるファイル
+        mask = os.umask(0o022)  # 緩い umask でも
+        try:
+            server.make_tls_context(self.cert, self.key, str(fresh))
+            server.make_tls_context(self.cert, self.key, str(old))
+        finally:
+            os.umask(mask)
+        for f in (fresh, old):
+            self.assertEqual(stat.S_IMODE(f.stat().st_mode), 0o600, f.name)  # 鍵の秘密は、持ち主しか読めない
+
     def test_only_one_of_cert_and_key_does_not_start(self):
         p = subprocess.run([sys.executable, "-m", "handmade"], cwd=ROOT, env=self.env(HANDMADE_TLS_CERT=self.cert), capture_output=True, text=True, timeout=10)
         self.assertNotEqual(p.returncode, 0)
@@ -338,6 +354,101 @@ class ProxyTests(unittest.TestCase):
     def test_chunked_request_body_is_501(self):
         raw = f"POST http://127.0.0.1:{self.oport}/ HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n".encode()
         self.assertTrue(self.talk(raw).startswith(b"HTTP/1.1 501"))
+
+    def recording_origin(self):
+        """1 本の接続を受けて、届いたバイト（頭と、Content-Length のぶんの本文、そのあとの余り）を記録し、200 を返す上流役。(ポート, 記録のリスト)"""
+        srv = socket.socket()
+        srv.bind(("127.0.0.1", 0))
+        srv.listen()
+        got = []
+
+        def run():
+            try:
+                srv.settimeout(5)
+                conn, _ = srv.accept()
+            except OSError:
+                return
+            with conn:
+                conn.settimeout(0.25)
+                data = b""
+                try:
+                    while b"\r\n\r\n" not in data:
+                        data += conn.recv(4096)
+                    m = re.search(rb"(?i)\r\ncontent-length: *(\d+)", data)
+                    while m and len(data.split(b"\r\n\r\n", 1)[1]) < int(m[1]):
+                        data += conn.recv(4096)
+                    conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+                    data += conn.recv(4096)  # 余りがあれば、ここで拾う（無ければ timeout まで待って終わる）
+                except OSError:
+                    pass
+                got.append(data)
+
+        t = threading.Thread(target=run)
+        t.start()
+        self.addCleanup(t.join, 5)
+        self.addCleanup(srv.close)
+
+        def wake():  # 誰も来なかったときは、accept で待つ側を起こす
+            with contextlib.suppress(OSError):
+                srv.shutdown(socket.SHUT_RDWR)
+
+        self.addCleanup(wake)
+        return srv.getsockname()[1], got
+
+    def test_hop_by_hop_headers_are_not_forwarded(self):
+        port, got = self.recording_origin()
+        raw = (f"GET http://127.0.0.1:{port}/p?q=1 HTTP/1.1\r\nHost: x\r\nConnection: keep-alive\r\nProxy-Connection: Keep-Alive\r\nKeep-Alive: 5\r\n"
+               "Proxy-Authorization: Basic eDp5\r\nVia: 1.0 evil\r\nX-Keep: 1\r\n\r\n").encode()
+        self.assertTrue(self.talk(raw).startswith(b"HTTP/1.1 200"))
+        head = got[0].decode("latin-1").split("\r\n")
+        self.assertEqual(head[0], "GET /p?q=1 HTTP/1.1")  # absolute-form は origin-form に直る
+        names = [ln.split(":")[0].lower() for ln in head[1:] if ln]
+        for hop in ("proxy-connection", "keep-alive", "proxy-authorization"):
+            self.assertNotIn(hop, names)
+        self.assertEqual([ln for ln in head if ln.lower().startswith(("connection:", "via:"))], ["Via: 1.1 lab-proxy", "Connection: close"])  # 客のものは消え、自分のものだけ
+        self.assertIn("X-Keep: 1", head)  # 区間ごとでないヘッダは通る
+
+    def test_unsafe_requests_are_400_and_nothing_reaches_the_origin(self):
+        port, got = self.recording_origin()
+        head = f"POST http://127.0.0.1:{port}/ HTTP/1.1\r\nHost: x\r\n"
+        for extra in ("X-A: 1\nTransfer-Encoding: chunked\r\n",  # 値の途中の LF の後ろに隠した Transfer-Encoding
+                      "X-A: 1\rTransfer-Encoding: chunked\r\n", "X-A: 1\nContent-Length: 5\r\n",
+                      "Content-Length: 3\r\nContent-Length: 3\r\n", "Content-Length: 3, 3\r\n", "Content-Length: +3\r\n", "Content-Length: abc\r\n",
+                      "Content-Length: " + "9" * 20 + "\r\n", "Content-Length: 3\r\nContent-Length: 4\r\n",
+                      "A: b\r\n folded\r\n", "Content-Length : 3\r\n", "no colon\r\n"):  # fmt: skip
+            with self.subTest(extra=extra):
+                out = self.talk((head + extra + "\r\nabc").encode())
+                self.assertTrue(out.startswith(b"HTTP/1.1 400"), out[:40])
+        self.assertEqual(got, [])  # 上流へは、つなぎにも来ていない
+
+    def test_body_is_cut_at_content_length(self):
+        port, got = self.recording_origin()
+        raw = f"POST http://127.0.0.1:{port}/ HTTP/1.1\r\nHost: x\r\nContent-Length: 3\r\n\r\nabcGET /evil HTTP/1.1\r\n\r\n".encode()
+        self.assertTrue(self.talk(raw).startswith(b"HTTP/1.1 200"))
+        self.assertTrue(got[0].endswith(b"\r\n\r\nabc"), got[0])  # 本文のあとの余りは、上流の次の要求にならない
+
+    def test_tunnel_delivers_the_rest_after_one_side_half_closes(self):
+        client, p1 = socket.socketpair()
+        p2, server = socket.socketpair()
+        for sk in (client, p1, p2, server):
+            self.addCleanup(sk.close)
+        t = threading.Thread(target=proxy.tunnel, args=(p1, p2))
+        t.start()
+        self.addCleanup(t.join, 5)
+        client.settimeout(5)
+        server.settimeout(5)
+        client.sendall(b"request")
+        client.shutdown(socket.SHUT_WR)  # 客は送り終えた。応答はまだ受け取る
+        got = b""
+        while chunk := server.recv(100):  # 送信の終わり（EOF）が、上流へ伝わる
+            got += chunk
+        self.assertEqual(got, b"request")
+        server.sendall(b"late reply")  # 半閉じのあとに来る応答
+        server.shutdown(socket.SHUT_WR)
+        got = b""
+        while chunk := client.recv(100):  # 全部届き、最後に EOF が来る
+            got += chunk
+        self.assertEqual(got, b"late reply")
 
     @unittest.skipUnless(OPENSSL, "openssl のコマンドが無い")
     def test_connect_tunnels_tls_to_the_handmade_server(self):

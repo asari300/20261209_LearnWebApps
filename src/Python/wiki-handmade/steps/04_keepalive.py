@@ -46,8 +46,10 @@ class Reader:
 
     def __init__(self, sock):
         self.sock = sock
+        # shortcut: buf は bytes で、読むたびに残りをコピーする。1 バイトずつの chunked（1 MiB で 100 万個）では時間が 2 乗に伸びる。handmade/http.py は bytearray にして直した。
         self.buf = b""
         self.deadline = time.monotonic() + REQUEST_TIMEOUT
+        self.started = False  # この要求の最初のバイトを受けたか。時間切れで 408 を返すかどうかの判定（頭だけで本文が 0 バイトの要求も 408 にするため）
 
     def fill(self):
         """バイトを足す。相手が閉じていたら False。制限時間を過ぎたら TimeoutError。"""
@@ -91,6 +93,7 @@ def read_request(r):
         r.deadline = time.monotonic() + IDLE_TIMEOUT
         if not r.fill():
             return None
+    r.started = True
     r.deadline = time.monotonic() + REQUEST_TIMEOUT
     while (end := r.buf.find(b"\r\n\r\n")) < 0:  # 要求の頭は、空行（CRLF CRLF）で終わる
         if b"\r\n" not in r.buf and len(r.buf) > MAX_REQUEST_LINE:
@@ -267,6 +270,7 @@ def serve(conn):
                 return  # 枠が壊れた接続は閉じる。続きを読むと、本文の境目が分からない
             if req is None:
                 return
+            r.started = False  # 読み終えた
             status, headers, body = handle(req)
             tokens = {t.strip().lower() for v in req.all("connection") for t in v.split(",")}
             # shortcut: 1 接続あたりの要求の数に上限が無い。使い続ける客が 1 つのスレッドを占める。4.2 で上限を付ける。
@@ -276,7 +280,7 @@ def serve(conn):
             if not keep:
                 return
     except TimeoutError:
-        if r.buf:  # 途中まで来て止まった要求だけ 408 を返す。空いていただけの接続は黙って閉じる
+        if r.started:  # 最初のバイトが来たあとで止まった要求だけ 408 を返す（頭だけで本文が 0 バイトでも）。空いていただけの接続は黙って閉じる
             send_response(conn, None, 408, {}, b"request timeout\n", keep=False)
     except ConnectionError:
         pass  # 相手が先に切った

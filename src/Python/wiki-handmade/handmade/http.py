@@ -68,8 +68,9 @@ class Reader:
 
     def __init__(self, sock):
         self.sock = sock
-        self.buf = b""
+        self.buf = bytearray()  # bytes にすると、細切れの chunked で「足すたびに全部コピー」が 2 乗になる
         self.deadline = time.monotonic() + REQUEST_TIMEOUT
+        self.started = False  # この要求の最初のバイトを受けたか。時間切れで 408 を返すかどうかの判定（read_request が立て、serve が下ろす）
 
     def fill(self):
         """バイトを足す。相手が閉じていたら False。制限時間を過ぎたら TimeoutError。"""
@@ -86,7 +87,8 @@ class Reader:
         while (i := self.buf.find(b"\r\n")) < 0:
             if len(self.buf) > limit or not self.fill():
                 raise HttpError(400, "line too long or cut off")
-        line, self.buf = self.buf[:i], self.buf[i + 2 :]
+        line = bytes(self.buf[:i])
+        del self.buf[: i + 2]
         if len(line) > limit:
             raise HttpError(400, "line too long")
         return line
@@ -95,7 +97,8 @@ class Reader:
         while len(self.buf) < n:
             if not self.fill():
                 raise HttpError(400, "body cut off")
-        data, self.buf = self.buf[:n], self.buf[n:]
+        data = bytes(self.buf[:n])
+        del self.buf[:n]
         return data
 
 
@@ -105,6 +108,7 @@ def read_request(r):
         r.deadline = time.monotonic() + IDLE_TIMEOUT
         if not r.fill():
             return None
+    r.started = True
     r.deadline = time.monotonic() + REQUEST_TIMEOUT
     while (end := r.buf.find(b"\r\n\r\n")) < 0:  # 要求の頭は、空行（CRLF CRLF）で終わる
         if b"\r\n" not in r.buf and len(r.buf) > MAX_REQUEST_LINE:
@@ -117,7 +121,10 @@ def read_request(r):
             return None
     if end > MAX_HEAD:
         raise HttpError(431, "header section too large")
-    head, r.buf = r.buf[:end], r.buf[end + 4 :]
+    head = bytes(r.buf[:end])
+    del r.buf[: end + 4]
+    if head.startswith(b"\r\n"):
+        head = head[2:]  # 要求行の前の空行は 1 つだけ読み捨てる（RFC 9112 の 2.2 の SHOULD）。2 つ以上は、空の要求行になって 400
     lines = head.split(b"\r\n")
     if any(b"\r" in line or b"\n" in line for line in lines):
         raise HttpError(400, "bare CR or LF")  # 行末は CRLF だけ。LF だけの行を許すと、相手によって解釈が割れる
@@ -197,7 +204,7 @@ def _expect_continue(r, req):
 
 def read_chunked(r):
     """chunked の本文を読んで 1 つにつなぐ。形式: 16 進のサイズ [;拡張] CRLF データ CRLF ... 0 CRLF [トレーラ] CRLF"""
-    body = b""
+    body = bytearray()
     while True:
         size_text = r.read_line(1024).split(b";", 1)[0]  # shortcut: chunk-ext（; 以降）は読み捨てる。
         if not re.fullmatch(rb"[0-9A-Fa-f]{1,8}", size_text):  # int(x, 16) は "+5"・"0x5"・"5_0" も受けるので、先に形を見る
@@ -215,7 +222,7 @@ def read_chunked(r):
         total += len(line)
         if total > MAX_HEAD:
             raise HttpError(431, "trailer too large")  # shortcut: トレーラは捨てる。
-    return body
+    return bytes(body)
 
 
 # ---------------------------------------------------------------- ヘッダの値の解釈

@@ -3,6 +3,7 @@
 ハンドラは `Request -> Response` の関数（ミドルウェアの鎖の頭）。HTTP の文面（枠）はここと http.py だけが知っている。
 """
 
+import os
 import re
 import socket
 import ssl
@@ -51,6 +52,7 @@ def serve(conn, handler):
                 return  # 枠が壊れた接続は閉じる。続きを読むと、本文の境目が分からない
             if req is None:
                 return
+            r.started = False  # 読み終えた。ここから先の時間切れ（応答を書く間など）は、要求の途中ではない
             try:
                 resp = handler(req)
             except Exception as e:  # ミドルウェアの catch_errors が先に受けるので、ここまで来るのは鎖の外の失敗
@@ -62,7 +64,7 @@ def serve(conn, handler):
             if not keep:
                 return
     except TimeoutError:
-        if r.buf:  # 途中まで来て止まった要求だけ 408 を返す。空いていただけの接続は黙って閉じる
+        if r.started:  # 最初のバイトが来たあとで止まった要求だけ 408 を返す（頭だけで本文が 0 バイトでも）。空いていただけの接続は黙って閉じる
             send_response(conn, None, text_response(408, "request timeout"), keep=False)
     except ConnectionError:
         pass  # 相手が先に切った
@@ -80,6 +82,9 @@ def make_tls_context(certfile, keyfile, keylog=None):
     ctx.load_cert_chain(certfile, keyfile)
     ctx.set_alpn_protocols(["http/1.1"])
     if keylog:
+        fd = os.open(keylog, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)  # 先に 0600 で作る。OpenSSL に任せると umask 次第（0644 など）で、鍵の秘密が他人に読める
+        os.fchmod(fd, 0o600)  # 前からあるファイルも 0600 にする
+        os.close(fd)
         ctx.keylog_filename = keylog
     return ctx
 
