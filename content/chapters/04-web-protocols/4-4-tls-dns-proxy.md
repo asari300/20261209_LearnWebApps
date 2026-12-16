@@ -91,7 +91,7 @@ Finished                                        ──→
 
 ### 鍵ログ（`SSLKEYLOGFILE`）
 
-TLS 1.3 は、握手のあとの通信を暗号化し、使う鍵を**通信の外に出さない**。観察のために、鍵を**ファイルに書き出す**取り決めがある。複数の TLS 実装が非公式に採ってきた形式で、出力先を環境変数 `SSLKEYLOGFILE` で渡すことが多い（RFC 9850 の 1 章。2026-12-17 に確認）。`transcripts/12` の 11: `curl` が書いた行のラベルは、`CLIENT_HANDSHAKE_TRAFFIC_SECRET`・`SERVER_HANDSHAKE_TRAFFIC_SECRET`・`CLIENT_TRAFFIC_SECRET_0`・`SERVER_TRAFFIC_SECRET_0`・`EXPORTER_SECRET`。各行は、空白 1 つで区切った「ラベル、`client_random`（ClientHello の Random。16 進の 64 文字）、秘密（16 進）」（RFC 9850 の 2 章。ラベルの定義は 2.1）。`handmade` も同じ形式で書く（Python の `SSLContext.keylog_filename`）。
+TLS 1.3 は、握手のあとの通信を暗号化し、使う鍵を**通信の外に出さない**。観察のために、鍵を**ファイルに書き出す**取り決めがある。複数の TLS 実装が非公式に採ってきた形式で、出力先を環境変数 `SSLKEYLOGFILE` で渡すことが多い（RFC 9850 の 1 章。2026-12-17 に確認）。`transcripts/12` の 11: `curl` が書いた行のラベルは、`CLIENT_HANDSHAKE_TRAFFIC_SECRET`・`SERVER_HANDSHAKE_TRAFFIC_SECRET`・`CLIENT_TRAFFIC_SECRET_0`・`SERVER_TRAFFIC_SECRET_0`・`EXPORTER_SECRET`。各行は、空白 1 つで区切った「ラベル、`client_random`（ClientHello の Random。16 進の 64 文字）、秘密（16 進）」（RFC 9850 の 2 章。ラベルの定義は 2.1）。`handmade` も同じ形式で書く（Python の `SSLContext.keylog_filename`。書き先のファイルは、先に `0600` で作る。S020 で直した。OpenSSL に任せると umask 次第で `0644` になり、他の利用者に鍵の秘密が読める）。
 
 - **この値は秘密。** これがあれば、その接続のパケットを復号できる。エージェントは、鍵ログを `log/local/`（コミットしない）に置き、**値は文書にも転記に載せない**（`transcripts` は `<secret>`）。
 - 復号して中身を見る（Wireshark に鍵ログを渡す）のは、**ユーザーが行う**（`tcpdump` の導入と Windows 側の Wireshark が要る）。エージェントは、鍵ログの生成までを用意する。**【未確認: Wireshark での復号は行っていない】**。
@@ -133,8 +133,9 @@ TLS 1.3 は、握手のあとの通信を暗号化し、使う鍵を**通信の�
 | `CONNECT localhost:8444 HTTP/1.1` | **authority-form**（同 3.2.3）。`host:port` だけ | 宛先に繋ぎ、`200 Connection Established` を返し、**以後はバイト列を写すだけ** |
 
 - **absolute-form は、プロキシに話すときの形**。プロキシが宛先を知るには、対象に宛先が要る。`curl -x` の出力（`transcripts/14` の 1）: `> GET http://127.0.0.1:8004/healthz HTTP/1.1`、`> Proxy-Connection: Keep-Alive`。**origin server は absolute-form も受けなければならない**（RFC 9112 の 3.2.2: "A server MUST accept the absolute-form in requests"）が、`handmade` は受けず 400 にする（`transcripts/14` の 2）。これは **この実装の既知の不足**（`http.py` の `shortcut:`）。
-- **`CONNECT` と TLS**（[CONNECT メソッド](../../glossary/http-connect.md)、RFC 9110 の 9.3.6）: `https://` の宛先は、プロキシが HTTP を読めないので、`CONNECT` で**トンネル**を開けてもらい、その中で客が宛先と TLS を張る。`transcripts/14` の 3: `CONNECT localhost:8444` → `200 Connection Established` → その上で `ALPN: server accepted http/1.1`、`SSL certificate verified`。**証明書の検証は、客と宛先の間で行われる**。プロキシは暗号文を写すだけで、中身も証明書も見ない（見られない）。2xx のあと、プロキシは「トンネルモード」に入る（RFC 9110 の 9.3.6）。
+- **`CONNECT` と TLS**（[CONNECT メソッド](../../glossary/http-connect.md)、RFC 9110 の 9.3.6）: `https://` の宛先は、プロキシが HTTP を読めないので、`CONNECT` で**トンネル**を開けてもらい、その中で客が宛先と TLS を張る。`transcripts/14` の 3: `CONNECT localhost:8444` → `200 Connection Established` → その上で `ALPN: server accepted http/1.1`、`SSL certificate verified`。**証明書の検証は、客と宛先の間で行われる**。プロキシは暗号文を写すだけで、中身も証明書も見ない（見られない）。2xx のあと、プロキシは「トンネルモード」に入る（RFC 9110 の 9.3.6）。片側が送信を閉じても（半閉じ）、もう一方の残りは届ける: 閉じた側は監視から外し、相手へ送信の終わり（`shutdown(SHUT_WR)`）を伝え、両方が閉じるまで続ける（S020 で直した。それまでは、片側の終わりで両方を閉じていて、半閉じの後に来る応答を落としていた）。
 - **`Via`**: RFC 9110 の 7.6.3 は、プロキシは転送する各メッセージに適切な `Via` を付けなければならない（"A proxy MUST send an appropriate Via header field … in each message that it forwards"）と言う。`proxy.py` は、要求と応答に `Via: 1.1 lab-proxy` を付ける（`transcripts/14` の 1）。**ホップごとのヘッダ**（`Connection`・`Proxy-Connection`・`Keep-Alive`・`Proxy-Authorization`）は、次へ渡さず、`Connection: close` に付け替える。
+- **転送する前に頭を確かめる**（S020 で足した）。単独の CR・LF を含む行（`handmade/http.py` と同じ規則）、折り返し、名前が不正な行、`Content-Length` の重複や数字でない値は、上流へつなぐ前に 400。値の途中の LF の後ろに `Transfer-Encoding: chunked` を隠した要求は、LF を行末と読む上流には本物のヘッダになるので、上流には届けない。本文のあとに続く余分なバイトも、上流へは送らない（上流の次の要求として読まれないように）。
 
 ### オープンプロキシにしない
 
@@ -154,7 +155,7 @@ TLS 1.3 は、握手のあとの通信を暗号化し、使う鍵を**通信の�
 | `server.make_tls_context` | 暗号スイートは OpenSSL の既定。`SSLContext` の選び方の評価（Mozilla の推奨設定など）はしていない | 本番の設定のとき |
 | `dns_query` | TCP への取り直し、EDNS0、SOA・MX・TXT の中身、`ad` などのフラグの表示、DNSSEC、再送が無い | DNS を道具にするとき |
 | `dns_query` | `--server` を必須にした（既定のリゾルバを持たない）。送る先の確認は、使う人が行う | — |
-| `proxy` | `Connection: close` の 1 往復だけ（持続接続なし）。chunked の**要求**の本文は 501。認証なし。ログは標準エラー。IPv6 の中継先は `[::1]` の書式だけ受ける | プロキシを道具にするとき |
+| `proxy` | `Connection: close` の 1 往復だけ（持続接続なし）。chunked の**要求**の本文は 501。`Connection` に挙げられた名前のヘッダは消さない（RFC 9110 の 7.6.1）。認証なし。ログは標準エラー。IPv6 の中継先は `[::1]` の書式だけ受ける | プロキシを道具にするとき |
 | `proxy` | `localhost` の名前解決を OS に任せる（`localhost` が `127.0.0.1` 以外を指す設定だと、許可リストの意図を外れる） | 許可を IP アドレスで持つ |
 
 ## 6. ブラウザでの観察（ユーザーが行う）
@@ -192,7 +193,7 @@ mise run handmade:test                        # 4.1〜4.4 の全部。標準の 
 mise run wiki:test src/Python/wiki-handmade   # reached L1 (target L1)。TLS の設定が無ければ、平文のまま
 ```
 
-`tests/test_tls_dns_proxy.py`: DNS（問い合わせのバイト列、名前の圧縮、A・AAAA・CNAME・HTTPS、TC、NXDOMAIN、壊れたメッセージ、ポインタの輪、`127.0.0.1` の UDP の応答役との 1 往復と、ID が違う偽の応答の無視）。TLS（TLS 1.3 と ALPN と 1 往復、TLS 1.2 の客、TLS 1.1 の客の拒否、信頼されない証明書、平文の客、鍵ログ、片方だけの指定）。プロキシ（absolute-form の書き換えと `Via`、許可リストの外の 403、400・501・502、`CONNECT` で TLS を通す）。TLS の試験は、証明書をその場で作る（`openssl` が無ければ飛ばす）。
+`tests/test_tls_dns_proxy.py`: DNS（問い合わせのバイト列、名前の圧縮、A・AAAA・CNAME・HTTPS、TC、NXDOMAIN、壊れたメッセージ、ポインタの輪、`127.0.0.1` の UDP の応答役との 1 往復と、ID が違う偽の応答の無視）。TLS（TLS 1.3 と ALPN と 1 往復、TLS 1.2 の客、TLS 1.1 の客の拒否、信頼されない証明書、平文の客、鍵ログ、片方だけの指定）。プロキシ（absolute-form の書き換えと `Via`、ホップごとのヘッダの除去、許可リストの外の 403、400・501・502、単独の CR・LF と `Content-Length` の不正で 400 になり上流へ何も届かないこと、本文のあとの余りを送らないこと、半閉じの後の応答が届くこと、`CONNECT` で TLS を通す）。鍵ログのファイルの権限（`0600`）。TLS の試験は、証明書をその場で作る（`openssl` が無ければ飛ばす）。
 
 ## 出典
 

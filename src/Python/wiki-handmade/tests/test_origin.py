@@ -130,7 +130,9 @@ class CorsTests(unittest.TestCase):
 
     def test_no_origin_header_is_not_a_cors_request(self):
         resp, _ = self.run_mw(cors([A]), req())
-        self.assertEqual(resp.headers, {"Content-Type": "text/plain"})
+        self.assertEqual(resp.headers, {"Content-Type": "text/plain", "Vary": "Origin"})  # CORS のヘッダは無いが、応答は Origin の有無で変わるので Vary は付く
+        resp, _ = self.run_mw(cors(["*"]), req())
+        self.assertEqual(resp.headers, {"Content-Type": "text/plain"})  # "*" は誰にでも同じ応答なので、Vary も付かない
 
     def test_vary_is_merged_not_replaced(self):
         resp, _ = self.run_mw(cors([A]), req(origin=A), endpoint(Vary="Accept-Encoding"))

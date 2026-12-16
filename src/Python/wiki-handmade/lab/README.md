@@ -44,7 +44,7 @@ SSLKEYLOGFILE=../../../log/local/keys.log curl -s -o /dev/null --cacert $C/cert.
 awk '{print $1}' ../../../log/local/keys.log      # ラベルだけ見る
 ```
 
-鍵ログの**値は秘密**（その接続の暗号を解ける）。`log/local/` に置き、文書やチャットに貼らない。サーバ側にも書かせるなら、起動に `SSLKEYLOGFILE=…` を足す。Wireshark での復号は、ユーザーが行う（解説の 2 章）。
+鍵ログの**値は秘密**（その接続の暗号を解ける）。`log/local/` に置き、文書やチャットに貼らない。サーバ側にも書かせるなら、起動に `SSLKEYLOGFILE=…` を足す（`handmade` は、そのファイルを先に `0600` で作る。前からあるファイルも `0600` にする）。Wireshark での復号は、ユーザーが行う（解説の 2 章）。
 
 ## 3. DNS
 

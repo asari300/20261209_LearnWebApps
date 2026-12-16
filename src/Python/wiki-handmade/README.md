@@ -41,7 +41,7 @@ TLS（4.4）。証明書は自己署名で、`log/local/certs/` に作る（**�
 
 ```bash
 C=../../../log/local/certs
-PORT=8444 WIKI_DB=/tmp/wiki-tls.db WIKI_SEED=../../../spec/wiki/seed.json HANDMADE_TLS_CERT=$C/cert.pem HANDMADE_TLS_KEY=$C/key.pem python3 -m handmade   # 鍵ログは SSLKEYLOGFILE=<パス> を足す（値は秘密。log/local/ に置く）
+PORT=8444 WIKI_DB=/tmp/wiki-tls.db WIKI_SEED=../../../spec/wiki/seed.json HANDMADE_TLS_CERT=$C/cert.pem HANDMADE_TLS_KEY=$C/key.pem python3 -m handmade   # 鍵ログは SSLKEYLOGFILE=<パス> を足す（値は秘密。log/local/ に置く。サーバは、ファイルを先に 0600 で作る）
 curl -v --cacert $C/cert.pem https://localhost:8444/healthz
 ```
 

@@ -129,8 +129,13 @@ def cors(origins=(), methods=("GET", "HEAD", "POST"), headers=("Content-Type",),
 
     def mw(req, call_next):
         origin = req.header("origin")
-        if not origins or origin is None:  # 設定が空か、CORS の要求でない（同じオリジンの読み込み、curl など）
+        if not origins:  # 設定が空なら、何もしない
             return call_next(req)
+        if origin is None:  # CORS の要求でない（同じオリジンの読み込み、curl など）。ただし応答は Origin の有無で変わるので、Vary は付ける
+            resp = call_next(req)
+            if not wildcard:
+                add_vary(resp, "Origin")
+            return resp
         allow = "*" if wildcard else (origin if origin in origins else None)
         want = req.header("access-control-request-method")
         if req.method == "OPTIONS" and want is not None:  # プリフライト

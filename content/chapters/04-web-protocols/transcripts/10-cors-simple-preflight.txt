@@ -34,6 +34,7 @@ Content-Length: 117
 {"method": "GET", "origin": "http://localhost:8005", "cookie": null, "x_lab": null, "content_type": null, "body": ""}
 
 # Origin の無い要求（同じオリジンの読み込み、curl の直接の要求）: CORS のヘッダも Vary も付かない
+# （注記 2026-12-17, S020: この出力は当時のもの。今の cors は、設定があって "*" でないとき、Origin の無い要求の応答にも Vary: Origin を付ける。出力は取り直していない）
 
 $ curl -s -D - -o /dev/null http://127.0.0.1:8004/lab/echo
 HTTP/1.1 200 OK

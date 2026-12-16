@@ -167,7 +167,7 @@ Access-Control-Request-Headers: content-type
 
 - `Origin: http://127.0.0.1:8005` の `GET`: 200、`Access-Control-Allow-Origin: http://127.0.0.1:8005`、`Vary: Origin`。
 - `Origin: http://localhost:8005`: 200 で本文も返るが、`Access-Control-*` は無し、`Vary: Origin` だけ。
-- `Origin` 無し: `Vary` も付かない。設定なしのサーバは、`Origin` つきでも何も付けない。
+- `Origin` 無し: `Access-Control-*` は付かないが、`Vary: Origin` は付く（応答は `Origin` の有無で変わるので。S020 で直した。それまでは付けていなかった）。設定なしのサーバは、`Origin` つきでも何も付けない。
 - プリフライト（`POST`、`content-type`）: 204、`Access-Control-Allow-Methods: GET, HEAD, POST`、`-Headers: Content-Type, X-Lab`、`-Max-Age: 60`、`-Origin`。許さないヘッダ（`x-other`）、メソッド（`PUT`）、オリジンは、403 で CORS のヘッダなし。`Access-Control-Request-Method` の無い `OPTIONS` は 405（`Allow: DELETE, GET, HEAD, POST, PUT`）。
 - 資格情報つき（8006）: `Access-Control-Allow-Origin` は要求のオリジン（`http://localhost:8005`）、`Access-Control-Allow-Credentials: true`。`Origin: http://evil.example` には付かない。
 - 起動の誤り: `*` と資格情報、末尾が `/` のオリジンは、`ValueError` で止まる（終了コード 1）。

@@ -45,6 +45,7 @@ class Reader:
         self.sock = sock
         self.buf = b""
         self.deadline = time.monotonic() + REQUEST_TIMEOUT
+        self.started = False  # 最初のバイトを受けたか。時間切れで 408 を返すかどうかの判定（頭だけで本文が 0 バイトの要求も 408 にするため）
 
     def fill(self):
         """バイトを足す。相手が閉じていたら False。制限時間を過ぎたら TimeoutError。"""
@@ -53,6 +54,7 @@ class Reader:
             raise TimeoutError
         self.sock.settimeout(left)
         data = self.sock.recv(65536)
+        self.started = self.started or bool(data)
         self.buf += data
         return bool(data)
 
@@ -183,7 +185,7 @@ def serve(conn):
         body = f"{e.status} {REASONS[e.status]}: {e}\n".encode()
         conn.sendall(build_response(e.status, {"Content-Type": "text/plain; charset=utf-8"}, body))
     except TimeoutError:
-        if r.buf:  # 途中まで来て止まった要求だけ 408 を返す。何も送らない接続は黙って閉じる
+        if r.started:  # 最初のバイトが来たあとで止まった要求だけ 408 を返す（頭だけで本文が 0 バイトでも）。何も送らない接続は黙って閉じる
             conn.sendall(build_response(408, {}, b"request timeout\n"))
 
 

@@ -28,7 +28,12 @@ def load(filename):
     return mod
 
 
+sys.path.insert(0, str(ROOT))  # python -I は cwd を path に入れない
+from handmade import http as HM  # noqa: E402  本物のパーサ。steps/ の写しだけでなく、これにも同じ試験を当てる
+
 STEP3, STEP4 = load("03_parse.py"), load("04_keepalive.py")
+PARSERS = (STEP3, STEP4, HM)  # 解析の規則は同じ（HM は Content-Length の重複や Expect などを足したもの）
+CHUNKED = (STEP4, HM)  # STEP3 は chunked を読まない
 
 
 SOCKETS = []  # 試験の間は開けておき、終わったら閉じる
@@ -44,9 +49,12 @@ def reader_for(mod, raw, close=True):
     a, b = socket.socketpair()
 
     def send():  # ソケットの緩衝は 200 KB ほど。1 MiB の本文は、読む側が動いてからでないと送り切れない
-        a.sendall(raw)
-        if close:
-            a.close()
+        try:
+            a.sendall(raw)
+            if close:
+                a.close()
+        except OSError:  # 読む側が上限で諦めて、試験の終わりに閉じられた
+            pass
 
     threading.Thread(target=send, daemon=True).start()
     SOCKETS.extend([a, b])
@@ -71,18 +79,21 @@ def req(start="GET / HTTP/1.1", headers=("Host: x",), body=b""):
 
 
 class ParseTests(unittest.TestCase):
-    """03 と 04 の両方に同じ試験を当てる（04 は 03 を拡張したものなので、解析の規則は同じ）。"""
+    """03・04・handmade/http.py に同じ試験を当てる（04 は 03 を拡張し、handmade は 04 を写して整えたもの。解析の規則は同じ）。"""
 
     def each(self):
-        for mod in (STEP3, STEP4):
+        for mod in PARSERS:
             with self.subTest(step=mod.__name__):
                 yield mod
 
-    def assertRejects(self, status, raw, mods=None):
-        for mod in mods or (STEP3, STEP4):
-            with self.subTest(step=mod.__name__), self.assertRaises(mod.HttpError) as cm:
-                parse(mod, raw)
-            self.assertEqual(cm.exception.status, status)
+    def assertRejects(self, status, raw, mods=None, message=None):
+        for mod in mods or PARSERS:
+            with self.subTest(step=mod.__name__):
+                with self.assertRaises(mod.HttpError) as cm:
+                    parse(mod, raw)
+                self.assertEqual(cm.exception.status, status)
+                if message:
+                    self.assertIn(message, str(cm.exception))  # 別の検査が先に落としても 400 になる形は、理由で見分ける
 
     def test_normal_get(self):
         for mod in self.each():
@@ -115,13 +126,15 @@ class ParseTests(unittest.TestCase):
         self.assertRejects(431, req(headers=("Host: x",) + tuple(f"X-{i}: {'v' * 100}" for i in range(200))))
         self.assertRejects(413, req("POST / HTTP/1.1", ("Host: x", "Content-Length: 1048577")))
         self.assertRejects(413, req("POST / HTTP/1.1", ("Host: x", "Content-Length: " + "9" * 40)))
+        self.assertRejects(413, req("POST / HTTP/1.1", ("Host: x", "Content-Length: " + "9" * 5000)))  # int() の桁数の上限（4300）を超える。桁数で先に断らないと ValueError
         for mod in self.each():  # ちょうど上限の本文は通る
             r = parse(mod, req("POST / HTTP/1.1", ("Host: x", f"Content-Length: {1 << 20}"), b"a" * (1 << 20)))
             self.assertEqual(len(r.body), 1 << 20)
 
     def test_bad_request_line(self):
         for line in ("GET /", "GET  / HTTP/1.1", "GET / HTTP/1.1 x", "G@T / HTTP/1.1", "GET / HTTP/1", "GET / http/1.1",
-                     "GET index.html HTTP/1.1", "GET http://x/ HTTP/1.1", "GET * HTTP/1.1", "GET /é HTTP/1.1", ""):  # fmt: skip
+                     "GET index.html HTTP/1.1", "GET http://x/ HTTP/1.1", "GET * HTTP/1.1", "GET /é HTTP/1.1", "",
+                     "GET /a\x01b HTTP/1.1", "GET /a\x7fb HTTP/1.1", "GET /a\tb HTTP/1.1", "GET /a\x00b HTTP/1.1"):  # 対象の中の制御文字  # fmt: skip
             with self.subTest(line=line):
                 self.assertRejects(400, req(line))
 
@@ -133,7 +146,33 @@ class ParseTests(unittest.TestCase):
         self.assertRejects(400, req(headers=("Host: x", "no colon here")))
         self.assertRejects(400, req(headers=()))  # 1.1 で Host が無い
         self.assertRejects(400, req(headers=("Host: x", "Host: y")))  # Host が 2 つ
-        self.assertRejects(400, b"GET / HTTP/1.1\r\nHost: x\r\nA: b\x00c\r\n\r\n")
+        self.assertRejects(400, b"GET / HTTP/1.1\r\nHost: x\r\nA: b\x00c\r\n\r\n", message="NUL")
+        self.assertRejects(400, b"GET / HTTP/1.1\r\nHost: x\r\nA: b\nB: c\r\n\r\n", message="bare CR or LF")  # 値の途中の LF（行ごとの検査は、これを 1 行と読む）
+        self.assertRejects(400, b"GET / HTTP/1.1\r\nHost: x\r\nA: b\rB: c\r\n\r\n", message="bare CR or LF")
+        self.assertRejects(400, b"GET / HTTP/1.1\nHost: x\n\r\n\r\n", message="bare CR or LF")
+        self.assertRejects(400, req(headers=("Host: x", "A: b", " folded: y")), message="line folding")  # 折り返し。名前の検査でも落ちるので、理由で見る
+        self.assertRejects(400, req(headers=("Host: x", "A: b", "\tfolded: y")), message="line folding")
+        self.assertRejects(400, req(headers=("Host: x", "Host: x")), message="exactly one Host")
+        self.assertRejects(400, req(headers=("A: b",)), message="exactly one Host")
+
+    def test_smuggling_shapes_are_rejected(self):
+        # LF の後ろに隠した Transfer-Encoding・Content-Length は、LF を行末と読む相手には本物のヘッダになる
+        self.assertRejects(400, req("POST / HTTP/1.1", ("Host: x", "A: b\nTransfer-Encoding: chunked")), message="bare CR or LF")
+        self.assertRejects(400, req("POST / HTTP/1.1", ("Host: x", "A: b\nContent-Length: 5")), message="bare CR or LF")
+        self.assertRejects(400, req("POST / HTTP/1.1", ("Host: x", "Content-Length: 3", "Transfer-Encoding: chunked")), message="both")
+        self.assertRejects(400, req("POST / HTTP/1.1", ("Host: x", "Content-Length: 3", "transfer-encoding: gzip")), message="both")  # 併用は、符号化の中身を見る前に断る
+        self.assertRejects(400, req("POST / HTTP/1.0", ("Transfer-Encoding: chunked",)), mods=CHUNKED, message="HTTP/1.0")
+
+    def test_leading_blank_line_is_ignored_once_by_handmade_only(self):
+        # RFC 9112 の 2.2: 要求行の前の空行は、少なくとも 1 つ無視する（SHOULD）。handmade は 1 つだけ読み捨てる。2 つ以上は、空の要求行で 400
+        r = parse(HM, b"\r\n" + req("GET /a HTTP/1.1"))
+        self.assertEqual((r.method, r.target), ("GET", "/a"))
+        rd = reader_for(HM, b"\r\n" + req("POST /a HTTP/1.1", ("Host: x", "Content-Length: 1"), b"z") + b"\r\n" + req("GET /b HTTP/1.1"))
+        self.assertEqual(HM.read_request(rd).body, b"z")  # 持続接続の 2 つ目の要求の前の空行も
+        self.assertEqual(HM.read_request(rd).target, "/b")
+        self.assertRejects(400, b"\r\n\r\n" + req(), mods=(HM,))
+        self.assertRejects(400, b"\r\n", mods=(HM,))  # 空行だけで閉じられた
+        self.assertRejects(400, req(""), mods=(STEP3, STEP4))  # 段の簡略版は読み捨てない（学習用の限界。4.1 の本文）
 
     def test_http_versions(self):
         self.assertRejects(505, req("PRI * HTTP/2.0", ()) + b"SM\r\n\r\n")  # HTTP/2 の前置き
@@ -166,8 +205,8 @@ class ParseTests(unittest.TestCase):
 
 
 class ChunkedTests(unittest.TestCase):
-    def decode(self, raw):
-        return STEP4.read_chunked(reader_for(STEP4, raw))
+    def decode(self, raw, mod=STEP4):
+        return mod.read_chunked(reader_for(mod, raw))
 
     def test_encode_known_vector(self):
         self.assertEqual(STEP4.encode_chunked([b"Wiki", b"pedia"]), b"4\r\nWiki\r\n5\r\npedia\r\n0\r\n\r\n")
@@ -176,46 +215,66 @@ class ChunkedTests(unittest.TestCase):
 
     def test_roundtrip(self):
         pieces = [b"a", b"hello\r\nworld", bytes(range(256)) * 3]
-        self.assertEqual(self.decode(STEP4.encode_chunked(pieces)), b"".join(pieces))
+        for mod in CHUNKED:
+            self.assertEqual(self.decode(STEP4.encode_chunked(pieces), mod), b"".join(pieces))
 
     def test_decode_extension_uppercase_hex_and_trailer(self):
         raw = b"A;name=v\r\n0123456789\r\n0\r\nX-Trailer: 1\r\n\r\n"
-        self.assertEqual(self.decode(raw), b"0123456789")
+        for mod in CHUNKED:
+            self.assertEqual(self.decode(raw, mod), b"0123456789")
+            self.assertIsInstance(self.decode(raw, mod), bytes)
 
     def test_decode_errors(self):
         for raw in (b"+5\r\nhello\r\n0\r\n\r\n", b"0x5\r\nhello\r\n0\r\n\r\n", b"zz\r\n", b"\r\n", b"5_0\r\n",  # 16 進でない
                     b"5\r\nhelloXX0\r\n\r\n",  # データのあとが CRLF でない
                     b"5\r\nhel",  # 途中で切れた
                     b"5\r\nhello\r\n0\r\n"):  # 最後の空行が来ないまま切れた  # fmt: skip
-            with self.subTest(raw=raw), self.assertRaises(STEP4.HttpError) as cm:
-                self.decode(raw)
-            self.assertEqual(cm.exception.status, 400)
-        with self.assertRaises(STEP4.HttpError) as cm:
-            self.decode(b"fffffff\r\n")  # 上限を超える
-        self.assertEqual(cm.exception.status, 413)
+            for mod in CHUNKED:
+                with self.subTest(raw=raw, mod=mod.__name__):
+                    with self.assertRaises(mod.HttpError) as cm:
+                        self.decode(raw, mod)
+                    self.assertEqual(cm.exception.status, 400)
+        for mod in CHUNKED:
+            with self.subTest(mod=mod.__name__):
+                with self.assertRaises(mod.HttpError) as cm:
+                    self.decode(b"fffffff\r\n", mod)  # 1 つのチャンクが上限を超える
+                self.assertEqual(cm.exception.status, 413)
+                big = b"90000\r\n" + b"a" * 0x90000 + b"\r\n"  # 1 つ目は上限の内（576 KiB）。合計で超える
+                with self.assertRaises(mod.HttpError) as cm:
+                    self.decode(big + big + b"0\r\n\r\n", mod)
+                self.assertEqual(cm.exception.status, 413)
+                self.assertEqual(len(self.decode(big + b"0\r\n\r\n", mod)), 0x90000)
+                with self.assertRaises(mod.HttpError) as cm:
+                    self.decode(b"100000000\r\n", mod)  # 16 進の 9 桁。桁数の上限（8）で、中身を見る前に 400
+                self.assertEqual(cm.exception.status, 400)
 
     def test_request_with_chunked_body(self):
         raw = req("POST /echo HTTP/1.1", ("Host: x", "Transfer-Encoding: Chunked"), b"2\r\nab\r\n3\r\ncde\r\n0\r\n\r\n")
-        self.assertEqual(parse(STEP4, raw).body, b"abcde")
+        for mod in CHUNKED:
+            self.assertEqual(parse(mod, raw).body, b"abcde")
 
     def test_unsupported_codings(self):
-        for te in ("gzip", "gzip, chunked", "identity"):
-            with self.subTest(te=te), self.assertRaises(STEP4.HttpError) as cm:
-                parse(STEP4, req("POST / HTTP/1.1", ("Host: x", f"Transfer-Encoding: {te}"), b"0\r\n\r\n"))
-            self.assertEqual(cm.exception.status, 501)
+        for mod in CHUNKED:
+            for te in ("gzip", "gzip, chunked", "identity", "chunked, chunked"):
+                with self.subTest(te=te, mod=mod.__name__):
+                    with self.assertRaises(mod.HttpError) as cm:
+                        parse(mod, req("POST / HTTP/1.1", ("Host: x", f"Transfer-Encoding: {te}"), b"0\r\n\r\n"))
+                    self.assertEqual(cm.exception.status, 501)
 
 
 class TimeoutResponseTests(unittest.TestCase):
     def test_408_for_half_sent_request(self):
         for mod in (STEP3, STEP4):
-            with self.subTest(step=mod.__name__):
-                a, b = socket.socketpair()
-                SOCKETS.append(a)
-                a.sendall(b"GET / HT")  # 途中で止まる
-                SOCKETS.append(b)
-                with patched_timeout(mod):
-                    mod.serve(b)  # 0.2 秒後に 408 を書いて閉じる
-                self.assertTrue(a.recv(4096).startswith(b"HTTP/1.1 408 "))
+            for sent in (b"GET / HT", b"POST / HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n\r\n"):  # 途中で止まる。頭だけで本文が 0 バイトのものも
+                with self.subTest(step=mod.__name__, sent=sent):
+                    a, b = socket.socketpair()
+                    SOCKETS.append(a)
+                    a.sendall(sent)
+                    a.settimeout(3)  # 408 が来ないときは、待ち続けずに落とす
+                    SOCKETS.append(b)
+                    with patched_timeout(mod):
+                        mod.serve(b)  # 0.2 秒後に 408 を書いて閉じる
+                    self.assertTrue(a.recv(4096).startswith(b"HTTP/1.1 408 "))
 
 
 class ServerProcess:
