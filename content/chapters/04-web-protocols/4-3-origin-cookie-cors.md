@@ -1,6 +1,6 @@
 # 4.3 オリジン・Cookie・CORS（下書き）
 
-状態: 下書き（S015、2026-12-10）。カードは、記法が決まってから足す。**ブラウザでの観察は、まだ誰も行っていない**（7 章。結果の欄は【未確認】）。
+状態: 下書き（S015、2026-12-10。S018 が 2026-12-17 に Fetch・Cookie の原文を読み直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは、記法が決まってから足す。**ブラウザでの観察は、まだ誰も行っていない**（7 章。結果の欄は【未確認】）。
 
 ## この節で学ぶこと
 
@@ -127,7 +127,7 @@ Access-Control-Request-Headers: content-type
 | [`Secure`](../../glossary/secure-attribute.md) | 暗号化された接続の要求にだけ付ける（`http://localhost` は例外とする実装がある。MDN） | RFC 6265 の 4.1.2.5 |
 | [`HttpOnly`](../../glossary/httponly-attribute.md) | JavaScript（`document.cookie`）から見えない。`fetch` の要求には付く | RFC 6265 の 4.1.2.6 |
 | [`SameSite`](../../glossary/samesite-attribute.md) | `Strict`: 同一サイトの要求だけ。`Lax`: さらに、トップレベルの移動で安全なメソッドのとき。`None`: サイトをまたぐ要求にも付ける（`Secure` が要る） | 6265bis の 4.1.2.7 |
-| [接頭辞](../../glossary/cookie-prefix.md) | `__Secure-`: `Secure` が要る。`__Host-`: `Secure`、`Path=/`、`Domain` なし | 6265bis の 4.1.3.1・4.1.3.2 |
+| [接頭辞](../../glossary/cookie-prefix.md) | `__Secure-`: `Secure` が要る。`__Host-`: `Secure`、`Path=/`、`Domain` なし | 6265bis の 4.1.3.1・4.1.3.2（サーバ向け。UA は接頭辞を大文字小文字を区別せず照合する MUST が 5.4。判定は 5.7 の手順 20・21） |
 
 `make_cookie` は次を `ValueError` にする: 値に CR・LF・`;`・空白・`"`・`,`・制御文字（RFC 6265 の cookie-octet の外）、名前がトークンでない、`Path` が `/` で始まらないか `;` や制御文字を含む、`Domain` に使えない文字、`Max-Age` が整数でない、`SameSite` が 3 つ以外、`SameSite=None` で `Secure` なし（ブラウザが拒む。MDN）、接頭辞の条件の違反（接頭辞は**大文字小文字を区別しない**: `__host-` も同じ条件）。
 
@@ -219,7 +219,7 @@ Windows のブラウザから WSL の `127.0.0.1:8004` に届くかは、WSL2 �
 | g | `http://127.0.0.1:8006/lab/cookie?value=hello&samesite=Lax&path=/` | 開発者ツールの Application（Storage）の Cookies | `lab=hello` が `127.0.0.1` に保存される。ページの「届いた Cookie」は、再読み込みで `lab=hello` | 【未確認: ブラウザでの観察はユーザーが行う】 |
 | h | `http://127.0.0.1:8005/lab/page?api=http://127.0.0.1:8006` の行 2 | 結果の `cookie` | **届く**（`lab=hello`）。8005 と 8006 は別オリジンだが**同一サイト**で、`SameSite=Lax` は妨げない。Cookie はポートで分かれない（RFC 6265 の 8.5: Cookies do not provide isolation by port） | 【未確認: ブラウザでの観察はユーザーが行う】 |
 | i | `http://localhost:8005/lab/page?api=http://127.0.0.1:8006` の行 2 | 結果の `cookie` | **届かない**（`null`）。`localhost` と `127.0.0.1` は別サイトで、`SameSite=Lax` の Cookie は、サイトをまたぐ `fetch` に付かない。読めはする（CORS は許している） | 【未確認: ブラウザでの観察はユーザーが行う】 |
-| j | `http://127.0.0.1:8006/lab/cookie?value=hello&samesite=None&secure=1&path=/` のあとに i を繰り返す | 結果の `cookie` と Cookies | `http://` のページから出した `Secure` の Cookie を、ブラウザが保存するか（MDN は `localhost` を例外としている。`127.0.0.1` は）、サードパーティ Cookie の制限が先に効くか、は予測できない | 【未確認: ブラウザでの観察はユーザーが行う】 |
+| j | `http://127.0.0.1:8006/lab/cookie?value=hello&samesite=None&secure=1&path=/` のあとに i を繰り返す | 結果の `cookie` と Cookies | `http://` のページから出した `Secure` の Cookie を、ブラウザが保存するか（MDN は `localhost` を例外としている。`127.0.0.1` は）、サードパーティ Cookie の制限が先に効くか、は予測できない（仕様側: 6265bis の 5.7 の手順 13 は、`Secure` の Cookie を「安全な接続」でない所から受けたら無視するが、何が安全かは UA が決める。5.8.3 は、例として「多くの UA は `https` を安全なスキーム、`localhost` を信頼するホストとみなす」と書き、`127.0.0.1` には触れない。2026-12-17 に原文で確認） | 【未確認: ブラウザでの観察はユーザーが行う】 |
 | k | `http://127.0.0.1:8006/lab/cookie?value=hello&httponly=1&path=/` のあと、Console で `document.cookie` | Console の出力 | `lab=hello` が**含まれない**（`HttpOnly`）。h の `fetch` では届く | 【未確認: ブラウザでの観察はユーザーが行う】 |
 | l | `http://127.0.0.1:8006/lab/cookie?value=hello&prefix=host&secure=1&path=/` | Cookies | `__Host-lab` の保存の可否は、`http://127.0.0.1` で `Secure` が受け入れられるかによる（j と同じ未知）。受け入れられなければ、保存されない | 【未確認: ブラウザでの観察はユーザーが行う】 |
 | m | `http://127.0.0.1:8006/lab/cookie?value=hello&max_age=0&path=/` | Cookies | `lab` が消える（`Max-Age=0`） | 【未確認: ブラウザでの観察はユーザーが行う】 |
@@ -259,7 +259,7 @@ mise run wiki:test src/Python/wiki-handmade   # reached L1 (target L1)
 
 確認日はすべて 2026-12-10（URL を開いて確かめた範囲）。本文の取得は先頭からの一部で、読んだ節だけを挙げた。
 
-- WHATWG Fetch Standard（Last Updated 2026-12-08）。3.3 CORS protocol（3.3.1 General、3.3.2 HTTP requests、3.3.3 HTTP responses、3.3.4 HTTP new-header syntax、3.3.5 CORS protocol and credentials、3.3.6 Examples、3.3.7 CORS protocol exceptions）: <https://fetch.spec.whatwg.org/#http-cors-protocol>
+- WHATWG Fetch Standard（Last Updated 2026-12-08。2026-12-17 に 3.3.3・3.3.4・3.3.5・4.8・4.10 を読んだ）。3.3 CORS protocol（3.3.1 General、3.3.2 HTTP requests、3.3.3 HTTP responses、3.3.4 HTTP new-header syntax、3.3.5 CORS protocol and credentials、3.3.6 Examples、3.3.7 CORS protocol exceptions）: <https://fetch.spec.whatwg.org/#http-cors-protocol>
 - WHATWG HTML Standard（Last Updated 2026-12-09）。7.1.1 Origins、7.1.1.1 Sites（same origin、same site、schemelessly same site）: <https://html.spec.whatwg.org/multipage/browsers.html#origin>
 - RFC 6265 HTTP State Management Mechanism（Internet Standards Track、2011-04）。4.1.1 Syntax、4.1.2.1〜4.1.2.6（`Expires`・`Max-Age`・`Domain`・`Path`・`Secure`・`HttpOnly`）、4.2 Cookie、5.3 Storage Model、8.5 Weak Confidentiality（ポートで分かれない）: <https://www.rfc-editor.org/rfc/rfc6265.html>
 - draft-ietf-httpbis-rfc6265bis-22（2025-12-01 の版。**RFC ではなく Internet-Draft**。datatracker の状態は「RFC Ed Queue」、RFC Editor の状態は「Blocked、Final Approval Pending」、RFC 番号は未付与。「Obsoletes: 6265 (if approved)」）。4.1.2.7 `SameSite`、4.1.3.1 `__Secure-`、4.1.3.2 `__Host-`、5.2 same-site と cross-site: <https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/>
@@ -271,7 +271,11 @@ mise run wiki:test src/Python/wiki-handmade   # reached L1 (target L1)
 
 - **ブラウザでの観察の全部**（7 章の表の「結果」。Console の CORS のエラーの文面、Cookie が送られる・送られない、`Secure` の Cookie が `http://127.0.0.1` で保存されるか、サードパーティ Cookie の制限の影響）。
 - Windows のブラウザから WSL の `127.0.0.1` に届くか。
-- `Access-Control-Max-Age` のブラウザごとの上限（MDN は「内部的な上限がある」とするだけで、秒数を書いていない）。
-- プリフライトの応答にも `Access-Control-Allow-Credentials: true` が要るか（7 章の a の 8 の予測。Fetch 3.3.5 の「資格情報つきでは」の読みからの予想で、Fetch の本文のアルゴリズム（CORS check）は読んでいない）。
-- 6265bis の本文の詳細（`SameSite` の既定が `Lax` になる扱い、`__Host-` の判定の細部）。節番号は datatracker のページの目次から。本文は読んでいない。RFC 6265 の 4.1.2.1 などの本文も、節の見出しと要点だけ。
-- 6265bis が RFC になったときの番号。付いたら、出典と用語（`cookie`、`samesite-attribute`、`cookie-prefix`）の書き換えが要る。
+- `Access-Control-Max-Age` のブラウザごとの上限の秒数。Fetch（2026-12-08 版）は、3.3.3 で既定を 5 秒とし、4.8 で「max-age が imposed limit（課される上限）を超えたら上限に丸める」と書くが、上限の値を定めていない（2026-12-17 に原文で確認）。MDN も秒数を書いていない。
+- 6265bis が RFC になったときの番号。2026-12-17 の時点では、RFC 一覧（rfc-index.xml）に番号が無く、RFC Editor の待ち行列（queue2.xml）に draft-22 のまま残っている。付いたら、出典と用語（`cookie`、`samesite-attribute`、`cookie-prefix`）の書き換えが要る。
+
+2026-12-17 に原文で確かめた（以前は未確認として残していた）:
+
+- **プリフライトの応答にも `Access-Control-Allow-Credentials: true` が要る**（7 章の a の 8 の予測。合っていた）。Fetch 4.8（CORS-preflight fetch）は、プリフライトの応答を「request に対する CORS check が成功し、かつ status が ok」で通す（注: CORS check を preflight でなく request に対して行うのは、credentials mode を正しく使うため）。4.10（CORS check）は、request の credentials mode が `include` なら、`Access-Control-Allow-Origin` が request の origin と一致し、`Access-Control-Allow-Credentials` が `true` のときだけ成功とする。3.3.3 も「プリフライトの応答でも、サポートを示す必要がある」と言う。プリフライトの要求自体は、credentials mode が常に same-origin で、資格情報は付かない。
+- **6265bis（draft-22）の本文**。`SameSite`: 4.1.2.7 は、3 つの既知の語以外の値を、`Lax` と同等の既定の強制として扱う。5.6.7 と 5.7 の手順 17 は、属性が無いか知らない値のとき、same-site-flag を `Default` にする。5.8.3 は、`Default` を `Lax` と同じに扱い（サイトをまたぐ要求には、安全なメソッドのトップレベルの移動のときだけ付ける）、5.6.7.2 は、UA が `Default` の Cookie に限り作成から 2 分ほどは `Lax` より緩くしてよい（`Lax-allowing-unsafe`）と言う。`__Host-`: 5.7 の手順 21 は、名前が `__Host-` で始まる（大文字小文字を区別しない）Cookie を、`Secure`、host-only（`Domain` なし）、属性に `Path` があり値が `/`、のどれかを欠けば捨てる。`__Secure-` は手順 20（`Secure` が要る）。
+- **RFC 6265 の本文**。4.1.2.2: `Max-Age` と `Expires` が両方あれば `Max-Age` が優先。4.1.2.5: `Secure` の「安全な」は UA が決める。4.1.2.6: `HttpOnly` は、スクリプトなど「HTTP でない API」に出さない。8.5: ポートで分離されない（「servers SHOULD NOT both run mutually distrusting services on different ports of the same host and use cookies to store security-sensitive information」）。5.2.2 の `Max-Age` が 0 以下なら期限切れ（delta-seconds が 0 以下なら、最も古い時刻にする）。
