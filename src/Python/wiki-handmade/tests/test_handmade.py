@@ -323,6 +323,14 @@ class WikiTests(AppTestCase):
         self.assertIn('rel="prev"', self.text(r))
         self.assertNotIn('rel="next"', self.text(r))
 
+    def test_long_q_is_not_a_500(self):
+        # 要求行の上限（8192）に近い q まで、LIKE が失敗せず 0 件の 200（実機でも 8166 字は 200、1 字超えは 414）
+        for q in ("a" * 600, "a" * 8000, "あ" * 900, "%" * 600):
+            with self.subTest(len=len(q)):
+                r = self.call("/api/terms?" + hhttp_urlencode(q))
+                self.assertEqual(r.status, 200)
+                self.assertEqual(json.loads(r.body)["total"], 0)
+
     # ---- ETag と 304
     def test_etag_is_set_and_stable(self):
         a, b = self.call("/api/terms"), self.call("/api/terms")
