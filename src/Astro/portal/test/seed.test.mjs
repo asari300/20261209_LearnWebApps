@@ -61,6 +61,13 @@ test('JSON-LD は網なしで展開でき、トリプルが 0 より多い', asy
   assert.ok(lines.some((l) => l.includes('schema.org/DefinedTerm>') && l.includes('<http://localhost:4321/glossary/tls/>')));
 });
 
+test('分類の IRI は、索引にある id="category-<id>" を指す（引いて 404 にならない）', () => {
+  const doc = buildJsonLd(seed, 'http://localhost:4321')['@graph'];
+  const ids = doc.filter((n) => [].concat(n['@type']).includes('skos:ConceptScheme') && n['@id'] !== 'http://localhost:4321/glossary/').map((n) => n['@id']);
+  assert.deepEqual(ids, seed.categories.map((c) => `http://localhost:4321/glossary/#category-${c.id}`));
+  assert.ok(doc.find((n) => n.termCode === 'http')['skos:inScheme']['@id'].startsWith('http://localhost:4321/glossary/#category-'));
+});
+
 test('site の末尾のスラッシュは @id に二重に出ない', async () => {
   const ids = buildJsonLd(seed, 'https://example.org/portal/')['@graph'].map((n) => n['@id']);
   assert.ok(ids.includes('https://example.org/portal/glossary/https/'));

@@ -5,10 +5,17 @@ export const W = 800;
 const RX = 190, RY = 170, CX = W / 2, CY = RY + 70, MAX_LABEL = 10.5; // MAX_LABEL は図の中の名前の幅の上限（全角 1、半角 0.55 で数える）
 export const H = CY + RY + 70;
 
-export type Node = {
+type Node = {
   slug: string; name: string; label: string; // label は図の中に書く短縮形（全文は name）
   kinds: RelationKey[]; // 同じ語が複数の関係でつながるとき、全部。線の見た目は先頭の種類
   x: number; y: number; anchor: 'start' | 'middle' | 'end'; dy: number; // 文字の位置（anchor は text-anchor、dy は点からの縦のずれ）
+};
+
+// 楕円の上に置ける数の上限。これを超える語では図を出さない（点と文字が重なって読めない。文字の一覧は残る）
+export const MAX_NEIGHBORS = 24;
+export const canDraw = (derived: Derived) => {
+  const n = new Set(KEYS.flatMap((k) => derived[k])).size;
+  return n > 0 && n <= MAX_NEIGHBORS;
 };
 
 function clip(s: string) {

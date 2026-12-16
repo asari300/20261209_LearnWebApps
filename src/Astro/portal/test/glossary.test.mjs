@@ -29,6 +29,8 @@ const bad = {
   'bad-cycle-requires': ['a.md:cycle'],
   'bad-related-broader': ['a.md:related-overlaps-broader'],
   'bad-related-broader-indirect': ['c.md:related-overlaps-broader'],
+  'bad-alternative-broader': ['a.md:related-overlaps-broader'], // alternative は skos:related の部分プロパティ
+  'bad-date-unquoted': ['a.md:schema'], // 引用符なしの 2026-02-31（YAML のパーサーが 03-03 に繰り上げる日付）
   'bad-duplicate-name': ['a.md:duplicate-name'],
   'bad-duplicate-alias': ['a.md:duplicate-alias'],
   'bad-duplicate-alias-in-term': ['a.md:duplicate-alias'],
@@ -39,9 +41,11 @@ const bad = {
     'three-sentences.md:schema', 'too-long.md:schema', 'too-short.md:schema',
   ],
   'bad-fields': [
-    'aliases-too-many.md:schema', 'category-missing.md:schema', 'category-unknown.md:schema', 'chapters-empty.md:schema',
-    'chapters-range.md:schema', 'name-too-long.md:schema', 'relation-key.md:schema', 'source-date.md:schema',
-    'source-url.md:schema', 'sources-empty.md:schema', 'yomi-katakana.md:schema',
+    'alias-newline.md:schema', 'aliases-too-many.md:schema', 'category-missing.md:schema', 'category-unknown.md:schema',
+    'chapters-duplicate.md:schema', 'chapters-empty.md:schema', 'chapters-range.md:schema', 'definition-newline.md:schema',
+    'en-newline.md:schema', 'ja-newline.md:schema', 'name-too-long.md:schema', 'relation-key.md:schema',
+    'source-date-nonexistent.md:schema', 'source-date.md:schema', 'source-title-blank.md:schema', 'source-url.md:schema',
+    'sources-empty.md:schema', 'yomi-katakana.md:schema', 'yomi-newline.md:schema',
   ],
 };
 for (const [dir, expected] of Object.entries(bad)) {
@@ -53,8 +57,21 @@ test('閉路の道筋が a → b → c → a の形で出る', () => {
   assert.match(m, /a → b → c → a/);
 });
 
-test('違反は全件まとめて返る（bad-fields は 11 件）', () => {
-  assert.equal(validateGlossary(load('bad-fields')).length, 11);
+test('違反は全件まとめて返る（bad-fields は 19 件）', () => {
+  assert.equal(validateGlossary(load('bad-fields')).length, 19);
+});
+
+test('すり抜けやすい frontmatter は、理由が分かる文で落ちる', () => {
+  const msg = (dir, file) => validateGlossary(load(dir)).find((v) => v.file === file).message;
+  assert.match(msg('bad-fields', 'source-date-nonexistent.md'), /sources\.0\.checked: YYYY-MM-DD の、実在する日/);
+  assert.match(msg('bad-date-unquoted', 'a.md'), /実在する日/);
+  assert.match(msg('bad-fields', 'chapters-duplicate.md'), /chapters: 同じ章を 2 回/);
+  assert.match(msg('bad-fields', 'source-title-blank.md'), /sources\.0\.title: 空白だけ/);
+  for (const f of ['ja', 'en', 'alias', 'definition']) assert.match(msg('bad-fields', `${f}-newline.md`), /途中に改行/);
+});
+
+test('alternative と broader の重なりは、メッセージに alternative と出る', () => {
+  assert.match(validateGlossary(load('bad-alternative-broader'))[0].message, /^alternative の「b」は broader でも届く/);
 });
 
 test('slug の重複（同じファイル名が 2 つ）', () => {
