@@ -82,7 +82,7 @@ export function validateGlossary(entries: Entry[]): Violation[] {
 
   // 関係: 参照先・自己参照・同じ先の二重書き。閉路の検査用に、有効な辺だけのグラフも作る
   const graphs = { broader: new Map<string, string[]>(), requires: new Map<string, string[]>() };
-  const related: [string, string][] = [];
+  const related: [string, string, string][] = []; // related と alternative（SKOS では alternative も skos:related の部分プロパティ）
   for (const [slug, t] of terms) {
     for (const [kind, targets] of Object.entries(t.relations)) {
       if (new Set(targets).size < targets.length) add('duplicate-relation', slug, `relations.${kind} に同じ先が 2 回ある`);
@@ -90,16 +90,16 @@ export function validateGlossary(entries: Entry[]): Violation[] {
         if (to === slug) add('self-reference', slug, `relations.${kind} が自分自身を指している`);
         else if (!known.has(to)) add('unknown-term', slug, `relations.${kind} の先「${to}」が無い`);
         else if (kind === 'broader' || kind === 'requires') graphs[kind].set(slug, [...(graphs[kind].get(slug) ?? []), to]);
-        else if (kind === 'related') related.push([slug, to]);
+        else if (kind === 'related' || kind === 'alternative') related.push([slug, to, kind]);
       }
     }
   }
   for (const kind of ['broader', 'requires'] as const) {
     for (const c of findCycles(graphs[kind])) add('cycle', c[0], `${kind} が閉路になっている: ${c.join(' → ')}`);
   }
-  // SKOS の整合条件: related は、broader をたどって届く相手と重ならない
-  for (const [a, b] of related) {
-    if (reach(graphs.broader, a).has(b) || reach(graphs.broader, b).has(a)) add('related-overlaps-broader', a, `related の「${b}」は broader でも届く（階層の相手は related にしない）`);
+  // SKOS の整合条件: related と alternative（skos:related の部分プロパティ）は、broader をたどって届く相手と重ならない
+  for (const [a, b, kind] of related) {
+    if (reach(graphs.broader, a).has(b) || reach(graphs.broader, b).has(a)) add('related-overlaps-broader', a, `${kind} の「${b}」は broader でも届く（階層の相手は ${kind} にしない）`);
   }
 
   // related・alternative は対称。両側に書いてもよい（出力で from < to の 1 行にまとめる）ので、違反にしない

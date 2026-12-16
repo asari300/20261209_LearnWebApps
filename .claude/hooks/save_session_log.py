@@ -12,8 +12,8 @@
   log/local/raw/<日付>-<セッションID>-agent-<id>.jsonl.gz
 に書く（すでに書いてあって元より新しいものは飛ばす）。
 
-公開リポジトリにコミットするのは整形版だけ。finish-session スキルが
-log/local/ から worktree の log/sessions/ にコピーし、`--check` で取りこぼしを検査してからコミットする。
+リポジトリは公開なので、記録はどちらもコミットも push もしない（手元の log/local/ に残すだけ）。
+整形版を外へ出すことがあれば、先に `--check` で取りこぼしを検査する。
 生ログにはメールアドレスやローカルパスがそのまま入っているので、絶対にコミットしない。
 
 伏せ字にするもの: トークン、メールアドレス、ホームのパス、LAN のアドレス、
@@ -225,21 +225,6 @@ def find_transcript(hook: dict) -> Path | None:
     return hits[0] if hits else None
 
 
-def latest_transcript(match: str | None = None) -> Path | None:
-    """このプロジェクトで最後に更新された transcript（finish-session が今のセッションを指すのに使う）。
-
-    同じプロジェクトで別のセッションが並行して動いていることがあるので、
-    match（例: ブランチ名 feature/sNNN-<topic>）を渡すと、それを含む transcript に絞る。
-    """
-    base = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ROOT)
-    files = sorted((Path.home() / ".claude" / "projects" / project_slug(base)).glob("*.jsonl"),
-                   key=lambda p: p.stat().st_mtime, reverse=True)
-    for f in files:
-        if match is None or match in f.read_text(encoding="utf-8", errors="replace"):
-            return f
-    return None
-
-
 def read_records(path: Path) -> list[dict]:
     out = []
     with path.open(encoding="utf-8", errors="replace") as f:
@@ -264,7 +249,7 @@ def blocks(message: dict) -> list:
 
 
 def clip(s: str, n: int) -> str:
-    s = s.rstrip()
+    s = redact(s).rstrip()      # 伏せ字を先に。先に切ると、切れ目にかかったトークンが規則に当たらない
     return s if len(s) <= n else s[:n] + f"\n… （残り {len(s) - n:,} 字は生ログを参照）"
 
 
@@ -369,9 +354,12 @@ def write_log(src: Path, out_dir: Path, name: str, records: list[dict], session_
     raw = out_dir / "raw"
     raw.mkdir(parents=True, exist_ok=True)
 
-    # 生ログを先に写す。整形版は一時ファイル経由で置き換え、書き損じても前の版を空にしない
-    with src.open("rb") as f_in, gzip.open(raw / f"{name}.jsonl.gz", "wb", 6) as f_out:
+    # 生ログも整形版も一時ファイル経由で置き換え、書き損じても前の版を空にしない（生ログを先に写す）
+    gz = raw / f"{name}.jsonl.gz"
+    gz_tmp = gz.with_name(gz.name + ".tmp")
+    with src.open("rb") as f_in, gzip.open(gz_tmp, "wb", 6) as f_out:
         shutil.copyfileobj(f_in, f_out)
+    os.replace(gz_tmp, gz)
     md = out_dir / f"{name}.md"
     tmp = md.with_name(md.name + ".tmp")
     tmp.write_text(render(records, session_id, agent), encoding="utf-8", errors="replace")   # 単独のサロゲートでも落とさない
@@ -443,10 +431,6 @@ def check(paths: list[str]) -> int:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--session", help="セッションID（手動実行用。標準入力を読まない）")
-    ap.add_argument("--transcript", help="transcript の jsonl のパス（手動実行用）")
-    ap.add_argument("--latest", action="store_true",
-                    help="このプロジェクトで最後に更新された transcript を使う（手動実行用）")
-    ap.add_argument("--match", help="--latest の候補を、この文字列を含む transcript に絞る（例: ブランチ名）")
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="出力先（既定は log/local）")
     ap.add_argument("--check", nargs="+", metavar="MD", help="伏せ字の取りこぼしを検査する")
     args = ap.parse_args(argv)
@@ -454,12 +438,9 @@ def main(argv: list[str]) -> int:
     if args.check:
         return check(args.check)
 
-    manual = bool(args.session or args.transcript or args.latest)
-    if args.latest:
-        t = latest_transcript(args.match)
-        hook = {"session_id": t.stem if t else None, "transcript_path": str(t) if t else None}
-    elif manual:
-        hook = {"session_id": args.session, "transcript_path": args.transcript}
+    manual = bool(args.session)
+    if manual:
+        hook = {"session_id": args.session}
     else:
         try:
             hook = json.loads(sys.stdin.read() or "{}")

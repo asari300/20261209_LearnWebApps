@@ -15,7 +15,7 @@ description: LearnWebApps のセッションを締める。検査、作業記録
 mise run check
 ```
 
-- 終了コードが 0 であること。`check` の中身は `mise.toml` にある（今は `md:lint`、`uv sync --locked`、記録フックの試験、`log/sessions/` があるときの伏せ字の検査）。
+- 終了コードが 0 であること。`check` の中身は `mise.toml` にある。
 - 作った実装や契約があれば、そのプランの「完了の定義」の条件も 1 つずつ実行して確かめる。
 
 ## 2. 作業記録を仕上げる

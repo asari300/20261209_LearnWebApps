@@ -4,6 +4,7 @@ import categories from '../../../../../../content/glossary/categories.json';
 import Neighborhood from '../../components/Neighborhood.astro';
 import TermLink from '../../components/TermLink.astro';
 import { buildJsonLd, termJsonLd } from '../../glossary/jsonld.ts';
+import { canDraw } from '../../glossary/neighborhood.ts';
 import { langOf } from '../../glossary/lang.ts';
 import { KEYS, LABELS, deriveRelations, type RelationKey } from '../../glossary/relations.ts';
 import { buildSeed } from '../../glossary/seed.ts';
@@ -71,7 +72,7 @@ const ld = JSON.stringify(jsonld).replace(/</g, '\\u003c');
     </>
   ))}
 
-  {hasRelations && (
+  {canDraw(derived) && (
     <>
       <h2>近傍の図</h2>
       <p>この語と、関係でつながる語。線の色・形と、点のそばの文字が、関係の種類を表す。同じ内容は上の「関係」に文字で書いてある。</p>

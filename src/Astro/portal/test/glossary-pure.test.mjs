@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deriveRelations, KEYS } from '../src/glossary/relations.ts';
 import { abcLetter, groupByAbc, groupByCategory, groupByKana, kanaRow } from '../src/glossary/groups.ts';
-import { describeNeighborhood, layoutNeighborhood, W, H } from '../src/glossary/neighborhood.ts';
+import { canDraw, describeNeighborhood, layoutNeighborhood, MAX_NEIGHBORS, W, H } from '../src/glossary/neighborhood.ts';
 
 const none = { broader: [], related: [], requires: [], alternative: [], implements: [] };
 const term = (slug, relations = {}) => ({ slug, relations: { ...none, ...relations } });
@@ -65,6 +65,7 @@ test('五十音: 行の順に並び、行の中は Intl.Collator(ja) の順、�
 test('ABC: 英字は大文字にそろえ、英字でないものは # で末尾', () => {
   assert.equal(abcLetter('iOS'), 'I');
   assert.equal(abcLetter('3D'), '#');
+  assert.equal(abcLetter('Étude'), 'E'); // 分音記号は落とす
   const g = groupByAbc([{ slug: 'a', en: '3D' }, { slug: 'b', en: 'zod' }, { slug: 'c', en: 'Astro' }, { slug: 'd', en: 'api' }]);
   assert.deepEqual(g.map((x) => x.group.label), ['A', 'Z', '#']);
   assert.deepEqual(g[0].items.map((t) => t.slug), ['d', 'c']); // api < Astro（大文字小文字を区別しない並び）
@@ -84,4 +85,16 @@ test('近傍: 同じ語が複数の関係でつながるとき、点は 1 つで
   assert.equal(nodes[1].name, names.apache); // 全文は name に残る
   assert.match(describeNeighborhood('nginx', d.get('nginx'), (s) => names[s]), /仕様: HTTP/);
   assert.equal(layoutNeighborhood(d.get('tls'), (s) => s).nodes.length, 2);
+});
+
+test('近傍: つながる語が 24 を超えると図を出さない（0 のときも出さない）', () => {
+  const empty = Object.fromEntries(KEYS.map((k) => [k, []]));
+  const many = (n, key = 'related') => ({ ...empty, [key]: Array.from({ length: n }, (_, i) => `t${i}`) });
+  assert.equal(MAX_NEIGHBORS, 24);
+  assert.equal(canDraw(many(24)), true);
+  assert.equal(canDraw(many(25)), false);
+  assert.equal(canDraw(empty), false);
+  assert.equal(canDraw({ ...many(24), required_by: ['t0'] }), true); // 同じ語は 1 つと数える
+  assert.equal(canDraw({ ...many(24), required_by: ['x'] }), false);
+  assert.equal(canDraw(d.get('http')), true);
 });
