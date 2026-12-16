@@ -38,7 +38,7 @@ mise trust && mise install --locked
 uv sync --locked
 ```
 
-- `mise install --locked` が「lockfile に無い」と失敗するときは、手元のグローバル設定のツールが原因のことがある。`mise install --locked uv node npm:markdownlint-cli2` のように、このリポジトリのツールを名前で指す（[CLAUDE.md](../../../CLAUDE.md) の 3 章）。
+- `mise install --locked` が「lockfile に無い」と失敗するときは、手元のグローバル設定のツールが原因のことがある。`mise install --locked uv node pnpm hurl npm:markdownlint-cli2 npm:@redocly/cli` のように、このリポジトリのツールを名前で指す（[CLAUDE.md](../../../CLAUDE.md) の 3 章）。
 - `.venv` を main からコピー・symlink しない。
 
 ## 4. 作業記録の下書きを作る
