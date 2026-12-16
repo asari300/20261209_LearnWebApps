@@ -1,6 +1,6 @@
 # 4.4 TLS・DNS・プロキシ（下書き）
 
-状態: 下書き（S017、2026-12-16）。カードは、記法が決まってから足す。**ブラウザでの観察は、まだ誰も行っていない**（6 章。結果の欄は【未確認】）。
+状態: 下書き（S017、2026-12-16。S018 が 2026-12-17 に、RFC の原文で確かめられる【未確認】を確かめ直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは、記法が決まってから足す。**ブラウザでの観察は、まだ誰も行っていない**（6 章。結果の欄は【未確認】）。
 
 ## この節で学ぶこと
 
@@ -53,7 +53,7 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 30 \
 ```
 
 - **秘密鍵と証明書は、リポジトリに入れない。** 試験は一時フォルダに作り（`openssl` が無ければ飛ばす）、観察は `log/local/certs/`。
-- `subjectAltName` が要る。現代の客は、ホスト名の照合に CN を使わず SAN だけを見る（`curl` の出力: `subjectAltName: "localhost" matches cert's "localhost"`）。**【未確認: RFC 6125・9525 の本文は読んでいない】**。IP で繋ぐ試験があるので `IP:127.0.0.1` も入れた。
+- `subjectAltName` が要る。現代の客は、ホスト名の照合に CN を使わず SAN だけを見る（`curl` の出力: `subjectAltName: "localhost" matches cert's "localhost"`）。RFC 9525（2023-11。RFC 6125 を廃止）の 2 章は「Common Name の RDN をサービスの識別に使ってはならない（MUST NOT）」とし、6.4 は IP アドレスを `iPAddress` の `subjectAltName` と、バイト単位で比べる。廃止された RFC 6125 の 6.4.4 は、`subjectAltName` に DNS-ID などが無いときに限り、最後の手段として CN を見てよい（MAY）としていた。つまり「CN を使わない」は RFC 9525 の規則で、2026-12-17 に原文で確かめた。IP で繋ぐ試験があるので `IP:127.0.0.1` も入れた。
 - 自己署名は、発行者と持ち主が同じ（`issuer: CN=localhost`）。誰も保証しないので、システムの信頼の一覧には無く、そのままでは `curl: (60) … self-signed certificate`（`transcripts/12` の 10）。観察では `--cacert cert.pem` で「この証明書だけを信頼する」。**`-k`（検証をやめる）は使わない。** 本物の証明書（ACME など）は第 18 章。
 
 ### 起動
@@ -82,8 +82,8 @@ Finished                                        ──→
 アプリのデータ（GET /healthz …）                  ⇄    （応答のあと NewSessionTicket）
 ```
 
-- `curl -v` の行（`transcripts/12` の 8）が、この順で出る: `Client hello (1)`、`Server hello (2)`、`Encrypted Extensions (8)`、`Certificate (11)`、`CERT verify (15)`、`Finished (20)`、そして応答のあとの `Newsession Ticket (4)`。`openssl s_client -trace`（`transcripts/12` の 3）は、`ClientHello` の拡張に `server_name`（長さ 14）と `application_layer_protocol_negotiation`（長さ 11）が見え、サーバの ALPN の返事は **ServerHello の後ろの ApplicationData（暗号化された記録）の中**にあることを見せる。**平文で読めるのは、ClientHello と ServerHello までで、証明書もサーバの ALPN の返事も暗号化されている**（TLS 1.2 では証明書が平文だった）。この「暗号化の始まる位置」の説明は、手元の出力からの読みで、**【未確認: RFC 9846 の本文の該当節は、全部は読んでいない（概要の図と、要点の拡張の記述まで）】**。
-- **ClientHello の `supported_versions`** が、本当の版の交渉の場所（`legacy_version` は古い装置のための見せかけ。RFC 9846 の 5 章に、記録層の `legacy_record_version` は「無視しなければならない」とある）。**`key_share`** に、客が先に鍵交換の材料を載せるので、鍵が 1 往復で決まる。手元の出力の群は `X25519MLKEM768`（`s_client` と `curl` の両方に出る名前。古典の X25519 と ML-KEM の組と読めるが、**【未確認: 仕様は読んでいない】**）。サイズが `ClientHello` 1578 バイトと大きいのは、この `key_share`（1258 バイト）のため。
+- `curl -v` の行（`transcripts/12` の 8）が、この順で出る: `Client hello (1)`、`Server hello (2)`、`Encrypted Extensions (8)`、`Certificate (11)`、`CERT verify (15)`、`Finished (20)`、そして応答のあとの `Newsession Ticket (4)`。`openssl s_client -trace`（`transcripts/12` の 3）は、`ClientHello` の拡張に `server_name`（長さ 14）と `application_layer_protocol_negotiation`（長さ 11）が見え、サーバの ALPN の返事は **ServerHello の後ろの ApplicationData（暗号化された記録）の中**にあることを見せる。**平文で読めるのは、ClientHello と ServerHello までで、証明書もサーバの ALPN の返事も暗号化されている**（TLS 1.2 では証明書が平文だった）。この「暗号化の始まる位置」の説明は、手元の出力からの読みで、2026-12-17 に RFC 9846 の本文と照らして、合っていた。1.3「ServerHello のあとの握手の messages は、すべて暗号化される」、2 章（図 1 は、`{}` を握手用の鍵で保護された messages とする。Key Exchange の段階、つまり ClientHello と ServerHello のあとは「すべて暗号化される」）、4.4（EncryptedExtensions と CertificateRequest は `server_handshake_traffic_secret` から作る鍵で暗号化）、4.3 の表 1（`application_layer_protocol_negotiation` は ClientHello（CH）と EncryptedExtensions（EE））。TLS 1.2 で証明書が平文だったことは、RFC 9846 の本文ではなく、1.3 の変更点の記述（1.3）からの読み。
+- **ClientHello の `supported_versions`** が、本当の版の交渉の場所（`legacy_version` は古い装置のための見せかけ。RFC 9846 の 5.1 に、記録層の `legacy_record_version` は「deprecated and MUST be ignored for all purposes」とあり、付録 E も同じ。4.3.1 は、ClientHello に `supported_versions` があれば、サーバは `legacy_version` を版の交渉に使ってはならず（MUST NOT）、`supported_versions` だけを使う（MUST）と言う）。**`key_share`** に、客が先に鍵交換の材料を載せるので、鍵が 1 往復で決まる。手元の出力の群は `X25519MLKEM768`（`s_client` と `curl` の両方に出る名前。古典の X25519 と ML-KEM-768 の組。RFC 10024（Standards Track、2026-08。IETF の草案 draft-ietf-tls-ecdhe-mlkem-05 が RFC になったもの）の 4.1: 客の共有は「ML-KEM-768 の封入鍵（1184 バイト）と X25519 の共有（32 バイト）をつないだ」1216 バイト。名前の並びと逆に、ML-KEM が先。コード番号は 4588（0x11EC。7.1）。4.2: サーバの共有は ML-KEM の暗号文（1088）と X25519（32）で 1120 バイト。2026-12-17 に原文で確かめた。サイズが `ClientHello` 1578 バイトと大きいのは、この `key_share`（1258 バイト）のため。1258 は 2（一覧の長さ）+ 4 + 1216（この群の共有）+ 4 + 32（X25519 の共有）に当たる算術（2 つ目の共有の有無は `transcripts/12` の出力に出ていない。推定）。サーバの `key_share` の 1124 は、4 + 1120 に一致する。
 - **SNI**（[SNI](../../glossary/sni.md)、RFC 6066 の 3 章）: 客が接続したい**ホスト名**を、握手の最初（平文）で伝える拡張。1 つの IP アドレスで複数のサイトを出し分けるため（バーチャルホスト）。IP アドレスそのものは入れない。`handmade` は、**SNI を見ずに 1 枚の証明書を返す**。SNI を `other.invalid` にしても握手は通り（`transcripts/12` の 7）、**照合の失敗を決めるのは客**（`-verify_hostname` を付けると `hostname mismatch`）。つまり SNI は「どの証明書を出すか」の道具で、サーバが選ばなければ飾りになる。
 - **ALPN**（[ALPN](../../glossary/alpn.md)、RFC 7301）: 同じポートで複数のアプリのプロトコルが動くとき、握手の中で合意する。客は `h2,http/1.1` を提案し、サーバが 1 つ選ぶ（`curl -v`: `ALPN: curl offers h2,http/1.1` → `ALPN: server accepted http/1.1` → `using HTTP/1.x`）。**握手に載せるので、追加の往復が要らない。** 4.5 で、これを `h2` が選ばれる形にする。
 - **TLS 1.2 の客**は通る（`-tls1_2`。`Protocol version: TLSv1.2`、`ECDHE-ECDSA-AES256-GCM-SHA384`）。**TLS 1.1 の客は断られる**: `openssl s_client` の既定は 1.1 を話さない（`no protocols available`）ので、`-cipher 'ALL:@SECLEVEL=0'` で客の制限を外すと、サーバが `protocol version`（警告 70）で切る（`transcripts/12` の 5）。サーバの標準エラーには `UNSUPPORTED_PROTOCOL`。
@@ -91,11 +91,11 @@ Finished                                        ──→
 
 ### 鍵ログ（`SSLKEYLOGFILE`）
 
-TLS 1.3 は、握手のあとの通信を暗号化し、使う鍵を**通信の外に出さない**。観察のために、鍵を**ファイルに書き出す**取り決めが、事実上の標準としてある（NSS の鍵ログ形式。ブラウザ、`curl`、OpenSSL ベースの道具が `SSLKEYLOGFILE` を読む）。`transcripts/12` の 11: `curl` が書いた行のラベルは、`CLIENT_HANDSHAKE_TRAFFIC_SECRET`・`SERVER_HANDSHAKE_TRAFFIC_SECRET`・`CLIENT_TRAFFIC_SECRET_0`・`SERVER_TRAFFIC_SECRET_0`・`EXPORTER_SECRET`。各行は「ラベル、ClientHello の乱数（16 進）、秘密（16 進）」。`handmade` も同じ形式で書く（Python の `SSLContext.keylog_filename`）。
+TLS 1.3 は、握手のあとの通信を暗号化し、使う鍵を**通信の外に出さない**。観察のために、鍵を**ファイルに書き出す**取り決めがある。複数の TLS 実装が非公式に採ってきた形式で、出力先を環境変数 `SSLKEYLOGFILE` で渡すことが多い（RFC 9850 の 1 章。2026-12-17 に確認）。`transcripts/12` の 11: `curl` が書いた行のラベルは、`CLIENT_HANDSHAKE_TRAFFIC_SECRET`・`SERVER_HANDSHAKE_TRAFFIC_SECRET`・`CLIENT_TRAFFIC_SECRET_0`・`SERVER_TRAFFIC_SECRET_0`・`EXPORTER_SECRET`。各行は、空白 1 つで区切った「ラベル、`client_random`（ClientHello の Random。16 進の 64 文字）、秘密（16 進）」（RFC 9850 の 2 章。ラベルの定義は 2.1）。`handmade` も同じ形式で書く（Python の `SSLContext.keylog_filename`）。
 
 - **この値は秘密。** これがあれば、その接続のパケットを復号できる。エージェントは、鍵ログを `log/local/`（コミットしない）に置き、**値は文書にも転記に載せない**（`transcripts` は `<secret>`）。
 - 復号して中身を見る（Wireshark に鍵ログを渡す）のは、**ユーザーが行う**（`tcpdump` の導入と Windows 側の Wireshark が要る）。エージェントは、鍵ログの生成までを用意する。**【未確認: Wireshark での復号は行っていない】**。
-- 鍵ログの出典: RFC 9846 は、この形式を定めていない（読んだ範囲に `SSLKEYLOGFILE` も鍵ログの記述も無い）。NSS の形式の文書は**【未確認: 開いていない】**。出力（ラベルと形）は手元の実行から。
+- 鍵ログの出典: RFC 9846 は、この形式を定めていない（`SSLKEYLOGFILE`・鍵ログの語が本文に無いことを、2026-12-17 に全文の検索で確かめた）。形式は RFC 9850 The SSLKEYLOGFILE Format for TLS（Informational、2026-07）が文書にしている。1.1 は、この仕組みを本番の系で使ってはならない（MUST NOT）と言う。NSS 側の文書は、推測した URL が 404 で開けなかった（RFC 9850 を出典にした）。出力（ラベルと形）は手元の実行と、RFC 9850 の 2.1 のラベル名が一致した。
 
 ## 3. DNS の問い合わせを UDP で組み立てる
 
@@ -196,25 +196,27 @@ mise run wiki:test src/Python/wiki-handmade   # reached L1 (target L1)。TLS の
 
 ## 出典
 
-確認日はすべて 2026-12-16（URL を開いて確かめた範囲。長いページは、先頭からの一部だけを読んだものがある）。
+確認日は 2026-12-16（URL を開いて確かめた範囲。長いページは、先頭からの一部だけを読んだものがある）。2026-12-17 に原文を読み直したものは、各項に日付を付けた。
 
-- RFC 9846 TLS 1.3（Standards Track、2026-07、RFC 8446 を廃止）: <https://www.rfc-editor.org/rfc/rfc9846.html>（2 Protocol Overview の要点と、拡張の記述。本文の全部は読んでいない）
+- RFC 9846 TLS 1.3（Standards Track、2026-07、RFC 8446 を廃止）: <https://www.rfc-editor.org/rfc/rfc9846.html>（2026-12-17 に読んだのは 1.3、2、4.2.2、4.3（表 1）、4.3.1、4.3.8、4.4、4.5.1.2、5.1、付録 E。ほかの章は読んでいない）
+- RFC 9525 Service Identity in TLS（Standards Track、2023-11。RFC 6125 を廃止。2026-12-17 に 2 章・6.4 を読んだ）: <https://www.rfc-editor.org/rfc/rfc9525.html>、RFC 6125（廃止済み。2026-12-17 に 6.4.4 を読んだ）: <https://www.rfc-editor.org/rfc/rfc6125.html>
+- RFC 10024 Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3（Standards Track、2026-08。2026-12-17 に 4.1・4.2・7.1 を読んだ）: <https://www.rfc-editor.org/rfc/rfc10024.html>
+- RFC 9850 The SSLKEYLOGFILE Format for TLS（Informational、2026-07。2026-12-17 に 1 章・2 章を読んだ）: <https://www.rfc-editor.org/rfc/rfc9850.html>
 - RFC 7301 ALPN（Standards Track、2014-07）: <https://www.rfc-editor.org/rfc/rfc7301.html>
-- RFC 6066 TLS Extensions（2011-01）3 Server Name Indication: <https://www.rfc-editor.org/rfc/rfc6066.html#section-3>（後続の RFC による更新の有無は、ページからは確かめられなかった【未確認】）
+- RFC 6066 TLS Extensions（2011-01）3 Server Name Indication: <https://www.rfc-editor.org/rfc/rfc6066.html#section-3>（2026-12-17 に rfc-editor.org の RFC 情報で確認: RFC 8446・8449・9325・9846 に更新されている。廃止はされていない）
 - RFC 1035 Domain Names - Implementation and Specification（1987-11）4.1.1 Header、4.1.4 Message compression、4.2.1 UDP usage（512 バイト）: <https://www.rfc-editor.org/rfc/rfc1035.html>
 - RFC 9460 SVCB と HTTPS レコード（Standards Track、2023-11）: <https://www.rfc-editor.org/rfc/rfc9460.html>
 - RFC 9499 DNS Terminology（BCP 219、2024-03）6 DNS Servers and Clients: <https://www.rfc-editor.org/rfc/rfc9499.html>
 - RFC 9110 HTTP Semantics 3.7 Intermediaries、7.6.3 Via、9.3.6 CONNECT: <https://www.rfc-editor.org/rfc/rfc9110.html>
 - RFC 9112 HTTP/1.1 3.2.2 absolute-form、3.2.3 authority-form: <https://www.rfc-editor.org/rfc/rfc9112.html>
+- RFC 9931 Security Considerations for Optimistic Protocol Transitions in HTTP/1.1（Standards Track、2026-03。RFC 9112 を更新）。8 章は、CONNECT を断るプロキシサーバは、基になる接続を閉じなければならない（MUST）とする。`lab/proxy.py` は、1 つの要求を処理するたびに接続を閉じる（断るときの応答は `Connection: close`）ので、この規則に反しない（2026-12-17 に原文とコードで確認）: <https://www.rfc-editor.org/rfc/rfc9931.html>
 - MDN（日本語）: プロキシーサーバーとトンネリング <https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Proxy_servers_and_tunneling>、CONNECT <https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Methods/CONNECT>
 
 【未確認】
 
 - **ブラウザでの観察の全部**（6 章の表）。Windows のブラウザから WSL の `127.0.0.1` に届くか。
-- Wireshark での鍵ログによる復号（ユーザーが行う）。NSS の鍵ログ形式の文書。
+- Wireshark での鍵ログによる復号（ユーザーが行う）。
 - 再帰リゾルバのたどり方の実出力（`dig +trace`・`+norecurse` は、外への通信の回数を守るため行っていない）。
-- `X25519MLKEM768` の仕様。RFC 9846 の本文の全部（暗号化の始まる位置の記述の該当節、`supported_versions` の節）。
-- RFC 6125・9525（証明書のホスト名の照合の規則）。
 - ALPN を `h2` に直したときの実際の挙動（小演習 3。4.5 で確かめる）。
 
 ## English summary

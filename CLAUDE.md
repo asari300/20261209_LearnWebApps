@@ -28,7 +28,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | 場所 | 意味 | 編集してよいか |
 | --- | --- | --- |
 | `doc/plan/` | 方針と章ごとのプラン（S001） | ○（計画を変えるときは同じコミットで直す） |
-| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md`） | ○ |
+| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md` と、第 4 章の【未確認】を原文で確かめた記録 `web-proto-source-check-2026-12-17.md`） | ○ |
 | `log/work/` | 作業記録（1 セッション 1 枚） | ○ |
 | `log/sessions/` | 使わない（セッション記録は push しない。7 章）。`.gitignore` 済み | ×（**コミットしない**） |
 | `log/local/` | ローカルだけのログ（フックが書く整形版と生ログ `raw/`、`redact-terms.txt`） | ×（**コミットしない**） |
@@ -57,7 +57,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - ポータルの `astro dev`・`astro build` が使う利用状況の送信は、根の `mise.toml` の `[env]`（`ASTRO_TELEMETRY_DISABLED=1`）で止めている。mise の外で動かすときは自分で付ける。
 - タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`md:lint`、`spec:lint`、`spec:check`、`wiki:selftest`、`portal:check`、基準実装と `wiki-handmade` の `wiki:test`、基準実装の `wiki:seedtest`、`handmade:test`、`uv sync --locked`、記録フックの試験、`log/sessions/` の伏せ字検査）、`md:lint`、`spec:lint`（`spec/wiki/openapi.yaml` の lint）、`spec:check`（`spec/wiki/` の試験データと SQL の整合）、`wiki:test <dir>`（実装の契約テスト。`<dir>` の `app.toml` を読み、起動して L0 → L2 の Hurl を当てる）、`wiki:selftest`（契約テストの期待値を Python のモデルと照合する）、`portal:check`（ポータルの `pnpm install --frozen-lockfile`・`astro check`・`astro build`・`dist/` の試験。`spec/wiki/seed.json` が今の原稿からの出力と一致すること、用語集の全語の画面・内部リンクの切れ 0 件も見る）、`wiki:seedtest <dir>`（実装を `seed.json` で起動して `total` を確かめる。`check` は基準実装に対して行う）、`glossary:seed`（原稿から `spec/wiki/seed.json` を作り直す）、`handmade:test`（`src/Python/wiki-handmade/` の試験。`uv run --locked python -I -m unittest`。4.1 の解析・chunked・keep-alive と各段の起動、4.2 の `handmade/`（ルータ、ミドルウェア、ETag・304、gzip、エスケープ、LIKE のエスケープ、起動）、4.3 の CORS・Cookie（`tests/test_origin.py`）、4.4 の TLS・DNS・プロキシ（`tests/test_tls_dns_proxy.py`。外へ出ない。`openssl` が無ければ TLS の試験は飛ばす）。標準ライブラリだけ）。
 - 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node pnpm hurl npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
-- Hurl の配布のバイナリは `libxml2.so.2` を要する。`libxml2.so.16` しか無い OS（Ubuntu 26.04 など）では動かないので、その環境ではユーザーが用意する（CI の ubuntu-24.04 は動く）。
+- Hurl の配布のバイナリは `libxml2.so.2` を要する。`libxml2.so.16` しか無い OS（Ubuntu 26.04 など）では動かないので、その環境ではユーザーが用意する（CI の ubuntu-24.04 は動く）。この手元では、Homebrew の Hurl を入れ、コミットしない `mise.local.toml`（`[settings] disable_tools = ["hurl"]`）で mise の Hurl を外している（2026-12-17）。
 
 ## 4. 共通お題の契約
 
