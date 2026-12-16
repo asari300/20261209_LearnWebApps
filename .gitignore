@@ -14,7 +14,17 @@ wheels/
 
 # 秘密を置くファイル（API キーなど）。コミットしない
 .env
+.env.*
+!.env.example
+*.pem
+*.key
 mise.local.toml
+
+# SQLite のデータベース（実装が実行時に作る）
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 
 # Node（markdownlint など）
 node_modules/
