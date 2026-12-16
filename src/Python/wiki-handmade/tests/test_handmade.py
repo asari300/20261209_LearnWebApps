@@ -235,7 +235,7 @@ class NegotiateTests(unittest.TestCase):
 class WikiTests(AppTestCase):
     def test_healthz(self):
         r = self.call("/healthz")
-        self.assertEqual(json.loads(r.body), {"status": "ok", "framework": "handmade", "contract": "1.1.0"})
+        self.assertEqual(json.loads(r.body), {"status": "ok", "framework": "handmade", "contract": "1.1.1"})
 
     def test_list_and_detail_json(self):
         r = json.loads(self.call("/api/terms").body)
