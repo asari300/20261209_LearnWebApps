@@ -771,6 +771,15 @@ Content-Type: application/json
 `{bad`
 HTTP 404
 
+# 404 は 422 より先（本文は {} で、必須の項目がすべて無い）
+PUT {{base}}/api/terms/no-such-term
+Content-Type: application/json
+{}
+HTTP 404
+[Asserts]
+header "Content-Type" startsWith "application/problem+json"
+jsonpath "$.status" == 404
+
 DELETE {{base}}/api/terms/no-such-term
 HTTP 404
 [Asserts]
@@ -822,6 +831,58 @@ en: en
 yomi: よみ
 definition: d
 category: protocol
+HTTP 403
+
+# 別のクライアントのトークンでは通らない。Cookie は host ごとなので、{{base_alt}}（localhost）は別のクライアントになる
+# （Hurl の Cookie の保管庫は host ごと。127.0.0.1 の Cookie は localhost へ送られない）
+# Cookie を持たないクライアントが、{{base}} で取ったトークンを送る
+POST {{base_alt}}/terms
+[Form]
+{{csrf_name}}: {{csrf_value}}
+slug: x-csrf
+ja: 日
+en: en
+yomi: よみ
+definition: d
+category: protocol
+HTTP 403
+
+# 別のクライアントが取ったトークン（other_value）を、{{base}} の Cookie を持つクライアントが送る
+GET {{base_alt}}/terms/new
+HTTP 200
+[Captures]
+other_value: xpath "string(//input[@data-csrf]/@value)"
+
+POST {{base}}/terms
+[Form]
+{{csrf_name}}: {{other_value}}
+slug: x-csrf
+ja: 日
+en: en
+yomi: よみ
+definition: d
+category: protocol
+HTTP 403
+
+POST {{base}}/terms/http
+[Form]
+{{csrf_name}}: {{other_value}}
+ja: 書き換え
+en: x
+yomi: x
+definition: x
+category: protocol
+HTTP 403
+
+POST {{base}}/terms/http/delete
+[Form]
+{{csrf_name}}: {{other_value}}
+HTTP 403
+
+# 逆向き: 別のクライアントが、{{base}} のトークンを送る
+POST {{base_alt}}/terms/http/delete
+[Form]
+{{csrf_name}}: {{csrf_value}}
 HTTP 403
 
 GET {{base}}/api/terms/x-csrf
@@ -889,6 +950,17 @@ definition: x
 category: protocol
 HTTP 404
 
+# 404 は 422 より先（トークンは正しく、本文が検証に失敗する）
+POST {{base}}/terms/no-such-term
+[Form]
+{{csrf_name}}: {{csrf_value}}
+ja:
+en:
+yomi:
+definition:
+category: nope
+HTTP 404
+
 # ================ HTML 422: 入力を残したフォームを再表示し、#errors に項目とコードを出す
 
 # 3 つの違反を同時に。入力した値は、フォームに残る（definition の <script> もエスケープされる）
@@ -921,6 +993,50 @@ xpath "string(//input[@name='aliases']/@value)" == "a, b"
 xpath "string(//input[@name='broader']/@value)" == "http"
 xpath "string(//textarea[@name='definition'])" == "<script>x</script>"
 xpath "count(//script)" == 0
+
+# 属性の中の " は、値を閉じない（入力欄の値が元の文字列と同じで、属性も要素も増えない）
+POST {{base}}/terms
+[Form]
+{{csrf_name}}: {{csrf_value}}
+slug: " autofocus onfocus="x
+ja: " autofocus onfocus="x
+en: "><b>
+yomi: " onclick="y
+aliases: " onmouseover="z
+definition: "><b>x</b>
+category: nope
+broader: " autofocus onfocus="x
+HTTP 422
+[Asserts]
+xpath "string(//input[@name='slug']/@value)" == "\" autofocus onfocus=\"x"
+xpath "string(//input[@name='ja']/@value)" == "\" autofocus onfocus=\"x"
+xpath "string(//input[@name='en']/@value)" == "\"><b>"
+xpath "string(//input[@name='yomi']/@value)" == "\" onclick=\"y"
+xpath "string(//input[@name='aliases']/@value)" == "\" onmouseover=\"z"
+xpath "string(//input[@name='broader']/@value)" == "\" autofocus onfocus=\"x"
+xpath "string(//textarea[@name='definition'])" == "\"><b>x</b>"
+xpath "count(//b)" == 0
+xpath "count(//*[@autofocus or @onfocus or @onclick or @onmouseover])" == 0
+
+# 更新の 422 でも同じ
+POST {{base}}/terms/http
+[Form]
+{{csrf_name}}: {{csrf_value}}
+ja: " autofocus onfocus="x
+en: "><b>
+yomi: " onclick="y
+aliases: " onmouseover="z
+definition: "><b>x</b>
+category: nope
+HTTP 422
+[Asserts]
+xpath "string(//input[@name='ja']/@value)" == "\" autofocus onfocus=\"x"
+xpath "string(//input[@name='en']/@value)" == "\"><b>"
+xpath "string(//input[@name='yomi']/@value)" == "\" onclick=\"y"
+xpath "string(//input[@name='aliases']/@value)" == "\" onmouseover=\"z"
+xpath "string(//textarea[@name='definition'])" == "\"><b>x</b>"
+xpath "count(//b)" == 0
+xpath "count(//*[@autofocus or @onfocus or @onclick or @onmouseover])" == 0
 
 # 既にある slug は 409 でなく 422（duplicate）
 POST {{base}}/terms

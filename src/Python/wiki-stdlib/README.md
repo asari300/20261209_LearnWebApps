@@ -6,6 +6,7 @@
 | --- | --- |
 | `app.py` | 実装のすべて（1 ファイル）。DB → 検証 → JSON → HTML → 経路の順に読める |
 | `app.toml` | メタ情報と起動のコマンド（形は契約の 13） |
+| `tests/test_app.py` | 契約テスト（Hurl）が当てない入力の試験（`Content-Length` の誤り、桁あふれ、深い入れ子、孤立サロゲート、長すぎる `q`、何も送らない接続）。標準ライブラリだけ |
 | `schema.sql` | `spec/wiki/schema.sql` の写し（起動時に、DB が空なら適用する） |
 | `wiki.css` | `spec/wiki/assets/wiki.css` の写し（`/assets/wiki.css` で配る） |
 
@@ -23,6 +24,10 @@ PORT=8000 WIKI_DB=/tmp/wiki.db WIKI_SEED=../../../spec/wiki/seed.test.json pytho
 
 ```bash
 mise run wiki:test src/Python/wiki-stdlib   # L0 → L1 → L2。終了コード 0 なら L2 まで通った
+```
+
+```bash
+cd src/Python/wiki-stdlib && python3 -I -m unittest discover -s tests   # app.py の単体の試験
 ```
 
 ## 読みどころ

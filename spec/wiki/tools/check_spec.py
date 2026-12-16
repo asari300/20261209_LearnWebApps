@@ -6,6 +6,7 @@
 4. schema.sql が SQLite で通り、seed.test.json を読み込んで外部キーの違反が 0 件
 5. 実装のフォルダ（src/*/*/）にある schema.sql・wiki.css の写しが、正（spec/wiki/）と同じ内容
 6. 用語集の原稿の分類（content/glossary/categories.json）が、seed.test.json の categories と同じ（id・ja・en・順）で、id が 11 個と一致
+7. 契約の版が、openapi.yaml の info.version・Health.contract の const・README.md の見出しで同じ
 """
 
 import json
@@ -93,6 +94,11 @@ def main() -> list[str]:
         errors.append("content/glossary/categories.json が seed.test.json の categories と違う（id・ja・en・順）")
     if {c["id"] for c in manuscript} != CATEGORIES:
         errors.append("content/glossary/categories.json の id が分類の 11 個と違う")
+    ver = openapi["info"]["version"]
+    const = openapi["components"]["schemas"]["Health"]["properties"]["contract"]["const"]
+    head = (WIKI / "README.md").read_text().splitlines()[0]
+    if not (const == ver and f"契約の版 {ver}）" in head):
+        errors.append(f"契約の版が揃っていない（info.version={ver}、Health.contract={const}、README の見出し={head!r}）")
     # 写しの取り忘れを見つける。実装のフォルダの名前は、正の名前（schema.sql、assets/wiki.css）の末尾と同じ
     for src in (WIKI / "schema.sql", WIKI / "assets" / "wiki.css"):
         for copy in sorted((WIKI.parent.parent / "src").glob(f"*/*/{src.name}")):

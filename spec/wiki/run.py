@@ -25,8 +25,6 @@ from urllib.parse import unquote
 
 WIKI = Path(__file__).resolve().parent
 LEVELS = {"L0": ["l0_health"], "L1": ["l1_read"], "L2": ["l2_write", "l2_errors"]}
-STORED = ("broader", "related", "requires", "alternative", "implements")
-SYMMETRIC = ("related", "alternative")
 DERIVED = {("broader", "out"): "broader", ("broader", "in"): "narrower",
            ("related", "out"): "related", ("related", "in"): "related",
            ("requires", "out"): "requires", ("requires", "in"): "required_by",
@@ -125,6 +123,7 @@ def cmd_test(app_dir, seed_only=False):
                 files = [str(WIKI / "tests" / f"{n}.hurl") for n in LEVELS[level]]
                 print(f"== {level}: {' '.join(LEVELS[level])}", flush=True)
                 r = subprocess.run([hurl, "--test", "--jobs", "1", "--variable", f"base={base}",
+                                    "--variable", f"base_alt=http://localhost:{port}",  # 別のクライアントの代わり（Cookie は host ごと）
                                     "--variable", f"framework={app['framework']}", *files])
                 if r.returncode != 0:
                     failed = True
