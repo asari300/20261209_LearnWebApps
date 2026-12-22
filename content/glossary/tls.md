@@ -9,5 +9,5 @@ relations:
   requires: [tcp]
 chapters: [0, 4]
 sources:
-  - { title: "RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3", url: "https://www.rfc-editor.org/rfc/rfc8446", checked: 2026-12-10 }
+  - { title: "RFC 9846 The Transport Layer Security (TLS) Protocol Version 1.3 (1)", url: "https://www.rfc-editor.org/rfc/rfc9846", checked: 2026-12-23 }
 ---
