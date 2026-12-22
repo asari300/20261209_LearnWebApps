@@ -129,7 +129,7 @@
       "en": "Anki",
       "yomi": "あんき",
       "aliases": [],
-      "definition": "表と裏のあるカードを出題し、覚え具合に応じて次に出す日を決める、オープンソースの暗記用ソフトウェア。",
+      "definition": "表と裏のあるカードを出題し、覚え具合に応じて次に出す時期を決める、オープンソースの暗記用ソフトウェア。",
       "category": "dev-process",
       "chapters": [
         3
@@ -478,7 +478,7 @@
       ],
       "sources": [
         {
-          "title": "ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and Management of Monolingual Controlled Vocabularies (4 Definitions)",
+          "title": "ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and Management of Monolingual Controlled Vocabularies (4 Definitions, 5.3 Principles)",
           "url": "https://groups.niso.org/higherlogic/ws/public/download/12591/z39-19-2005r2010.pdf",
           "checked": "2026-12-23"
         }
@@ -925,7 +925,7 @@
       "en": "Globally unique identifier",
       "yomi": "じーゆーあいでぃー",
       "aliases": [],
-      "definition": "ほかと重ならないように付ける識別子。Anki はこの値でノートを見分け、同じ値を取り込むと既存のものを更新する。",
+      "definition": "ほかと重ならないように付ける識別子。Anki はこの値でノートを見分け、同じ値のノートを取り込むと、設定に応じて既存のものを更新する。",
       "category": "data-api",
       "chapters": [
         3
@@ -934,6 +934,11 @@
         {
           "title": "Text Files (GUID Column) | Anki Manual",
           "url": "https://docs.ankiweb.net/manual/importing/text-files",
+          "checked": "2026-12-23"
+        },
+        {
+          "title": "Packaged Decks (Updating) | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/importing/packaged-decks",
           "checked": "2026-12-23"
         },
         {
@@ -1388,7 +1393,7 @@
       ],
       "sources": [
         {
-          "title": "Hogan et al., Knowledge Graphs (arXiv:2003.02320)",
+          "title": "Hogan et al., Knowledge Graphs (arXiv:2003.02320, 1 Introduction)",
           "url": "https://arxiv.org/abs/2003.02320",
           "checked": "2026-12-23"
         }
@@ -2227,7 +2232,7 @@
       "en": "Thesaurus",
       "yomi": "しそーらす",
       "aliases": [],
-      "definition": "管理された語を、階層や連想などの関係がはっきり分かる順に整理した語彙。関係には決まった標識を付ける。",
+      "definition": "管理された語を決まった順に並べ、階層や連想などの関係がはっきり分かるように組み立てた語彙。関係には決まった標識を付ける。",
       "category": "semantics",
       "chapters": [
         2
@@ -2296,8 +2301,13 @@
       ],
       "sources": [
         {
-          "title": "About Eclipse RDF4J (RDF4J-compatible triplestores)",
-          "url": "https://rdf4j.org/about/",
+          "title": "Linked Data Glossary (111. Triple store) | W3C Working Group Note",
+          "url": "https://www.w3.org/TR/ld-glossary/#triple-store",
+          "checked": "2026-12-23"
+        },
+        {
+          "title": "SPARQL 1.1 Overview | W3C Recommendation",
+          "url": "https://www.w3.org/TR/sparql11-overview/",
           "checked": "2026-12-23"
         }
       ]
@@ -2828,6 +2838,11 @@
       "to": "anki"
     },
     {
+      "from": "genanki",
+      "type": "requires",
+      "to": "anki-note-type"
+    },
+    {
       "from": "git-worktree",
       "type": "broader",
       "to": "git"
@@ -3260,6 +3275,11 @@
     {
       "from": "skos",
       "type": "related",
+      "to": "taxonomy"
+    },
+    {
+      "from": "skos",
+      "type": "related",
       "to": "thesaurus"
     },
     {
@@ -3276,6 +3296,11 @@
       "from": "socket",
       "type": "related",
       "to": "tcp"
+    },
+    {
+      "from": "socket",
+      "type": "related",
+      "to": "udp"
     },
     {
       "from": "sparql",
@@ -3341,6 +3366,11 @@
       "from": "tls-1-3",
       "type": "broader",
       "to": "tls"
+    },
+    {
+      "from": "triple-store",
+      "type": "broader",
+      "to": "database"
     },
     {
       "from": "triple-store",

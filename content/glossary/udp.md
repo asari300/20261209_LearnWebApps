@@ -7,6 +7,7 @@ definition: "IP の上で、データをデータグラムの単位で送る、�
 category: protocol
 relations:
   requires: [ip]
+  related: [socket]
   alternative: [tcp]
 chapters: [4]
 sources:
