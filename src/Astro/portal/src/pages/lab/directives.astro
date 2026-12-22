@@ -1,0 +1,45 @@
+---
+// client ディレクティブ 5 種の比較。島は同じで、違いは hydrate する時機と、サーバが HTML を出すかだけ
+import IslandFrame from '../../components/IslandFrame.astro';
+import HydrationProbe from '../../islands/HydrationProbe.svelte';
+import Base from '../../layouts/Base.astro';
+
+const rows = [
+  ['client:load', 'ページを読み込んだらすぐ', '出す'],
+  ['client:idle', '最初の読み込みが済み、ブラウザが暇になったら', '出す'],
+  ['client:visible', '島が画面に入ったら', '出す'],
+  ['client:media="(max-width: 40rem)"', 'メディアクエリが当てはまったら（幅 40rem 以下）', '出す'],
+  ['client:only="svelte"', 'ページを読み込んだらすぐ', '出さない'],
+];
+---
+
+<Base title="client ディレクティブの比較" description="Astro の client ディレクティブ 5 種で、同じ島が hydrate する時機を比べる。">
+  <h1>client ディレクティブの比較</h1>
+  <p>同じ Svelte の島を 5 つ置いた。開発者ツールのネットワークの欄を開いて読み直すと、JavaScript を読む時機が分かる。</p>
+  <div class="manuscript">
+    <table>
+      <thead><tr><th scope="col">指示</th><th scope="col">hydrate する時機</th><th scope="col">サーバの HTML</th></tr></thead>
+      <tbody>{rows.map(([d, when, ssr]) => <tr><th scope="row"><code>{d}</code></th><td>{when}</td><td>{ssr}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <noscript><p>JavaScript が無いので、どの島も hydrate しない。下に出ているのは、ビルドの時に作った HTML。</p></noscript>
+
+  <IslandFrame id="load" title="client:load" summary="最初から要る操作に使う。">
+    <HydrationProbe name="load" client:load />
+  </IslandFrame>
+  <IslandFrame id="idle" title="client:idle" summary="急がない操作に使う。">
+    <HydrationProbe name="idle" client:idle />
+  </IslandFrame>
+  <IslandFrame id="media" title="client:media" summary="ある画面の幅でだけ要る操作に使う。幅の広い画面では、幅を狭めるまで始まらない。">
+    <HydrationProbe name="media" client:media="(max-width: 40rem)" />
+  </IslandFrame>
+  <IslandFrame id="only" title="client:only" summary="サーバで描けないもの（window や WebGL を使う部品）に使う。">
+    <HydrationProbe name="only" client:only="svelte">
+      <p slot="fallback">JavaScript が描くまでの代わりの文。</p>
+    </HydrationProbe>
+  </IslandFrame>
+  <p class="tall">この下に <code>client:visible</code> の島がある。画面に入るまで始まらない。</p>
+  <IslandFrame id="visible" title="client:visible" summary="画面の下のほうにある重い部品に使う。">
+    <HydrationProbe name="visible" client:visible />
+  </IslandFrame>
+</Base>

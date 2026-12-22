@@ -2,11 +2,13 @@
 // 実装 1 個のカード。chapters は、この実装を作る・使う章の番号
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import { KIND_LABEL } from '../catalog/filter.ts';
+import CopyCommand from '../islands/CopyCommand.tsx';
 import StatusBadge from './StatusBadge.astro';
 
 interface Props { app: CollectionEntry<'showcase'>; chapters: number[] }
 const { app: { id: dir, data: app }, chapters } = Astro.props;
-const kind = { server: 'サーバ', client: 'クライアント', static: '静的' }[app.kind];
+const command = `cd src/${dir} && ${app.start}`; // リポジトリの根から実行する形
 ---
 
 <li id={`app-${app.id}`} class={`card card-${app.state}`}>
@@ -17,10 +19,10 @@ const kind = { server: 'サーバ', client: 'クライアント', static: '静�
     <StatusBadge state={app.state} level={app.kind === 'server' ? app.level : undefined} />
     <dl class="meta">
       <dt>言語</dt><dd>{app.language}（<code>{app.framework}</code>）</dd>
-      <dt>種類</dt><dd>{kind}</dd>
+      <dt>種類</dt><dd>{KIND_LABEL[app.kind]}</dd>
       <dt>章</dt><dd>{chapters.length ? chapters.map((c, i) => <>{i > 0 && '、'}<a href={`/chapters/#chapter-${c}`}>第 {c} 章</a></>) : '解説はまだ無い'}</dd>
       <dt>場所</dt><dd><code>src/{dir}</code></dd>
-      <dt>起動</dt><dd><code>{app.start}</code></dd>
+      <dt>起動</dt><dd><code>{command}</code> <CopyCommand command={command} name={app.name} client:visible /></dd>
     </dl>
   </article>
 </li>

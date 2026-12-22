@@ -1,10 +1,10 @@
 ---
 // 状態と、契約テストで狙うレベル（app.toml の level。通った結果ではない）。どちらも文字で示す
+import { STATE_LABEL } from '../catalog/filter.ts';
 import type { State } from '../catalog/progress.ts';
 
 interface Props { state: State; level?: string }
 const { state, level } = Astro.props;
-const label = { planned: '予定', wip: '作成中', done: '完成' };
 ---
 
-<p><span class="badge">状態: {label[state]}</span>{level && <span class="badge">目標レベル: {level}</span>}</p>
+<p><span class="badge">状態: {STATE_LABEL[state]}</span>{level && <span class="badge">目標レベル: {level}</span>}</p>

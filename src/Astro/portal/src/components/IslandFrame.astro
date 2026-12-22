@@ -1,0 +1,11 @@
+---
+// 島の枠。題と説明は静的な HTML で、枠の中（slot）だけが島
+interface Props { id: string; title: string; summary: string }
+const { id, title, summary } = Astro.props;
+---
+
+<section aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  <p>{summary}</p>
+  <div class="island-box"><slot /></div>
+</section>

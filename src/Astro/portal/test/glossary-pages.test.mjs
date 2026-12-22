@@ -91,6 +91,7 @@ test('内部リンクの切れが 0 件（ページ内リンクの飛び先も�
   assert.deepEqual(missing, []);
 });
 
-test('検索の画面のほかは、スクリプトを読み込まない（島を使わない）。JSON-LD 以外の script が無い', () => {
-  for (const f of htmls.filter((f) => f !== 'search/index.html')) assert.doesNotMatch(read(f).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /<script\b/, f);
+test('島のあるページと検索の画面のほか（用語集・章など）は、スクリプトを読み込まない。JSON-LD 以外の script が無い', () => {
+  const scripted = ['index.html', 'lab/directives/index.html', 'search/index.html'];
+  for (const f of htmls.filter((f) => !scripted.includes(f))) assert.doesNotMatch(read(f).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /<script\b/, f);
 });
