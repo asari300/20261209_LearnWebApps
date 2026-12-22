@@ -32,7 +32,7 @@
 | 4.2 ミニフレームワーク | `handmade/`（ルータ、ミドルウェアの鎖、HTML と JSON の応答）。用語集の L0 と L1 の全部（検索を含む。S013） | ルーティング、ミドルウェア、コンテンツネゴシエーション（`Accept`）、`ETag` と `304`、`Cache-Control`、gzip | `sqlite3`・`gzip`・`hashlib`・`json`（標準）、RFC 9110・9111 |
 | 4.3 オリジン・Cookie・CORS | CORS のミドルウェア `cors`、Cookie の発行 `cookie.py` と属性の切り替え `/lab/cookie`、別ポートの観察用ページ `/lab/page`（S015。同じサーバを別のポートで 2 つ起こす。ブラウザでの観察はユーザー） | URL の構成、オリジンとサイトの違い、`SameSite`・`Secure`・`HttpOnly`・`__Host-`、単純要求とプリフライト | WHATWG Fetch（3.3 CORS protocol）、RFC 6265 と 6265bis-22 |
 | 4.4 TLS・DNS・プロキシ | `handmade` の TLS 化（環境変数 `HANDMADE_TLS_CERT`・`HANDMADE_TLS_KEY`。S017）、DNS の問い合わせを UDP で組む `lab/dns_query.py`（と、手元の応答役 `lab/dns_fake.py`）、`CONNECT` を通すフォワードプロキシ `lab/proxy.py`（中継先は許可リスト） | TLS 1.3 のハンドシェイク、ALPN、SNI、鍵ログ、DNS のレコード型と再帰、`absolute-form` と `CONNECT` | `ssl`（OpenSSL 3.6.4 に結合）、`openssl` CLI 4.1.0、dig 9.20.24（すべて手元）、RFC 9846・9460 |
-| 4.5 HTTP/2 と HTTP/3 の観察 | `src/Python/proto-lab-h2h3/`（Hypercorn で同じ応答を h1・h2・h3 で出す） | 接続の前置き、フレーム、ストリームの多重化、HPACK と QPACK、QUIC、`Alt-Svc` | Hypercorn 0.18.0、aioquic 1.9.3、curl の `--http2`（手元の nghttp2 1.68.0）、RFC 9113・9114・9000 |
+| 4.5 HTTP/2 と HTTP/3 の観察 | `src/Python/proto-lab-h2h3/`（Hypercorn で同じ応答を h1・h2・h3 で出す。S024 で作成） | 接続の前置き、フレーム、ストリームの多重化、HPACK と QPACK、QUIC、`Alt-Svc` | Hypercorn 0.18.0、aioquic 1.10.0、curl 8.24.0（`--http2`・`--http3-only`・`--alt-svc`）、RFC 9113・9114・9000・9204・7541・7838（S024、2026-12-23） |
 
 置き場所（案）:
 
@@ -137,7 +137,7 @@ content/cards/04-web-protocols/
 - 手元で確認済み（2026-12-09）: Python 3.14.7（uv には 3.15.2 もある）、curl 8.18.0（Features に `HTTP2` あり、**`HTTP3` は無い**。`--http3` の指定だけは存在する）、`openssl` 4.1.0（`s_client` に `-quic`・`-alpn`・`-keylogfile`・`-trace` がある）、dig 9.20.24、`ss`。
 - 無いもの: `nghttp`・`h2load`・`tcpdump`・`tshark`。
 - HTTP/2 の観察: Hypercorn（h2 は既定で入る）を TLS で立て、`curl -v --http2 --cacert <証明書> https://localhost:8443/` で `ALPN: server accepted h2` と `* using HTTP/2` を見る。h2c は `--http2-prior-knowledge`。
-- HTTP/3 の観察: 手元の curl では不可。確かめ方は `curl -V | grep -w HTTP3`（無ければ非対応）。代わりに (a) `uv add 'hypercorn[h3]'` で h3 を出し、aioquic の例のクライアントで受ける、(b) `openssl s_client -quic -alpn h3 -connect <公開ホスト>:443` で QUIC のハンドシェイクだけを見る、(c) ブラウザの開発者ツールの Network の Protocol 列で `h3` を見る（公開サイト）。
+- HTTP/3 の観察: 【S024、2026-12-23】手元の curl 8.24.0（Homebrew）は `HTTP3` を持ち、`--http3-only` で `127.0.0.1` の Hypercorn につながった。下は立案時の記述。手元の curl では不可。確かめ方は `curl -V | grep -w HTTP3`（無ければ非対応）。代わりに (a) `uv add 'hypercorn[h3]'` で h3 を出し、aioquic の例のクライアントで受ける、(b) `openssl s_client -quic -alpn h3 -connect <公開ホスト>:443` で QUIC のハンドシェイクだけを見る、(c) ブラウザの開発者ツールの Network の Protocol 列で `h3` を見る（公開サイト）。
 - パケットの観察: エージェントは `curl --trace-ascii`、自作サーバの `--dump`（受けたバイト列の 16 進表示）、`SSLKEYLOGFILE` の出力までを用意する。
 - RAM 7 GB: 同時に動かすのは自作サーバ 1 個と Hypercorn 1 個まで。スレッドは要求ごとに 1 本、上限 16。
 
@@ -160,7 +160,7 @@ content/cards/04-web-protocols/
 | 2 | `web-proto-minifw` | 4.2。`handmade/`、契約テストの L1 全部（S013 で通過） | 1 の後。契約テストの確定（第 0 章）が要る |
 | 3 | `web-proto-origin` | 4.3。CORS・Cookie のミドルウェアと観察ページ（S015 で作成。ブラウザでの観察はユーザーが行う） | 2 の後。4 と並行可 |
 | 4 | `web-proto-tls-dns` | 4.4。TLS 化、`dns_query.py`、`proxy.py`（S017 で作成。DNS の問い合わせは外へ 6 回、それ以外は 127.0.0.1。ブラウザでの観察はユーザーが行う） | 2 の後。3 と並行可 |
-| 5 | `web-proto-h2h3` | 4.5。`proto-lab-h2h3/`、比較の記録 | 1 の後。2〜4 と並行可 |
+| 5 | `web-proto-h2h3` | 4.5。`proto-lab-h2h3/`、比較の記録 | 1 の後。2〜4 と並行可（S024 で作成。ブラウザでの観察はユーザーが行う） |
 | 6 | `web-proto-review` | 用語の参照、カードの解き直し、解説の通し読み、島 | 最後 |
 
 ## 11. 完了の定義
@@ -185,7 +185,7 @@ content/cards/04-web-protocols/
 
 ## 13. リスクと未決事項
 
-- HTTP/3 は手元の curl で観察できない。代わりの方法（aioquic、ブラウザ）は手順が重く、エージェントだけでは確かめきれない。
+- HTTP/3 は手元の curl 8.24.0 で観察できた（S024）。ブラウザでの観察は、エージェントだけでは確かめられない。
 - WSL2 のネットワーク（NAT かミラー）によって、Windows のブラウザから `127.0.0.1:8004` に届くかが変わる。
 - Cookie の改訂（6265bis）は RFC になる直前で、番号が付くと出典と用語の書き換えが要る。
 - 自作サーバに安全上の穴があっても、`127.0.0.1` だけで待ち受けて外に出さない。
