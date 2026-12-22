@@ -1966,9 +1966,9 @@
       ],
       "sources": [
         {
-          "title": "RFC 8446 The Transport Layer Security (TLS) Protocol Version 1.3",
-          "url": "https://www.rfc-editor.org/rfc/rfc8446",
-          "checked": "2026-12-10"
+          "title": "RFC 9846 The Transport Layer Security (TLS) Protocol Version 1.3 (1)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9846",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -2033,6 +2033,27 @@
           "title": "TypeScript Handbook: The TypeScript Handbook",
           "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "udp",
+      "ja": "UDP",
+      "en": "User Datagram Protocol",
+      "yomi": "ゆーでぃーぴー",
+      "aliases": [
+        "ユーザーデータグラムプロトコル"
+      ],
+      "definition": "IP の上で、データをデータグラムの単位で送る、仕組みを最小限にしたトランスポートのプロトコル。届くことと、重複しないことは保証しない。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 768 User Datagram Protocol (Introduction)",
+          "url": "https://www.rfc-editor.org/rfc/rfc768",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -2756,6 +2777,11 @@
       "to": "tls-1-3"
     },
     {
+      "from": "quic",
+      "type": "requires",
+      "to": "udp"
+    },
+    {
       "from": "rdf",
       "type": "requires",
       "to": "iri"
@@ -2877,6 +2903,11 @@
     },
     {
       "from": "tcp",
+      "type": "alternative",
+      "to": "udp"
+    },
+    {
+      "from": "tcp",
       "type": "requires",
       "to": "ip"
     },
@@ -2899,6 +2930,11 @@
       "from": "typescript",
       "type": "requires",
       "to": "javascript"
+    },
+    {
+      "from": "udp",
+      "type": "requires",
+      "to": "ip"
     },
     {
       "from": "url",
