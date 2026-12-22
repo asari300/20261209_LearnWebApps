@@ -1,0 +1,8 @@
+id = "x-app"
+name = "試験用"
+language = "Python"
+framework = "x"
+kind = "server"
+start = "true"
+state = "wip"
+extra = "知らない鍵は読み飛ばす"

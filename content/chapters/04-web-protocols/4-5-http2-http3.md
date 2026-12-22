@@ -1,3 +1,11 @@
+---
+chapter: 4
+section: 5
+name: HTTP/2 と HTTP/3 の観察
+state: wip
+terms: [http-2, http-3, quic, hpack, qpack, alt-svc, head-of-line-blocking]
+---
+
 # 4.5 HTTP/2 と HTTP/3 の観察（下書き）
 
 状態: 下書き（S024、2026-12-23）。カードは、記法が決まってから足す。**ブラウザでの観察は、まだ誰も行っていない**（8 章）。

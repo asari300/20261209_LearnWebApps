@@ -30,7 +30,7 @@
 - 根の `pyproject.toml` は依存なし。`playwright` は使う 0.5 で足す。`authors` は入れない（個人の名前をコミットしない）。
 - セッション記録の仕組みは次のセッションで入れる。`CLAUDE.md` にもスキルにも書いていない。
 - `.markdownlint-cli2.jsonc` は MD013 を外し、`gitignore: true` を足した（`.venv` や `node_modules` の中の Markdown を見ないため）。
-- CI の書き方は GlobeMode の `ci.yml` に合わせた（`actions/checkout@v7`、`jdx/mise-action@v5`、`MISE_AUTO_INSTALL: "false"`、`permissions: contents: read`）。`concurrency` と `schedule` と `pull_request` は入れていない（最小にするため）。
+- CI の書き方は GlobeMode の CI の workflow に合わせた（`actions/checkout@v7`、`jdx/mise-action@v5`、`MISE_AUTO_INSTALL: "false"`、`permissions: contents: read`）。`concurrency` と `schedule` と `pull_request` は入れていない（最小にするため）。
 - 手元の mise のグローバル設定に `bun`・`pnpm` があり、`mise install --locked` が「lockfile に無い」で失敗する。`CLAUDE.md` の 3 章と `start-session` に、ツールを名前で指す回避を書いた。
 
 ## やったこと

@@ -1,0 +1,6 @@
+id = "other"
+name = "試験用"
+language = "Python"
+framework = "x"
+kind = "daemon"
+state = "wip"

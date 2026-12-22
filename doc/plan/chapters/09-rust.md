@@ -16,7 +16,7 @@
 
 - やること: `src/Rust/` の cargo workspace、契約の型と検証の共有 crate、5 実装の L0〜L2、各節の解説・小演習・カード、Leptos と Dioxus の位置づけの解説（実装なし）。
 - やらないこと: L3〜L5（第 14・16・23 章）、Laravel Rust（第 11 章）、Leptos・Dioxus の実装、本番のデプロイ、Postgres（契約は SQLite）、`cargo deny` の CI 化（第 17 章に任せる）。
-- 判断（Leptos・Dioxus）: **発展として解説で触れるだけにし、実装しない**。理由は、(1) どちらも次の大きな版の途中（Leptos 0.9.0-rc2、Dioxus 0.8.0-alpha.4）で API が動く、(2) wasm の target と専用の CLI（`cargo-leptos`・`dx`）のビルドが重く RAM 7 GB で 5 実装と並べにくい、(3) 契約は HTML のフォームと PRG が中心で、wasm の利点が出にくい。GlobeMode の `src/Rust/apps/experimental/{leptos,dioxus}/` を読み物として指す。
+- 判断（Leptos・Dioxus）: **発展として解説で触れるだけにし、実装しない**。理由は、(1) どちらも次の大きな版の途中（Leptos 0.9.0-rc2、Dioxus 0.8.0-alpha.4）で API が動く、(2) wasm の target と専用の CLI（`cargo-leptos`・`dx`）のビルドが重く RAM 7 GB で 5 実装と並べにくい、(3) 契約は HTML のフォームと PRG が中心で、wasm の利点が出にくい。GlobeMode の Leptos・Dioxus の実験の実装を読み物として指す。
 
 ## 3. 節立て
 
@@ -176,4 +176,4 @@
 - askama 0.16.1・maud 0.27.0（2025-02-02、MSRV の記載なし）・minijinja 3.1.0: 各 crates.io のページ
 - leptos 0.8.23（0.9.0-rc2）・dioxus 0.7.10（0.8.0-alpha.4）: <https://crates.io/crates/leptos>、<https://crates.io/crates/dioxus>
 - Rust の現行 stable 1.100.1（2026-11-27）: <https://static.rust-lang.org/dist/channel-rust-stable.toml>
-- 手本: GlobeMode の `doc/web-apps.md` と `src/Rust/apps/web-{axum,actix,rocket,loco}/`（隣のリポジトリ）
+- 手本: GlobeMode の複数フレームワークの比較の記録と、axum・actix・rocket・loco の実装（隣のリポジトリ）

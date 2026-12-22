@@ -1,0 +1,7 @@
+id = "other"
+name = "試験用"
+language = "Python"
+framework = "y"
+kind = "static"
+start = "true"
+state = "wip"
