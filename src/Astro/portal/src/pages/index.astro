@@ -2,10 +2,13 @@
 import { loadCatalog } from '../catalog/collection.ts';
 import Card from '../components/Card.astro';
 import Progress from '../components/Progress.astro';
+import GalleryFilter from '../islands/GalleryFilter.svelte';
 import Base from '../layouts/Base.astro';
 
 const { glossary, chapters, showcase } = await loadCatalog();
 const apps = showcase.toSorted((a, b) => a.data.id.localeCompare(b.data.id));
+// 島に渡す値は HTML の属性に書き出されるので、絞り込みに使うものだけにする。level は server だけに意味がある
+const items = apps.map(({ data: { id, language, kind, state, level } }) => ({ id, language, kind, state, level: kind === 'server' ? level : undefined }));
 const chaptersOf = (id: string) => [...new Set(chapters.filter((c) => c.data.apps.includes(id)).map((c) => c.data.chapter))].sort((a, b) => a - b);
 ---
 
@@ -15,9 +18,11 @@ const chaptersOf = (id: string) => [...new Set(chapters.filter((c) => c.data.app
   <h2>進み具合</h2>
   <Progress chapters={chapters} apps={apps.map((a) => a.data)} />
   <h2>作ったもの</h2>
+  <GalleryFilter items={items} client:load />
   <ul class="cards">
     {apps.map((app) => <Card app={app} chapters={chaptersOf(app.data.id)} />)}
   </ul>
+  <p><a href="/lab/directives/">実験: client ディレクティブの比較</a></p>
   <h2>用語集</h2>
   <p><a href="/glossary/">用語集</a>（<span data-count="glossary">{glossary.length}</span> 語）: Web アプリの用語を、五十音・ABC・分類から引ける。関係のある語へたどれる。</p>
 </Base>

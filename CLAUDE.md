@@ -56,6 +56,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
   - 章の解説は `/chapters/`（URL と原稿の相対リンクの扱いは `src/chapters/pages.ts`）
   - 検索は `/search/`（索引は `pnpm build` の後ろで pagefind が作る）
   - サムネイル `src/assets/thumbs/<id>.png` はコミットし、`mise run portal:thumbs` で撮り直す
+  - 島は `src/islands/`（絞り込みは Svelte、起動コマンドの複写は React。島が無くても全部読める形にする）。比較のページは `/lab/directives/`
 - `src/Python/wiki-handmade/`（第 4 章の学習用。`app.toml` は `level = "L1"`。標準ライブラリだけ・`dependencies = []`）
   - 4.1 の `steps/`
   - 4.2 のミニフレームワーク `handmade/`

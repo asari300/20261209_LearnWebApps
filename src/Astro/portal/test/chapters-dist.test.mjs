@@ -65,6 +65,9 @@ test('検索の画面: JS なしでも用語集と章の一覧へ辿れ、自前
   for (const href of ['/glossary/', '/chapters/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.match(html, /<noscript>/);
   assert.match(html, /<script\b/);
-  const js = globSync('_astro/*.js', { cwd: dist }).map(read);
-  for (const code of [html, ...js]) assert.doesNotMatch(code, /innerHTML|insertAdjacentHTML/);
+  // 島の実行時（Svelte・React）は innerHTML を含むので、検索の画面が読むものだけを見る。小さいので HTML に埋め込まれることもある
+  const js = [...html.matchAll(/<script\b[^>]*\bsrc="\/([^"]+)"/g)].map((m) => read(m[1]));
+  const code = [html, ...js];
+  assert.ok(code.some((c) => c.includes('/pagefind/pagefind.js')), '検索のスクリプトが見つからない');
+  for (const c of code) assert.doesNotMatch(c, /innerHTML|insertAdjacentHTML/);
 });

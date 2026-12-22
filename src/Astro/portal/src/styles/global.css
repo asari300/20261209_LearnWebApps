@@ -49,6 +49,12 @@ ol.stamps { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.
 .badge { border: 1px solid var(--fg); border-radius: 1rem; display: inline-block; font-size: 0.875rem; margin-right: 0.5rem; padding: 0 0.5rem; }
 progress { accent-color: var(--accent); width: 100%; }
 
+/* 島。hidden を打ち消さないように、display の指定は :not([hidden]) に付ける */
+.filter:not([hidden]) { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; }
+.copy [role="status"] { font-size: 0.875rem; margin-left: 0.25rem; }
+.island-box { border: 2px dashed var(--fg); border-radius: 0.25rem; padding: 0 0.5rem 0.5rem; }
+.tall { min-height: 100vh; }
+
 /* 近傍の図: 種類は、色・線の形・点のそばの文字の 3 つで区別する（色だけに頼らない） */
 :root {
   --rel-broader: #0b5cad; --rel-narrower: #5a32a3; --rel-related: #1a7f37; --rel-requires: #a04a00;

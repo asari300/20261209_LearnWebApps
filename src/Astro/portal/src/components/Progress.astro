@@ -1,5 +1,6 @@
 ---
 // ビルド時の集計: 章の状態（27 マス）と、実装の状態・目標レベルの件数
+import { STATE_LABEL } from '../catalog/filter.ts';
 import { CHAPTER_COUNT, chapterProgress, countBy } from '../catalog/progress.ts';
 import type { App, Chapter } from '../catalog/schema.ts';
 
@@ -7,7 +8,7 @@ interface Props { chapters: { data: Chapter }[]; apps: App[] }
 const { chapters, apps } = Astro.props;
 const cells = chapterProgress(chapters, apps);
 const done = cells.filter((c) => c.state === 'done').length;
-const label = { none: '解説なし', planned: '予定', wip: '作成中', done: '完成' };
+const label = { none: '解説なし', ...STATE_LABEL };
 const states = countBy(apps.map((a) => a.state), ['done', 'wip', 'planned']);
 const levels = countBy(apps.filter((a) => a.kind === 'server').map((a) => a.level), ['L0', 'L1', 'L2']);
 const names = new Map(apps.map((a) => [a.id, a.name]));
