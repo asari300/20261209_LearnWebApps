@@ -1,0 +1,24 @@
+---
+import { loadCatalog } from '../../catalog/collection.ts';
+import { chapterHref, sortSections } from '../../chapters/pages.ts';
+import StatusBadge from '../../components/StatusBadge.astro';
+import Base from '../../layouts/Base.astro';
+
+const { chapters } = await loadCatalog();
+const byChapter = Object.entries(Object.groupBy(sortSections(chapters), (c) => c.data.chapter));
+---
+
+<Base title="章の一覧" description="章と節の解説の一覧。">
+  <h1>章の一覧</h1>
+  <p>解説の下書きがある章と節。原稿が無い章は、まだ載っていない。</p>
+  {byChapter.map(([chapter, sections]) => (
+    <section aria-labelledby={`chapter-${chapter}`}>
+      <h2 id={`chapter-${chapter}`}>第 {chapter} 章</h2>
+      <ul>
+        {sections!.map((c) => (
+          <li><a href={chapterHref(c.id)}>{c.data.chapter}.{c.data.section} {c.data.name}</a><StatusBadge state={c.data.state} /></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</Base>

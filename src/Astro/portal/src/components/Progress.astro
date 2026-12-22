@@ -18,7 +18,7 @@ const names = new Map(apps.map((a) => [a.id, a.name]));
 <ol class="stamps" start="0">
   {cells.map((c) => (
     <li class={`stamp stamp-${c.state}`}>
-      第 {c.chapter} 章<br />{label[c.state]}{c.sections > 0 && `（${c.sections} 本）`}
+      {c.sections > 0 ? <a href={`/chapters/#chapter-${c.chapter}`}>第 {c.chapter} 章</a> : `第 ${c.chapter} 章`}<br />{label[c.state]}{c.sections > 0 && `（${c.sections} 本）`}
       {c.apps.map((id) => <><br /><a class="sub" href={`#app-${id}`}>{names.get(id)}</a></>)}
     </li>
   ))}

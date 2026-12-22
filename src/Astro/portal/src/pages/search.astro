@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="検索" description="用語集と章の節を検索する。">
+  <h1>検索</h1>
+  <p>用語（日本語名・英語名・読み・別名・定義）と、章の節の題を探す。</p>
+  <form role="search" action="/search/">
+    <label for="q">検索語</label>
+    <input type="search" id="q" name="q" required />
+    <button>検索</button>
+  </form>
+  <noscript><p>検索には JavaScript が要る。下の一覧から辿れる。</p></noscript>
+  <p id="search-status" role="status"></p>
+  <ol id="search-results"></ol>
+  <p><a href="/glossary/">用語集</a>・<a href="/chapters/">章の一覧</a></p>
+</Base>
+
+<script>
+  // 入力欄の送信は GET で /search/?q=… を開き直すので、ここは URL の q を 1 回読むだけ
+  import { LIMIT, renderResults, type Hit } from '../search/render.ts';
+
+  const q = new URLSearchParams(location.search).get('q')?.trim();
+  if (q) {
+    const status = document.querySelector('#search-status')!;
+    document.querySelector<HTMLInputElement>('#q')!.value = q;
+    status.textContent = '検索中';
+    // ビルドのあとに pagefind が作るファイルなので、Vite に解決させない
+    const path = '/pagefind/pagefind.js';
+    try {
+      const pagefind = await import(/* @vite-ignore */ path);
+      // shortcut: 長いカタカナ語は切り方が索引とずれて当たらないことがある（解説 1.5 の「限界」）。困るなら seed.json の名前の一致を足す
+      const { results } = await pagefind.search(q);
+      const hits: Hit[] = await Promise.all(results.slice(0, LIMIT).map((r: { data: () => Promise<Hit> }) => r.data()));
+      renderResults(document, status, document.querySelector('#search-results')!, q, hits, results.length);
+    } catch (e) {
+      console.error(e);
+      status.textContent = '検索の索引を読めない。astro dev には索引が無い（pnpm build のあと pnpm preview で使う）。';
+    }
+  }
+</script>

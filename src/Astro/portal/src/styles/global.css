@@ -75,3 +75,9 @@ progress { accent-color: var(--accent); width: 100%; }
 .neighborhood text { fill: var(--fg); font: 17px system-ui, sans-serif; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
 .neighborhood .center-name { font-weight: 700; }
 .neighborhood text.tag { font-size: 14px; stroke: var(--bg); }
+
+/* 章の解説: 幅の広いコードと表は、ページではなくその中で横に送る */
+.manuscript { overflow-wrap: anywhere; }
+.manuscript pre, .manuscript table { display: block; overflow-x: auto; }
+.manuscript pre { padding: 0.5rem; }
+.manuscript th, .manuscript td { border: 1px solid var(--fg); padding: 0 0.5rem; }

@@ -18,7 +18,7 @@ const kind = { server: 'サーバ', client: 'クライアント', static: '静�
     <dl class="meta">
       <dt>言語</dt><dd>{app.language}（<code>{app.framework}</code>）</dd>
       <dt>種類</dt><dd>{kind}</dd>
-      <dt>章</dt><dd>{chapters.length ? chapters.map((c) => `第 ${c} 章`).join('、') : '解説はまだ無い'}</dd>
+      <dt>章</dt><dd>{chapters.length ? chapters.map((c, i) => <>{i > 0 && '、'}<a href={`/chapters/#chapter-${c}`}>第 {c} 章</a></>) : '解説はまだ無い'}</dd>
       <dt>場所</dt><dd><code>src/{dir}</code></dd>
       <dt>起動</dt><dd><code>{app.start}</code></dd>
     </dl>

@@ -1,0 +1,10 @@
+---
+// 中に描いた Markdown（<Content />）の相対リンクを書き換えて出す（src/chapters/pages.ts の rewriteLinks）
+import { rewriteLinks } from '../chapters/pages.ts';
+
+interface Props { file: string; pages: ReadonlyMap<string, string> }
+const { file, pages } = Astro.props;
+const html = await Astro.slots.render('default');
+---
+
+<Fragment set:html={rewriteLinks(html, file, pages)} />
