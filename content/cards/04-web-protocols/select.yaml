@@ -13,3 +13,201 @@ cards:
     choices: [ALPN, HSTS, SNI, OCSP]
     answer: 3
     explanation: ALPN は使うアプリケーションプロトコルを合意する拡張、HSTS は HTTPS を強制する HTTP のヘッダー、OCSP は証明書の失効を問い合わせる仕組み。
+  - id: W04-S-003
+    importance: A
+    topics: [chunked-transfer-coding, persistent-connection]
+    question: '長さを先に示せない本文を、HTTP/1.1 の接続を閉じずに区切って送る方法は[[]]である。'
+    choices:
+      - '末尾に空行を足す'
+      - 'chunked で送る'
+      - '接続維持を指定する'
+      - '長さ 0 を指定する'
+    answer: 2
+    explanation: '空行は本文の中にも現れるので終わりの印にならない。接続の維持（`Connection: keep-alive`）は本文の長さを示さない。長さ 0（`Content-Length: 0`）は本文が無いことになる。'
+  - id: W04-S-004
+    importance: A
+    topics: [content-length, persistent-connection]
+    question: '`GET` への 200 の応答に `Content-Length` も `Transfer-Encoding` も無く、サーバーが接続を開けたままだと、クライアントは[[]]。'
+    choices:
+      - '本文を空とみなす'
+      - '空行で読み終える'
+      - '終わりを待ち続ける'
+      - '411 を返して切る'
+    answer: 3
+    explanation: 'この形の応答の本文は接続が閉じるまで続く。本文を空とみなすのは、長さの指定が無い要求の扱いで、応答は違う。空行は区切りにならない。411 はサーバーが要求に返すコードである。'
+  - id: W04-S-005
+    importance: A
+    topics: [request-smuggling]
+    question: 'HTTP request smuggling は、手前の装置と奥のサーバーで[[]]の判断が食い違うことを突く。'
+    choices:
+      - '本文の境目'
+      - 'TLS の版'
+      - '状態コードの意味'
+      - 'ヘッダー名の大小'
+    answer: 1
+    explanation: '長さの決め方が食い違うと、本文の一部が次の要求として読まれる。TLS の版や状態コードの意味では要求の切れ目は変わらず、ヘッダー名は大文字小文字を区別しない。'
+  - id: W04-S-006
+    importance: B
+    topics: [socket, http-1-1]
+    question: '要求を読む時間制限を `recv` 1 回ごとではなく要求全体の合計にするのは、[[]]クライアントにサーバーを占め続けさせないためである。'
+    choices:
+      - '一度に大量に送る'
+      - 'すぐに切断する'
+      - '不正な要求を送る'
+      - '少しずつ送り続ける'
+    answer: 4
+    explanation: '少しずつ届けば、1 回ごとの制限は毎回やり直しになる。大量の本文は大きさの上限で、すぐの切断は空の受信で、不正な要求は解析で扱える。'
+  - id: W04-S-007
+    importance: B
+    topics: [etag, content-encoding]
+    question: '同じ資源を gzip で圧縮した応答と圧縮しない応答に、強い `ETag` を付けるときは[[]]。'
+    choices:
+      - '同じ値にする'
+      - '圧縮側は付けない'
+      - '別々の値にする'
+      - '圧縮前の値を両方に'
+    answer: 3
+    explanation: '圧縮の有無で送るバイト列が違うので、強い検証子は表現ごとに別でなければならない。同じ値や圧縮前の本文から作る値は、違うバイト列に同じ印を付ける。圧縮した応答に付けることは禁じられていない。'
+  - id: W04-S-008
+    importance: A
+    topics: [cache-control]
+    question: 'どのキャッシュにも応答を保存させない `Cache-Control` の指示は[[]]である。'
+    choices:
+      - 'no-cache'
+      - 'max-age=0'
+      - 'no-store'
+      - 'private'
+    answer: 3
+    explanation: 'no-cache は保存してよいが使う前に確かめる指示。max-age=0 はすぐ古くなるだけで保存は禁じない。private は共有キャッシュに保存させない指示。'
+  - id: W04-S-009
+    importance: B
+    topics: [routing, url]
+    question: 'パスの区間の中の `%2F` を区切りにしないためには、ルータは[[]]。'
+    choices:
+      - '戻してから分ける'
+      - '分けてから戻す'
+      - '2 回戻して分ける'
+      - '`/` に替えて分ける'
+    answer: 2
+    explanation: '「戻す」はパーセントエンコーディングを戻すこと、「分ける」は `/` で区間に分けること。先に戻す、2 回戻す、`/` に置き換える、のどれも `%2F` が区切りに化ける。'
+  - id: W04-S-010
+    importance: B
+    topics: [content-negotiation, content-encoding, cache-control]
+    question: 'gzip を求めないクライアントへの応答にも `Vary: Accept-Encoding` を付けるのは、共有キャッシュによる[[]]を防ぐためである。'
+    choices:
+      - '応答の保存の拒否'
+      - '二重の圧縮'
+      - '`ETag` の欠落'
+      - '表現の取り違え'
+    answer: 4
+    explanation: '付けないと、保存した表現（圧縮した方かしない方か）が、希望の違うクライアントに渡りうる。保存の拒否は no-store の役目で、圧縮し直しや `ETag` の欠落とは関係がない。'
+  - id: W04-S-011
+    importance: A
+    topics: [cors, same-origin-policy]
+    question: '許可していないオリジンからの単純な `GET` にサーバーが CORS のヘッダー無しで 200 を返すと、ブラウザーは[[]]。'
+    choices:
+      - '応答を読ませない'
+      - '要求を送らない'
+      - '処理を取り消す'
+      - '再送する'
+    answer: 1
+    explanation: 'CORS が制限するのは読み取りである。単純リクエストはそのまま送られ、サーバーは処理する。ブラウザーがその処理を取り消したり、送り直したりはしない。'
+  - id: W04-S-012
+    importance: A
+    topics: [cors-preflight]
+    question: '独自ヘッダーを足さない別オリジンへの `fetch` で、プリフライトが先に送られるのは、本文の型が[[]]の `POST` である。'
+    choices:
+      - '`text/plain`'
+      - 'URL エンコード形式'
+      - '`application/json`'
+      - 'multipart 形式'
+    answer: 3
+    explanation: '単純リクエストの `Content-Type` は `text/plain`、`application/x-www-form-urlencoded`（URL エンコード形式）、`multipart/form-data` の 3 種だけで、`application/json` は含まれない。'
+  - id: W04-S-013
+    importance: B
+    topics: [cookie]
+    question: '`Domain` 属性を付けずに発行した Cookie が送られる先のホストは[[]]である。'
+    choices:
+      - 'サブドメインも含む'
+      - '同じサイト全体'
+      - '同じポート全部'
+      - '発行したホストだけ'
+    answer: 4
+    explanation: 'サブドメインにも送るのは `Domain` を付けたとき。同じサイトの別のホストには広がらず、Cookie はポートでは分かれない。'
+  - id: W04-S-014
+    importance: B
+    topics: [http-connect, tls]
+    question: '`CONNECT` でトンネルを開いて `https` の宛先につなぐとき、宛先の証明書を検証するのは[[]]である。'
+    choices:
+      - 'クライアント'
+      - 'プロキシ'
+      - 'DNS リゾルバ'
+      - '宛先のサーバー'
+    answer: 1
+    explanation: 'TLS はクライアントと宛先の間で張る。プロキシは暗号文を写すだけで中身を見ず、リゾルバは名前を引くだけ。宛先のサーバーは証明書を出す側である。'
+  - id: W04-S-015
+    importance: A
+    topics: [forward-proxy]
+    question: '`http://` の宛先をフォワードプロキシに頼むとき、クライアントがリクエスト行の対象に書くのは[[]]である。'
+    choices:
+      - 'パスだけ'
+      - 'URL 全体'
+      - 'ホストとポート'
+      - 'アスタリスク'
+    answer: 2
+    explanation: 'パスだけでは宛先が分からない（origin server に直接話すときの形）。ホストとポートは `CONNECT` の形、アスタリスクは `OPTIONS` でサーバー全体を指す形。'
+  - id: W04-S-016
+    importance: B
+    topics: [dns-https-record, http-3]
+    question: '接続する前に、クライアントが相手の HTTP/3 対応を DNS で知るためのレコードの型は[[]]である。'
+    choices:
+      - 'CNAME'
+      - 'AAAA'
+      - 'TXT'
+      - 'HTTPS'
+    answer: 4
+    explanation: 'CNAME は別名、AAAA は IPv6 アドレス、TXT は自由な文字列で、接続の方式を知らせる型ではない。HTTPS レコードは `alpn` で方式を示す。'
+  - id: W04-S-017
+    importance: A
+    topics: [http-3, quic]
+    question: 'HTTP/3 が下に使うトランスポートは[[]]である。'
+    choices:
+      - 'TCP'
+      - 'QUIC'
+      - 'SCTP'
+      - 'DTLS'
+    answer: 2
+    explanation: 'TCP は HTTP/1.1 と HTTP/2 が使う。SCTP は別のトランスポート、DTLS はデータグラム向けの TLS で、HTTP/3 はどちらも使わない。'
+  - id: W04-S-018
+    importance: B
+    topics: [http-2]
+    question: 'HTTP/2 にはリクエスト行が無く、メソッドやパスは[[]]として送る。'
+    choices:
+      - '本文の先頭行'
+      - '接続の設定値'
+      - '擬似ヘッダー'
+      - '独自ヘッダー'
+    answer: 3
+    explanation: '本文は `DATA` フレーム、接続の設定は `SETTINGS` フレームで運ぶ。`:method` や `:path` は `:` で始まる擬似ヘッダーで、利用者が足す独自ヘッダーではない。'
+  - id: W04-S-019
+    importance: B
+    topics: [qpack, hpack, quic]
+    question: 'HTTP/3 で HPACK をそのまま使えないのは、HPACK がヘッダーの[[]]を前提にするからである。'
+    choices:
+      - '送った順の到着'
+      - '平文での送信'
+      - 'chunked の利用'
+      - '1 要求ずつの送信'
+    answer: 1
+    explanation: 'HPACK は全ストリームのヘッダーが送った順に届くことを前提にするが、QUIC はストリームをまたぐ順序を保証しない。平文や chunked は前提ではなく、HTTP/2 では多重化して使う。'
+  - id: W04-S-020
+    importance: A
+    topics: [head-of-line-blocking, http-2]
+    question: 'HTTP/1.1 の 1 本の接続に比べて、HTTP/2 の多重化が解消する HTTP の層の待ちは[[]]である。'
+    choices:
+      - 'パケット損失の回復'
+      - '接続の張り直し'
+      - '証明書の検証'
+      - '遅い応答の順番待ち'
+    answer: 4
+    explanation: 'HTTP/1.1 は 1 本の接続では応答を要求の順に返すので、後の応答が先の遅い応答を待つ。パケットの損失で全部が止まるのは TCP の層の問題で、多重化では解けない。張り直しや検証は別の話。'

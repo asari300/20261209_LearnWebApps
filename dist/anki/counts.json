@@ -4,7 +4,7 @@
     "select": 6
   },
   "04-web-protocols": {
-    "cloze": 3,
-    "select": 2
+    "cloze": 40,
+    "select": 20
   }
 }

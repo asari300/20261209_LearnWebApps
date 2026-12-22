@@ -12,3 +12,154 @@ cards:
     importance: B
     topics: [chunked-transfer-coding]
     text: chunked 転送符号化では、長さが [[0]] のかたまりで本文の終わりを示す。
+  - id: W04-Z-004
+    importance: A
+    topics: [tcp, socket]
+    text: TCP はメッセージの区切りを持たないバイトの[[流れ|ストリーム|列]]なので、1 回の `recv` が相手の 1 回の送信と同じ区切りで返るとは限らない。
+  - id: W04-Z-005
+    importance: A
+    topics: [http-1-1, http-header]
+    text: HTTP/1.1 のメッセージでは、ヘッダー行の並びの終わりを[[空行|空の行|CRLF だけの行]]で示す。
+  - id: W04-Z-006
+    importance: A
+    topics: [content-length]
+    text: '`Content-Length` の値は、本文の文字数ではなく[[バイト]]数である。'
+  - id: W04-Z-007
+    importance: C
+    topics: [http-1-1, http-status-code]
+    text: サーバーが対応していない HTTP のメジャーバージョンの要求に返すステータスコードは [[505]] である。
+  - id: W04-Z-008
+    importance: A
+    topics: [persistent-connection, http-1-1]
+    text: 'HTTP/1.1 は接続を使い回すのが既定で、応答のあとで閉じたいときは `Connection: [[close]]` を付ける。'
+  - id: W04-Z-009
+    importance: B
+    topics: [content-length, chunked-transfer-coding, request-smuggling]
+    text: '`Content-Length` と `Transfer-Encoding` の両方がある要求をサーバーが処理する場合、RFC 9112 では、応答のあとで接続を[[閉じ|切断し]]なければならない。'
+  - id: W04-Z-010
+    importance: B
+    topics: [chunked-transfer-coding]
+    text: chunked 転送符号化では、各かたまりの前に、そのバイト数を [[16]] 進数で書く。
+  - id: W04-Z-011
+    importance: A
+    topics: [routing, http-status-code]
+    text: パスはルートに当たるが、そのメソッドが登録されていないときに返すステータスコードは [[405]] である。
+  - id: W04-Z-012
+    importance: B
+    topics: [routing, http-header]
+    text: ステータスコード 405 の応答には、使えるメソッドを並べた `[[Allow|allow]]` ヘッダーを付けなければならない。
+  - id: W04-Z-013
+    importance: A
+    topics: [middleware]
+    text: ミドルウェアを外側から `a`、`b`、`c` の順に重ねると、応答が戻る「帰り」の処理が最後に実行されるのは `[[a]]` である。
+    note: 行きは a → b → c → 本体、帰りは逆の順になる。
+  - id: W04-Z-014
+    importance: A
+    topics: [content-negotiation, cache-control]
+    text: '`Accept` の値で本文が変わる応答には、キャッシュに知らせるため `[[Vary|vary]]: Accept` を付ける。'
+  - id: W04-Z-015
+    importance: A
+    topics: [cache-control]
+    text: '`Cache-Control: [[no-cache]]` は、保存はしてよいが、使う前に必ずサーバーに確かめる指示である。'
+  - id: W04-Z-016
+    importance: C
+    topics: [etag, conditional-request]
+    text: '`If-None-Match` の値と今の `ETag` の照合は、RFC 9110 では[[弱い]]比較で行うと決まっている。'
+  - id: W04-Z-017
+    importance: B
+    topics: [content-encoding]
+    text: '`Accept-Encoding: gzip` を見て本文を圧縮した応答は、使った方式を `[[Content-Encoding|content-encoding]]` ヘッダーで知らせる。'
+  - id: W04-Z-018
+    importance: A
+    topics: [origin]
+    text: オリジンは、スキーム、ホスト、[[ポート]]の 3 つの組である。
+  - id: W04-Z-019
+    importance: A
+    topics: [same-site, origin]
+    text: '`http://127.0.0.1:8004` と `http://127.0.0.1:8005` は、同一サイトだが、別の[[オリジン]]である。'
+  - id: W04-Z-020
+    importance: A
+    topics: [same-origin-policy, cors]
+    text: 同一オリジンポリシーは、別オリジンへのフォーム送信などの書き込みは概して許すが、`fetch` の応答の[[読み取り|読み出し]]は一般に許さない。
+  - id: W04-Z-021
+    importance: C
+    topics: [cors-preflight]
+    text: ブラウザーがプリフライトの結果を覚えてよい秒数は、サーバーが `Access-Control-[[Max-Age|max-age]]` ヘッダーで伝える。
+  - id: W04-Z-022
+    importance: B
+    topics: [cors, cookie]
+    text: '`Access-Control-Allow-Origin` の値 `*` は、Cookie などの[[資格情報|認証情報|credentials]]を含めて送る要求には使えない。'
+  - id: W04-Z-023
+    importance: A
+    topics: [samesite-attribute, secure-attribute]
+    text: Cookie に `SameSite=None` を指定するときは、`[[Secure]]` 属性も付けないとブラウザーに拒まれる。
+  - id: W04-Z-024
+    importance: B
+    topics: [cookie-prefix, cookie]
+    text: 名前が `__Host-` で始まる Cookie は、`Secure` を付け、`Path` を `/` にし、`[[Domain]]` 属性を付けないことが条件である。
+  - id: W04-Z-025
+    importance: A
+    topics: [alpn]
+    text: TLS のハンドシェイクの中で、使うアプリケーションプロトコル（`h2` など）を合意する拡張を [[ALPN]] という。
+  - id: W04-Z-026
+    importance: B
+    topics: [tls-1-3]
+    text: TLS 1.3 のハンドシェイクでは、ClientHello と `[[ServerHello]]` より後のメッセージが暗号化される。
+    note: サーバーの証明書も、暗号化されて送られる。
+  - id: W04-Z-027
+    importance: B
+    topics: [tls-1-3]
+    text: TLS 1.3 では、クライアントが ClientHello の `[[key_share]]` 拡張に鍵交換の材料を先に載せるので、1 往復で鍵が決まる。
+  - id: W04-Z-028
+    importance: B
+    topics: [tls]
+    text: RFC 9525 では、証明書とホスト名の照合に Common Name を使わず、`[[subjectAltName|SAN]]` 拡張の値を使う。
+  - id: W04-Z-029
+    importance: B
+    topics: [dns]
+    text: DNS のメッセージで、同じ名前を繰り返さず、前に出た位置を指すポインタで書く仕組みを名前の[[圧縮]]という。
+  - id: W04-Z-030
+    importance: B
+    topics: [dns, udp]
+    text: UDP で返す DNS の応答が大きすぎて切り詰められると、ヘッダーの [[TC]] ビットが立つ。
+    note: クライアントは、TCP で取り直す。
+  - id: W04-Z-031
+    importance: A
+    topics: [http-connect, forward-proxy]
+    text: フォワードプロキシに宛先までのトンネルを開けてもらうときに使う HTTP のメソッドは `[[CONNECT]]` である。
+  - id: W04-Z-032
+    importance: C
+    topics: [forward-proxy, http-header]
+    text: プロキシは、転送する各メッセージに、自分を通ったことを示す `[[Via|via]]` ヘッダーを付けなければならない。
+  - id: W04-Z-033
+    importance: A
+    topics: [http-2]
+    text: HTTP/2 は、接続の前置きのあとの通信を、すべて[[フレーム]]という単位に区切って送る。
+  - id: W04-Z-034
+    importance: A
+    topics: [http-2]
+    text: HTTP/2 では、1 本の接続の中の、独立した双方向のフレームの並びを[[ストリーム]]という。
+  - id: W04-Z-035
+    importance: B
+    topics: [http-2]
+    text: HTTP/2 では、本文の終わりを `Content-Length` や chunked ではなく、`[[END_STREAM]]` フラグで示す。
+  - id: W04-Z-036
+    importance: A
+    topics: [hpack, qpack]
+    text: ヘッダーの圧縮の方式は、HTTP/2 では [[HPACK]]、HTTP/3 では [[QPACK]] である。
+  - id: W04-Z-037
+    importance: A
+    topics: [quic, udp]
+    text: QUIC は、[[UDP]] の上に作られた、暗号化された汎用のトランスポートである。
+  - id: W04-Z-038
+    importance: B
+    topics: [alt-svc, http-3]
+    text: TCP で接続を受けたサーバーは、応答ヘッダー `[[Alt-Svc|alt-svc]]` で、同じ資源を HTTP/3 でも受けることを知らせられる。
+  - id: W04-Z-039
+    importance: A
+    topics: [head-of-line-blocking, http-2]
+    text: HTTP/2 は全ストリームを 1 本の [[TCP]] 接続に載せるので、パケットが 1 つ失われると全部の要求が止まりうる。
+  - id: W04-Z-040
+    importance: B
+    topics: [quic]
+    text: QUIC は接続を IP アドレスとポートの組ではなく[[接続 ID|コネクション ID]] で見分けるので、ネットワークが変わっても接続を続けられる。
