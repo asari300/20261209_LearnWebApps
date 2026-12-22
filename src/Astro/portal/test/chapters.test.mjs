@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chapterHref, rewriteLinks, sortSections } from '../src/chapters/pages.ts';
-import { renderResults } from '../src/search/render.ts';
+import { mergeHits, renderResults } from '../src/search/render.ts';
 
 test('章の URL はファイル名の部分。並びは章、節の順（数として）', () => {
   assert.equal(chapterHref('01-astro-portal/1-1-skeleton'), '/chapters/1-1-skeleton/');
@@ -34,12 +34,25 @@ const el = (tag) => ({
 test('検索結果: 検索語と meta は textContent と href にだけ入る（タグにならない）', () => {
   const evil = '<img src=x onerror=alert(1)>';
   const status = el('p'), list = el('ol');
-  renderResults({ createElement: el }, status, list, evil, [{ url: '/glossary/a/', meta: { title: evil, definition: evil } }], 3);
-  assert.equal(status.textContent, `「${evil}」の検索結果: 3 件（上位 1 件を表示）`);
+  renderResults({ createElement: el }, status, list, evil, [{ url: '/glossary/a/', meta: { title: evil, definition: evil } }], true);
+  assert.equal(status.textContent, `「${evil}」の検索結果: 1 件（本文の一致は上位 20 件まで）`);
   const [a, kind, p] = list.children[0].children;
   assert.deepEqual([a.tag, a.href, a.textContent, kind, p.textContent], ['a', '/glossary/a/', evil, '（用語）', evil]);
 
-  renderResults({ createElement: el }, status, list, evil, [], 0);
+  renderResults({ createElement: el }, status, list, evil, [], false);
   assert.match(status.textContent, /に当たるページは無い/);
   assert.equal(list.children.length, 0);
+});
+
+test('名前の一致は Pagefind の結果より前。大文字小文字と前後の空白を無視し、完全一致が先で、重複しない', () => {
+  const name = (slug, ja, en, aliases = []) => ({ slug, ja, en, yomi: 'よみ-' + slug, aliases });
+  const names = [name('tls-1-3', 'TLS 1.3', 'TLS 1.3'), name('tls', 'TLS', 'Transport Layer Security'), name('dns', 'DNS', 'Domain Name System', ['ドメインネームシステム'])];
+  const hit = (url) => ({ url, meta: { title: url, definition: 'd' } });
+  const got = mergeHits(names, '  tls ', [hit('/chapters/4-4/'), hit('/glossary/tls-1-3/')]);
+  assert.deepEqual(got.map((h) => h.url), ['/glossary/tls/', '/glossary/tls-1-3/', '/chapters/4-4/']);
+  assert.deepEqual([got[0].meta, got[1].meta.definition], [{ title: 'TLS' }, 'd']);
+  assert.deepEqual(mergeHits(names, 'ドメインネーム', []).map((h) => h.url), ['/glossary/dns/']);
+  assert.deepEqual(mergeHits(names, 'よみ-dns', []).map((h) => h.url), ['/glossary/dns/']);
+  assert.deepEqual(mergeHits(names, 'layer', []), []); // 途中の一致は Pagefind に任せる
+  assert.deepEqual(mergeHits(names, ' ', []), []);
 });

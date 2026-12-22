@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { globSync, readFileSync, readdirSync } from 'node:fs';
 import { basename } from 'node:path';
+import { mergeHits } from '../src/search/render.ts';
 
 const dist = new URL('../dist/', import.meta.url);
 const read = (p) => readFileSync(new URL(p, dist), 'utf8');
@@ -25,6 +26,17 @@ test('全節の画面があり、h1 が 1 つで、章の一覧とトップの�
 test('検索の索引は、用語と章の節の全件（ほかのページは入らない）', async () => {
   const entry = JSON.parse(read('pagefind/pagefind-entry.json'));
   assert.equal(entry.languages.ja.page_count, terms.length + slugs.length);
+});
+
+test('名前の一覧は全語で、日本語名・英語名・読み・別名のどれで引いても、その語が結果に入る', () => {
+  const names = JSON.parse(read('search/names.json'));
+  assert.deepEqual(names, terms.map(({ slug, ja, en, yomi, aliases }) => ({ slug, ja, en, yomi, aliases })));
+  const missed = terms.flatMap((t) => [t.ja, t.en, t.yomi, ...t.aliases]
+    .filter((q) => !mergeHits(names, q, []).some((h) => h.url === `/glossary/${t.slug}/`)));
+  assert.deepEqual(missed, []);
+  for (const [q, slug] of [['セマンティックバージョニング', 'semantic-versioning'], ['クロスサイトスクリプティング', 'xss']]) {
+    assert.equal(mergeHits(names, q, [])[0]?.url, `/glossary/${slug}/`, q);
+  }
 });
 
 // pagefind.js はブラウザ用なので、要る分だけの代わりを置いて Node で引く

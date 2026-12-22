@@ -18,7 +18,7 @@ import Base from '../layouts/Base.astro';
 
 <script>
   // 入力欄の送信は GET で /search/?q=… を開き直すので、ここは URL の q を 1 回読むだけ
-  import { LIMIT, renderResults, type Hit } from '../search/render.ts';
+  import { LIMIT, mergeHits, renderResults, type Hit } from '../search/render.ts';
 
   const q = new URLSearchParams(location.search).get('q')?.trim();
   if (q) {
@@ -29,10 +29,13 @@ import Base from '../layouts/Base.astro';
     const path = '/pagefind/pagefind.js';
     try {
       const pagefind = await import(/* @vite-ignore */ path);
-      // shortcut: 長いカタカナ語は切り方が索引とずれて当たらないことがある（解説 1.5 の「限界」）。困るなら seed.json の名前の一致を足す
-      const { results } = await pagefind.search(q);
+      // shortcut: 定義や節の題の中の長いカタカナ語は、切り方が索引とずれて当たらないことがある。用語の名前だけは mergeHits が補う
+      const [{ results }, names] = await Promise.all([
+        pagefind.search(q),
+        fetch('/search/names.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(`names.json: ${r.status}`)))),
+      ]);
       const hits: Hit[] = await Promise.all(results.slice(0, LIMIT).map((r: { data: () => Promise<Hit> }) => r.data()));
-      renderResults(document, status, document.querySelector('#search-results')!, q, hits, results.length);
+      renderResults(document, status, document.querySelector('#search-results')!, q, mergeHits(names, q, hits), results.length > LIMIT);
     } catch (e) {
       console.error(e);
       status.textContent = '検索の索引を読めない。astro dev には索引が無い（pnpm build のあと pnpm preview で使う）。';
