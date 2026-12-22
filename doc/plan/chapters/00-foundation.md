@@ -25,7 +25,7 @@
 | 0.2 版の固定 | `mise.toml`・`mise.lock`、根の `pyproject.toml`・`uv.lock`、`.markdownlint-cli2.jsonc`、`mise run check` | ツールとロックファイルの分担 | mise 2026.12.6（手元 2026.10.13）、uv 0.13.13、Python 3.15.2、Node 26.15.0 LTS、pnpm 12.28.0、markdownlint-cli2 0.24.2 |
 | 0.3 共通お題の契約 | `spec/wiki/{README.md,openapi.yaml,schema.sql,seed.schema.json,seed.test.json,assets/wiki.css}` と、整合の検査 `spec/wiki/tools/check_spec.py`（`build_seed.py` は作らない。README 7.1） | OpenAPI、RFC 9457、SQLite の STRICT テーブル | OpenAPI 3.2.1、@redocly/cli 2.88.0、SQLite 3.53.4 |
 | 0.4 契約テストと基準実装 | `spec/wiki/tests/*.hurl`、`spec/wiki/run.py`、`src/Python/wiki-stdlib/` | 契約テスト、CSRF、PRG、LIKE のエスケープ | Hurl 8.1.0、Python 標準の `wsgiref`・`sqlite3` |
-| 0.5 サムネイル・メタ情報・CI | `spec/wiki/run.py` の `thumb`・`index`、`.github/scripts/ci_plan.py`、`.github/workflows/ci.yml`（手動起動だけ） | ヘッドレスブラウザ、差分検査 | Playwright（PyPI）1.65.3 |
+| 0.5 サムネイル・メタ情報・CI | `mise run portal:thumbs`（第 1 章の `shoot.py`）、`.github/scripts/ci_plan.py`、`.github/workflows/ci.yml`（main への push と手動起動）、`content/chapters/00-foundation/`（3.3） | ヘッドレスブラウザ、差分検査 | Playwright（PyPI）1.65.3 |
 
 ### 3.1 規約（0.1）
 
@@ -65,9 +65,20 @@ CLAUDE.md の章立て。GlobeMode の 7 章から、Rust の crate・MSL・Rumo
 | `spec:lint` | `redocly lint spec/wiki/openapi.yaml` | 0.3 |
 | `spec:check` | `uv run --locked python -I spec/wiki/tools/check_spec.py`（`seed.test.json`・`schema.sql`・分類の整合）。`spec:seed` は作らない（`seed.json` は第 2 章が作る） | 0.3 |
 | `wiki:test <dir>` | `python3 -I spec/wiki/run.py test <dir>` | 0.4 |
-| `wiki:thumb <dir>`・`wiki:index` | `uv run spec/wiki/run.py thumb <dir>`・`index` | 0.5 |
-| `wiki:all` | 全実装を 1 個ずつ順に `test`（同時に 1 個だけ動かす） | 0.5 |
-| `ci:plan` | `python3 .github/scripts/ci_plan.py --base origin/main --head HEAD` | 0.5 |
+| `ci:plan [base]` | `python3 -I .github/scripts/ci_plan.py <base>` | 0.5 |
+
+### 3.3 0.5 の実態と判断（S041、2026-12-23）
+
+このプランのあとに第 1 章が先に作ったものがあるので、0.5 の 4 つは次のとおりにした。
+
+| プランの案 | 判断 | 理由 |
+| --- | --- | --- |
+| `run.py thumb` | 作らない（足りている） | `shoot.py`（`mise run portal:thumbs`）が `run.py` の起動と停止を使って撮る。置き場は `src/Astro/portal/src/assets/thumbs/`、撮るのは `/` |
+| `run.py index`（`apps.json`、結果の JSON） | 作らない（要らない） | ポータルが `app.toml` をビルドのときに直接読んで検査する。レベルの到達は `check` が落ちるかどうかで分かる |
+| `.github/scripts/ci_plan.py` | 作った（足りなかった） | 手元で回す検査を選ぶ。`--base`・`--head` は作らず、引数は比べる相手 1 つ |
+| 手動起動の CI | 足りていた | `ci.yml` は main への push でも回る（README 7.7）。アクションの SHA の固定だけ足した。CI では絞らない |
+
+理由の詳しい説明と、ジョブを分ける設計は [0.5 の解説](../../../content/chapters/00-foundation/0-5-thumb-meta-ci.md)。`wiki:all` も作らない（`check` が実装を順に並べている）。README 7.2 の「撮るスクリプトは `run.py thumb`」は、この判断より古い。
 
 ## 4. 共通お題との関係
 
@@ -190,7 +201,7 @@ Hurl を採る。1 つの実行ファイルで言語を問わず、HTML を XPat
 
 ## 5. ポータルへの載せ方
 
-各実装の `app.toml`（手書き）と、`run.py` の結果（機械）を `wiki:index` が `src/Astro/portal/src/data/apps.json` にまとめる。
+ポータルの `showcase` コレクションが、各実装の `app.toml`（手書き）をビルドのときに直接読む（`apps.json` は作らない。3.3）。
 
 ```toml
 id = "wiki-stdlib"
@@ -205,9 +216,9 @@ start = "python3 -I app.py"
 ```
 
 - **S005 で決めた `app.toml` の形は [spec/wiki/README.md](../../../spec/wiki/README.md) の 13 が正（上の例の `title`・`summary`・`tags`・`chapter`・`[run]` は古い案）。**
-- サムネイル: `run.py thumb <dir>` が実装を起動し、`/terms/http` を 1280×800・倍率 0.5 で PNG に撮り、`src/Astro/portal/public/thumbs/<id>.png`（640×400）に置く。コミットする（ポータルのビルドで全実装を起動しないため）。
+- サムネイル: `mise run portal:thumbs` が各実装を起動し、`/` を 1280×800・倍率 0.5 で PNG に撮り、`src/Astro/portal/src/assets/thumbs/<id>.png`（640×400）に置く。コミットする。CI では撮らない。
 - カード: 「基盤と共通お題」（概要「全フレームワークが従う用語集 Wiki の契約と、それを確かめる契約テストの仕組み」、サムネイルは契約の一覧表）と「wiki-stdlib」。
-- 島の案: 実装 × L0〜L2 の達成の表（`apps.json` から。第 1 章が作る）。
+- 島の案: 実装 × L0〜L2 の達成の表（第 1 章が作る。結果の JSON が要ると分かったら足す）。
 
 ## 6. 用語の候補
 
@@ -257,8 +268,8 @@ start = "python3 -I app.py"
 | 1 | `foundation-rules` | 0.1・0.2 | 最初に単独 |
 | 2 | `wiki-contract` | 0.3 | 第 2 章の用語スキーマの相談と並行できる |
 | 3 | `wiki-reference-stdlib` | 0.4 | 2 のあと。第 1 章と並行できる |
-| 4 | `wiki-thumb-index` | 0.5 の前半 | 3 のあと。第 1 章のギャラリーと合わせる |
-| 5 | `ci-incremental` | 0.5 の後半 | 実装が 3 個を超えてから |
+| 4 | （`astro-portal-gallery`） | 0.5 の前半 | サムネイルは第 1 章の 1.3 で作った |
+| 5 | `foundation-index-ci`（S041） | 0.5 の後半 | 実装 3 個の時点で行った |
 
 ## 11. 完了の定義
 
@@ -266,12 +277,12 @@ start = "python3 -I app.py"
 - 0.2: 新しい worktree で `mise trust && mise install --locked && mise run check` が終了コード 0。`mise.lock` がコミットされている。
 - 0.3: `mise run spec:lint` の error 0。`seed.test.json` が `seed.schema.json` に合う。`sqlite3 :memory: < spec/wiki/schema.sql` が通る。
 - 0.4: `mise run wiki:test src/Python/wiki-stdlib` が L2 を出す。`run.py selftest` が通る。終了後に `PORT` で待つプロセスが残らない（`ss -ltn` で確認）。
-- 0.5: `thumb` の PNG が 640×400。`apps.json` に全 `app.toml` が載る。`ci_plan.py --test` が通り、`spec/wiki/` の変更で全実装、`src/Python/wiki-stdlib/` だけの変更でその 1 個を選ぶ。
+- 0.5: `portal:thumbs` の PNG が 640×400。ポータルに全 `app.toml` が載る（`portal:check`）。`test_ci_plan.py` が通り、`spec/wiki/` の変更で全部、`src/Python/wiki-stdlib/` だけの変更でその実装の検査を選ぶ。
 - 全節: `mise run md:lint` の警告 0。作業記録の「完了の定義の結果」がすべて ○ か対象外。
 
 ## 12. 他章との分担と依頼
 
-- 第 1 章へ: `apps.json` と `public/thumbs/` を読んでカードと達成表を作ってほしい。形を変えたいときは第 0 章の `run.py index` を直す。
+- 第 1 章へ: `app.toml` と `src/assets/thumbs/` を読んでカードと達成表を作る（1.3 で実装済み）。
 - 第 2 章へ: frontmatter のキー名を 4.6 の JSON のキーに合わせるか、違えるなら対応表を `build_seed.py` 用に示してほしい。関係の語彙に「仕様」があるが、契約では URL の配列 `specs` として扱う。
 - 第 6 章へ: `schema.sql` と `openapi.yaml` を解説の題材にしてほしい（変更は第 0 章を通す）。
 - 第 7〜12 章へ: 各実装は `app.toml` を置き、`mise run wiki:test <dir>` の L2 を完了条件にする。CSRF の失敗を 403 に、検証の失敗を 422 と `#errors` に合わせる。

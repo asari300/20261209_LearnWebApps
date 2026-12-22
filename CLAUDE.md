@@ -42,6 +42,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `content/chapters/` | 章の解説の下書き（フォルダは下の「章のフォルダ」）。各 `.md` は frontmatter `chapter`・`section`・`name`・`state`（任意で `apps`・`terms`）が要る。無いとポータルのビルドが落ちる。Anki の原稿は次の行の `content/cards/` | ○ |
 | `content/cards/` | Anki の原稿（`<NN-slug>/cloze.yaml`・`select.yaml`、凍結した設定 `deck.yaml`、取り込み手順 `IMPORT.md`、ID の台帳 `_verify/ids.txt`）。書き方は [content/cards/README.md](content/cards/README.md)。枚数は下の「カードの内訳」。再解答と裁定は `_verify/<NN-slug>.yaml` | ○ |
 | `dist/anki/` | `mise run cards:build` の出力（TSV、枚数、報告はコミットする。`.apkg` はしない）。CI では作れないので、原稿を直したら作り直してコミットする | 手で直さない |
+| `.github/scripts/` | CI まわりのスクリプト。`ci_plan.py`（差分から回す検査を決める）とその試験。`check` にタスクや実装を足したら `RULES` も直す（忘れると試験が落ちる） | ○ |
 
 全体の配置の案は [doc/plan/README.md](doc/plan/README.md) の 2.3。できたものは、この表に足す。
 
@@ -118,7 +119,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 
 | タスク | すること | `check` に入るか |
 | --- | --- | --- |
-| `check` | この表で「○」のタスクと、`uv sync --locked`、記録フックの試験 | — |
+| `check` | この表で「○」のタスクと、`uv sync --locked`、記録フックの試験、`ci_plan.py` の試験 | — |
 | `md:lint` | Markdown の lint（markdownlint-cli2） | ○ |
 | `spec:lint` | `spec/wiki/openapi.yaml` の lint | ○ |
 | `spec:check` | `spec/wiki/` の試験データと SQL の整合 | ○ |
@@ -135,6 +136,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `h2h3:test` | `src/Python/proto-lab-h2h3/` の試験。Hypercorn を `127.0.0.1` で起こし h1・h2・h2c・h3 を Python の客で見る。`openssl` が無ければ飛ばす | ○ |
 | `handmade:test` | `src/Python/wiki-handmade/` の試験。`uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests`。4.1 の解析・chunked・keep-alive と各段の起動、4.2 の `handmade/`（ルータ、ミドルウェア、ETag・304、gzip、エスケープ、LIKE のエスケープ、起動）、4.3 の CORS・Cookie（`tests/test_origin.py`）、4.4 の TLS・DNS・プロキシ（`tests/test_tls_dns_proxy.py`。外へ出ない。`openssl` が無ければ TLS の試験は飛ばす）。標準ライブラリだけ | ○ |
 | `glossary:test` | `src/Python/glossary-tools/` の試験。SPARQL の問い合わせの例（小さな JSON-LD。ビルドがあれば本物も）と、`glossary-candidates.tsv` の整合 | ○ |
+| `ci:plan [base]` | `base`（省略は `main`）との差分から回すべき検査を出す。迷ったら `check`。手元用で、CI は絞らず `check` を全部回す | × |
 
 - 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node pnpm hurl npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
 - Hurl の配布のバイナリは `libxml2.so.2` を要する。`libxml2.so.16` しか無い OS（Ubuntu 26.04 など）では動かないので、その環境ではユーザーが用意する（CI の ubuntu-24.04 は動く）。この手元では、Homebrew の Hurl を入れ、コミットしない `mise.local.toml`（`[settings] disable_tools = ["hurl"]`）で mise の Hurl を外している（2026-12-17）。
