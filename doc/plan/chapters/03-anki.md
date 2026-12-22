@@ -38,48 +38,40 @@
 ### 3.1 生成エンジンを作り直さずに使う（決定）
 
 - カードの生成・検査・突合は、exam の生成エンジン（以下「エンジン」）をライブラリとして読み込んで使う。エンジンの CLI をそのまま呼ぶ形と、この教材の原稿を exam 側に置く形は取らない（前者はこのリポジトリの原稿を読めず、後者は原稿が 2 つのリポジトリに分かれる）。
-- 原稿、設定、出力の場所は `webcards` の側で差し替える。exam のリポジトリには何も書かず、公開のファイルに中身を写さない。
-- 依存先は手元にある隣のフォルダ（[README](../README.md) の 7.8）。worktree（`.git-worktree/sNNN-*/`）と本体では相対の深さが違い、絶対パスは手元のパスをコミットすることになるので、フォルダの場所はコミットしない手元の設定で渡す。結び方は第 3 章の最初のセッションで決める。
-- CI では Anki の生成もエンジンが要る試験も回さない。
+- 原稿と出力の場所は `webcards` が持つ。exam のリポジトリには何も書かず（`__pycache__` も作らせない）、公開のファイルに中身を写さない。
+- 依存先は手元のフォルダ（[README](../README.md) の 7.8）。場所は環境変数 `LWA_EXAM_DIR`（コミットしない手元の設定）で渡す。
+- **結び方（2026-12-23、S032 で決定）**: 実行時に `sys.path` へ足して、公開の名前だけを import する。`pyproject.toml` と `uv.lock` に手元の場所が入らない。エンジンが要る依存（`genanki`、`pyyaml`）は `webcards` の側で宣言して固定する。
+- `LWA_EXAM_DIR` が無いと、`build`・`pack`・`resolve` は 1 行の説明を出して終了コード 2。`check` は動く。CI では Anki の生成を回さない。
 - エンジンを更新したときは `dist/anki/*.tsv` の差分を見て、全カードが書き換わらないかを確かめる。
 
-`src/Python/anki-cards/pyproject.toml`（エンジンの結び方の行は上のとおり後で決める）:
+### 3.2 `webcards` の中身（`check.py`・`build.py`・`cli.py`）
 
-```toml
-[project]
-name = "webcards"
-requires-python = ">=3.12"
-dependencies = ["pyyaml>=6.0.4"]
-
-[project.scripts]
-webcards = "webcards.cli:main"
-```
-
-### 3.2 `webcards` の中身（目安 200 行、`build.py` と `cli.py` の 2 ファイル）
-
-1. `content/cards/deck.yaml` を読む。中身は章の一覧（`03 Anki` など）、デッキの根の名前 `LearnWebApps`、ファイル名の接頭辞 `lwa`、ノートタイプ名の接頭辞 `LWA`、guid の名前空間 `learnwebapps`、穴埋めと穴埋め選択のノートタイプの ID とデッキの分け方。ノートタイプの ID は 1 回だけ `python -c "import random; print(random.randrange(1<<30, 1<<31))"` で作って書き、二度と変えない。
-2. `content/cards/<NN-slug>/cloze.yaml` と `select.yaml`（どちらも `cards:` の配列）を全章ぶん集め、章の名前をフォルダ名から付けて、エンジンが読む形で `.cache/anki/` に書く。原稿に章の名前は書かない（**入力の形は README 2.2 に合わせ、エンジン向けの形は生成側で作る**。章ごとに原稿が閉じるので、章のセッションが並行しても衝突しない）。
-3. エンジンの入出力の場所を差し替える: 中間ファイルは `.cache/anki/`、原稿は `content/cards`（取り込み手順の原稿が `IMPORT.md` として写る）、出力は `dist/anki`、報告は `dist/anki/reports`、突合は `content/cards/_verify`。デッキの並びは `LearnWebApps::03 Anki::穴埋め` の順（章が先）にする。
-4. エンジンの記法の変換を包む。前処理で `\$` を退避し、元の変換の後で `$` に戻し、`` `…` `` を `<code>…</code>` にする。カードの CSS に `code{font-family:ui-monospace,"Cascadia Code",monospace;background:#f3f4f6;padding:0 .2em}` を足す。
-5. 生成、エンジンの検査、独自の検査（下の表）、`dist/anki/counts.json`（章ごとの穴埋めと穴埋め選択の枚数）の順に走らせる。
+1. `content/cards/deck.yaml` を読む。中身はデッキの根の名前 `LearnWebApps`、ファイル名の接頭辞 `lwa`、ノートタイプ名の接頭辞 `LWA`、guid の名前空間 `learnwebapps`、2 つのノートタイプの ID と種類の名前。値は凍結する。章の一覧は持たない（章のセッションが並行しても衝突しないように、章の名前はフォルダ名から作る）。
+2. `content/cards/<NN-slug>/cloze.yaml` と `select.yaml`（どちらも `cards:` の配列）を全章ぶん集め、エンジンの公開の関数でフィールドを作り、TSV と `.apkg` に書く。デッキの並びは `LearnWebApps::03 Anki::穴埋め`（章が先）。中間の原稿は作らない。
+3. 記法の変換を包む。`\$` はただの `$`、`` `…` `` は `<span class="code">…</span>` にする。**`<code>` は使わない**（MathJax が `code` と `pre` の中を描かないので、□? が生の TeX になる）。カードの CSS に `.code` を足す。
+4. 生成のあと、エンジンの TSV の検査と独自の検査の結果を `dist/anki/reports/validate_report.md` に書き、`dist/anki/counts.json`（章ごとの枚数）と `COUNTS.md`、`IMPORT.md` を置く。
 
 コマンド（リポジトリの根で）:
 
 ```bash
-uv run --project src/Python/anki-cards webcards build     # 生成と検証。ERROR があれば exit 1
-uv run --project src/Python/anki-cards webcards pack      # .cache/anki/resolve/ に答えを伏せたパック
-uv run --project src/Python/anki-cards webcards resolve   # _verify/ と突合し dist/anki/reports/resolve_report.md
+mise run cards:check                                      # 原稿の検査だけ（check に入る）
+mise run cards:build                                      # 生成と検査。ERROR があれば exit 1
+uv run --project src/Python/anki-cards webcards check --record   # 新しい ID を台帳に足す
+uv run --project src/Python/anki-cards webcards pack      # .cache/anki/resolve/pack.md（答えを伏せる）
+uv run --project src/Python/anki-cards webcards resolve   # _verify/*.yaml と突合し dist/anki/reports/resolve_report.md
 ```
 
-独自の検査（エンジンの検査に足す。ERROR は exit 1）:
+独自の検査（`check.py`。エンジンに頼らない純粋な検査で、違反は全件並べる。ERROR は exit 1）:
 
 | ID | 重さ | 条件 |
 | --- | --- | --- |
+| W200 | ERROR | 原稿の形が違う（項目、空欄、選択肢 4 個、`answer`、`explanation`、ID の重複、知らないファイル、コードブロック内の空欄） |
 | W201 | ERROR | `topics` の slug に `content/glossary/<slug>.md` が無い |
 | W202 | ERROR | ID が `W<NN>-Z-<3桁>`（穴埋め）・`W<NN>-S-<3桁>`（穴埋め選択）でない、または `<NN>` がフォルダの章番号と違う |
 | W203 | ERROR | `[[…]]` の中に `$`、`` ` ``、`**`、`[`、`]` がある（数式、強調、空欄の正規表現と衝突する） |
 | W204 | WARN | 答えの幅が箱の幅の上限（10em。半角で約 18 文字）を超える（箱が答えより短くなる） |
-| W205 | ERROR | `content/cards/_verify/ids.txt`（使った ID の台帳）から消えた ID がある。削除したカードの ID は再利用しない |
+| W205 | ERROR | `content/cards/_verify/ids.txt`（使った ID の台帳）の ID が原稿に無い、または原稿の ID が台帳に無い。削除したカードの ID は再利用しない |
+| W206 | ERROR | コミット済みの `dist/anki/counts.json` が、原稿の枚数（章ごと・種類ごと）と違う（作り直し忘れ）。`check` コマンドだけが見る。枚数が変わらない直しは分からない |
 
 ### 3.3 ID と guid の運用
 
@@ -89,7 +81,7 @@ uv run --project src/Python/anki-cards webcards resolve   # _verify/ と突合�
 
 ### 3.4 コードやコマンドが答えのカード
 
-- 等幅にしたいときは空欄の**外**をバッククォートで囲む: `` `[[useState]]` ``。表は `<code>□?</code>`、裏は `<code><b>useState</b></code>` になり、突合する答えは `useState` のまま。
+- 等幅にしたいときは空欄の**外**をバッククォートで囲む: `` `[[useState]]` ``。表は `<span class="code">□?</span>`、裏は `<span class="code"><b>useState</b></span>` になり、突合する答えは `useState` のまま。
 - 大文字と小文字は区別する（突合の正規化は NFKC と空白だけ）。HTTP のヘッダ名のように仕様で区別しないものは `[[Content-Type|content-type]]` と別表記で宣言する。
 - `$`（Svelte の `$state`、シェルの `$HOME`、PHP の変数）、`|`、`||`、`[[`（TOML の `[[bin]]`、bash の `[[ ]]`）を含む答えは穴埋めにできない。本文の `$` は `\$` と書き、答えに含むものは穴埋め選択にする（選択肢は空欄の正規表現を通らない）。
 - 箱の幅は半角 0.55em で数える。等幅の実際の字幅（約 0.6em）より少し狭いが、手がかりとしては十分なので直さない。
@@ -174,8 +166,8 @@ cards:
 ## 9. 前提と環境
 
 - 要るもの: uv（ある）、Python 3.12 以上（uv が入れる）、git、手元の隣の exam のフォルダ。lualatex は**使わない**（数式は Anki の中の MathJax が描く）。
-- RAM 7 GB での注意: 生成は数秒で終わる。エンジンの依存も入るので、初回の `uv sync` で 100 MB ほど落ちる。
-- エージェントができること: `webcards` の実装、原稿、`build`・`pack`・`resolve` の実行、.apkg の中身の検査（zip の中の SQLite を読む）、伏せた再解答（別のサブエージェント）と裁定の記入。
+- RAM 7 GB での注意: 生成は数秒で終わる。エンジン本体は入れずに読み込むので、`webcards` の `uv sync` で入るのは `genanki`・`PyYAML` とその依存だけ。
+- エージェントができること: `webcards` の実装、原稿、`check`・`build`・`pack`・`resolve` の実行、.apkg の中身の検査（zip の中の SQLite を読む）、伏せた再解答（別のサブエージェント）と裁定の記入。
 - ユーザーが行うこと: Anki（デスクトップ、AnkiDroid、AnkiMobile）への取り込みと見た目の確認、AnkiWeb の同期。
 
 ## 10. セッション分割
@@ -189,7 +181,7 @@ cards:
 
 ## 11. 完了の定義
 
-- `uv run --project src/Python/anki-cards webcards build` が exit 0（エンジンの検査と W201〜W205 の ERROR が 0 件）。
+- `uv run --project src/Python/anki-cards webcards build` が exit 0（`LWA_EXAM_DIR` がある手元で。エンジンの検査と W200〜W206 の ERROR が 0 件）。CI では `cards:check` と `cards:test` だけを回す。
 - `dist/anki/` に `lwa_cloze.tsv`、`lwa_mcq.tsv`、`LearnWebApps.apkg`、`COUNTS.md`、`IMPORT.md`、`counts.json`、`reports/validate_report.md` がある。
 - .apkg の `notes` の件数が TSV の行数の合計と一致し、`notes.guid` が `genanki.guid_for("learnwebapps", ID)` と一致する（小さな assert のテストを `src/Python/anki-cards/tests/` に置く）。
 - `webcards resolve` が exit 0（未解決の不一致 0、未解答 0。裁定には理由がある）。
@@ -197,27 +189,29 @@ cards:
 
 ## 12. 他章との分担と依頼
 
-- 第 0 章へ: `.gitignore` の `dist/` を `dist/*` にして `!dist/anki/` を足し、`dist/anki/*.apkg` は無視する（.apkg は作るたびにバイナリが変わるため。TSV と報告はコミットする）。`.cache/` を無視する。
+- `.gitignore`（S032 で済み）: 根の `dist/anki/` だけを追跡し、`dist/anki/*.apkg` は無視する（.apkg は作るたびにバイナリが変わるため。TSV と報告はコミットする）。`.cache/` を無視する。
 - 第 1 章へ: `dist/anki/counts.json`（`{"03-anki": {"cloze": 14, "select": 6}, …}`）を読んで章ページに枚数を出す。`/anki` のページと、カードをめくる島。
 - 第 2 章へ: slug の規則（英小文字とハイフン）と `content/glossary/<slug>.md` の置き場を固定してもらう。第 3 章の用語（6 章）を初期の用語に入れてほしい。
 - 全章へ: カードは `content/cards/<NN-slug>/{cloze,select}.yaml`、ID は `W<NN>-Z-…`・`W<NN>-S-…`、`topics` は用語の slug。第 8 章（marimo・Streamlit）は `counts.json` を読む。
 
 ## 13. リスクと未決事項
 
-- エンジンの内部の名前が変わると `webcards` が壊れる。更新したときに試験と TSV の差分で確かめる。
-- 記法の変換と CSS の差し替えはエンジンの内部に頼る。壊れたら `webcards` の側を合わせる（エンジンのコードは写さない）。
+- エンジンの公開の名前が変わると `webcards` が壊れる。更新したときに試験と TSV の差分で確かめる。
+- 記法の変換と CSS の追加は、エンジンのモジュールの関数と定数を実行時に差し替える。壊れたら `webcards` の側を合わせる（エンジンのコードは写さない）。
 - `\boxed` と `\hspace` の描画は exam で運用中だが、AnkiDroid と AnkiMobile での見た目は手元で確かめていない。
 - ユーザーに聞くこと:
-  1. `.apkg` をコミットするか（既定案はしない。TSV と報告だけコミットする）。
+  1. `.apkg` をコミットするか（既定案はしない。TSV と報告だけコミットする。S032 はこの形で作った）。
   2. デッキの並びを「LearnWebApps::章::種類」（章が先）にしてよいか。
 
 ## 14. 出典
 
 - exam の実装（非公開の別リポジトリ。読み取り、確認日 2026-12-09）
 - genanki 0.13.1（2023-11-12 公開、最新）: <https://pypi.org/pypi/genanki/json>（確認日 2026-12-09）
-- PyYAML 6.0.4（2026-11-20 公開）: <https://pypi.org/pypi/pyyaml/json>（確認日 2026-12-09）
+- PyYAML 6.0.4（2026-11-20 公開）: <https://pypi.org/pypi/pyyaml/json>（確認日 2026-12-09。`webcards` の `uv.lock` は 2026-12-23 に 6.0.5 を解決した）
 - Anki 26.09.5（2026-12-02 公開）: <https://github.com/ankitects/anki/releases/latest>（確認日 2026-12-09）
 - Anki の数式（MathJax は `\(` `\)` と `\[` `\]`、追加のソフト不要、AnkiMobile と AnkiDroid 2.9 以降で表示。LaTeX は手元で画像を作る別方式）: <https://docs.ankiweb.net/math.html>（確認日 2026-12-09）
 - uv の `[tool.uv.sources]`（path の `editable`）: <https://docs.astral.sh/uv/concepts/projects/dependencies/>（確認日 2026-12-09）
 - uv 0.13.6: 手元の `uv --version`（確認日 2026-12-09）
-- 【未確認】Anki 26.09 が同梱する MathJax の版。uv の path 依存での環境変数の展開。
+- MathJax の `skipHtmlTags` の既定値（`code`・`pre` を含む）: <https://docs.mathjax.org/en/latest/options/document.html>（確認日 2026-12-23）
+- Anki の MathJax の設定（`skipHtmlTags` を上書きしていない）: <https://github.com/ankitects/anki/blob/main/ts/mathjax/index.ts>（確認日 2026-12-23）
+- 【未確認】Anki 26.09 が同梱する MathJax の版。実機の Anki でのカードの見た目（取り込みはユーザーが行う）。

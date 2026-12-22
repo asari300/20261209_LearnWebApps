@@ -1,0 +1,9 @@
+#separator:tab
+#html:true
+#notetype:LWA穴埋め
+#deck column:1
+#tags column:6
+#columns:デッキ	ID	表	裏	補足	タグ
+LearnWebApps::04 Web protocols::穴埋め	W04-Z-001	クライアントは、受け取った <span class="code">ETag</span> の値を <span class="code">\(\boxed{\hspace{3.38em}\text{?}\hspace{3.38em}}\)</span> ヘッダーで送る。版が変わっていなければ、サーバーは GET にステータスコード \(\boxed{\hspace{0.62em}\text{?}\hspace{0.62em}}\) を返す。	クライアントは、受け取った <span class="code">ETag</span> の値を <span class="code"><b>If-None-Match</b>（if-none-match）</span> ヘッダーで送る。版が変わっていなければ、サーバーは GET にステータスコード <b>304</b> を返す。		章::04_Web_protocols 形式::穴埋め 重要度::A 論点::etag 論点::conditional-request
+LearnWebApps::04 Web protocols::穴埋め	W04-Z-002	属性 <span class="code">\(\boxed{\hspace{2.0em}\text{?}\hspace{2.0em}}\)</span> を付けた Cookie は、JavaScript の <span class="code">document.cookie</span> から読めない。	属性 <span class="code"><b>HttpOnly</b></span> を付けた Cookie は、JavaScript の <span class="code">document.cookie</span> から読めない。	サーバーへのリクエストには、従来どおり付いて送られる。	章::04_Web_protocols 形式::穴埋め 重要度::A 論点::httponly-attribute 論点::cookie
+LearnWebApps::04 Web protocols::穴埋め	W04-Z-003	chunked 転送符号化では、長さが \(\boxed{\hspace{0.5em}\text{?}\hspace{0.5em}}\) のかたまりで本文の終わりを示す。	chunked 転送符号化では、長さが <b>0</b> のかたまりで本文の終わりを示す。		章::04_Web_protocols 形式::穴埋め 重要度::B 論点::chunked-transfer-coding
