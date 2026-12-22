@@ -48,6 +48,11 @@ description = "wiki-handmade（生のソケットから作る HTTP/1.1 サーバ
 dir = "src/Python/wiki-handmade"
 run = "uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests"
 
+[tasks."h2h3:test"]
+description = "proto-lab-h2h3（Hypercorn の h1・h2・h2c・h3）の試験。127.0.0.1 だけ。客は curl を使わず Python（unittest）"
+dir = "src/Python/proto-lab-h2h3"
+run = "uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests"
+
 [tasks."stdlib:test"]
 description = "wiki-stdlib（基準実装）の単体試験: Content-Length・タイムアウト・桁あふれ・深い入れ子・孤立サロゲート・長すぎる q（unittest）"
 dir = "src/Python/wiki-stdlib"
@@ -64,8 +69,8 @@ run = [
 ]
 
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、stdlib:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験"
-depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test", "stdlib:test"]
+description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、stdlib:test、h2h3:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験"
+depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test", "stdlib:test", "h2h3:test"]
 run = [
   { task = "wiki:test src/Python/wiki-stdlib" },
   { task = "wiki:test src/Python/wiki-handmade" },

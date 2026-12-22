@@ -191,7 +191,7 @@ Windows のブラウザから WSL の `127.0.0.1:8444` に届くかは、WSL2 �
 
 1. **DNS のバイト列を読む。** `transcripts/13` の 1 の「受けた 61 バイト」を、手でヘッダ・質問・答えに分け、答えの名前 `c0 0c` が指す場所と、`00 04` が何かを説明する（答え: 12 バイト目の質問の名前。RDLENGTH = 4 = IPv4 アドレスの長さ）。
 2. **許可リストを破る試み。** `proxy.py` を起こし、`CONNECT evil.localhost:8444`、`GET http://localhost.example.com/`、`CONNECT 127.0.0.2:8444` を送る。どれが 403 か（答え: すべて 403。完全一致だけ通す。`127.0.0.2` も loopback だが、許可リストの文字列に無い）。
-3. **ALPN を変える。** `handmade/server.py` の `set_alpn_protocols(["http/1.1"])` を `["h2", "http/1.1"]` に直して `curl --http2` を当てると、何が起きるか（予測: curl が `h2` を選び、サーバは HTTP/2 の前置き `PRI * HTTP/2.0` を HTTP/1.1 として読んで 400 か 505。**これは 4.5 の小演習につなげる。実行して確かめるまで【未確認】**）。作業用の写しで行い、元に戻す。
+3. **ALPN を変える。** `handmade/server.py` の `set_alpn_protocols(["http/1.1"])` を `["h2", "http/1.1"]` に直して `curl --http2` を当てると、何が起きるか（予測: curl が `h2` を選び、サーバは HTTP/2 の前置き `PRI * HTTP/2.0` を HTTP/1.1 として読んで 400 か 505。S024 で確かめた: サーバは 505 を記録し、curl には接続のリセットに見えた。[4.5](4-5-http2-http3.md) の 7 章）。作業用の写しで行い、元に戻す。
 
 ## 試験
 
@@ -225,7 +225,6 @@ mise run wiki:test src/Python/wiki-handmade   # reached L1 (target L1)。TLS の
 - **ブラウザでの観察の全部**（6 章の表）。Windows のブラウザから WSL の `127.0.0.1` に届くか。
 - Wireshark での鍵ログによる復号（ユーザーが行う）。
 - 再帰リゾルバのたどり方の実出力（`dig +trace`・`+norecurse` は、外への通信の回数を守るため行っていない）。
-- ALPN を `h2` に直したときの実際の挙動（小演習 3。4.5 で確かめる）。
 
 ## English summary
 

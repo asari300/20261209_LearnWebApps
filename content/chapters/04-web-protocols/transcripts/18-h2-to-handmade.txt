@@ -1,0 +1,100 @@
+# 4.5 h2 を話せないサーバ（4.4 までの handmade）に h2 を選ばせる・送る
+# 取得日: 2026-12-23
+# 道具: curl 8.24.0, python3 3.14.7（handmade。コードは変えていない）, WSL2 (Ubuntu 26.04.1)。通信は 127.0.0.1 と ::1 だけ
+# 8444 は、下の alpn_h2.py で ALPN だけを ["h2", "http/1.1"] に差し替えた handmade。8004 は平文の handmade。$CERT は一時フォルダ
+
+$ cat $CERT/alpn_h2.py   # src/Python/wiki-handmade で python3 -I $CERT/alpn_h2.py cert.pem key.pem wiki.db
+import sys
+sys.path.insert(0, ".")
+from handmade import app, server
+
+ctx = server.make_tls_context(sys.argv[1], sys.argv[2])
+ctx.set_alpn_protocols(["h2", "http/1.1"])  # handmade は h2 を話せないのに名乗らせる（観察のためだけ）
+server.run(server.listen("127.0.0.1", 8444), app.create_app(sys.argv[3]), ctx)
+
+# === 1. ALPN で h2 に決まる（TLS）
+
+$ hcurl --http2 https://localhost:8444/healthz
+* Host localhost:8444 was resolved.
+* IPv6: ::1
+* IPv4: 127.0.0.1
+*   Trying [::1]:8444...
+* connect to ::1 port 8444 from ::1 port 48060 failed: Connection refused
+*   Trying 127.0.0.1:8444...
+* ALPN: curl offers h2,http/1.1
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey
+* ALPN: server accepted h2
+* Server certificate:
+*   subject: CN=localhost
+*   subjectAltName: "localhost" matches cert's "localhost"
+* OpenSSL verify result: 0
+* SSL certificate verified via OpenSSL.
+* Established connection to localhost (127.0.0.1 port 8444) from 127.0.0.1 port 47806
+* [HTTP/2] [1] OPENED stream for https://localhost:8444/healthz
+* [HTTP/2] [1] [:method: GET]
+* [HTTP/2] [1] [:scheme: https]
+* [HTTP/2] [1] [:authority: localhost:8444]
+* [HTTP/2] [1] [:path: /healthz]
+* [HTTP/2] [1] [user-agent: curl/8.24.0]
+* [HTTP/2] [1] [accept: */*]
+> GET /healthz HTTP/2
+> Host: localhost:8444
+> User-Agent: curl/8.24.0
+> Accept: */*
+>
+* Request completely sent off
+* Recv failure: Connection reset by peer
+* OpenSSL SSL_read: Connection reset by peer, errno 104
+* Failed receiving HTTP2 data: 56(Failure when receiving data from the peer)
+* SSL_write() error: error:00000000:lib(0)::reason(0)
+* Connection #0 to host localhost:8444 left intact
+[exit 56]
+
+# === 2. 同じサーバに http/1.1 で頼む
+
+$ hcurl --http1.1 https://localhost:8444/healthz 2>&1 | grep -E 'ALPN|^> GET|^< HTTP|status'
+* ALPN: curl offers http/1.1
+* ALPN: server accepted http/1.1
+> GET /healthz HTTP/1.1
+< HTTP/1.1 200 OK
+{"status": "ok", "framework": "handmade", "contract": "1.1.1"}
+[exit 0]
+
+# === 3. 平文に h2c（事前の知識）
+
+$ hcurl --http2-prior-knowledge http://127.0.0.1:8004/healthz
+*   Trying 127.0.0.1:8004...
+* Established connection to 127.0.0.1 (127.0.0.1 port 8004) from 127.0.0.1 port 47142
+* [HTTP/2] [1] OPENED stream for http://127.0.0.1:8004/healthz
+* [HTTP/2] [1] [:method: GET]
+* [HTTP/2] [1] [:scheme: http]
+* [HTTP/2] [1] [:authority: 127.0.0.1:8004]
+* [HTTP/2] [1] [:path: /healthz]
+* [HTTP/2] [1] [user-agent: curl/8.24.0]
+* [HTTP/2] [1] [accept: */*]
+> GET /healthz HTTP/2
+> Host: 127.0.0.1:8004
+> User-Agent: curl/8.24.0
+> Accept: */*
+>
+* Request completely sent off
+* Remote peer returned unexpected data while we expected SETTINGS frame.  Perhaps, peer does not support HTTP/2 properly.
+* nghttp2 shuts down connection with error 1: PROTOCOL_ERROR
+* closing connection #0
+[exit 16]
+
+# === 4. 平文に h2c への Upgrade。handmade は Upgrade を無視して HTTP/1.1 で答える
+
+$ hcurl --http2 http://127.0.0.1:8004/healthz 2>&1 | grep -E 'Upgrade|Connection:|^< HTTP|status'
+> Upgrade: h2c
+> Connection: Upgrade, HTTP2-Settings
+< HTTP/1.1 200 OK
+{"status": "ok", "framework": "handmade", "contract": "1.1.1"}
+[exit 0]
+
+# === 5. サーバ側の標準エラー（8444、続けて 8004）
+error 505: only HTTP/1.0 and HTTP/1.1
+GET /healthz 200 62B 0.3ms
+listening on 127.0.0.1:8004
+error 505: only HTTP/1.0 and HTTP/1.1
+GET /healthz 200 62B 0.4ms
