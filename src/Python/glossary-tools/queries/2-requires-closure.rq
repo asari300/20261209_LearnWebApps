@@ -1,0 +1,10 @@
+# sparql を学ぶ前に知っておく語を、前提の前提まで全部出す（前提の閉包）
+PREFIX schema: <https://schema.org/>
+PREFIX lwa: <http://localhost:4321/glossary/vocab#>
+
+SELECT DISTINCT ?slug WHERE {
+  ?term schema:termCode "sparql" ;
+        lwa:requires+ ?required .
+  ?required schema:termCode ?slug .
+}
+ORDER BY ?slug

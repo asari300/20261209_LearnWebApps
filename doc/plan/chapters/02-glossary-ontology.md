@@ -25,7 +25,7 @@
 | 2.2 初期の用語 | `content/glossary/*.md` 約 60 語、見直しの記録 | 定義の書き方、出典の付け方 | — |
 | 2.3 Wiki の画面 | `src/Astro/portal/src/pages/glossary/` の索引と詳細 | 逆リンク、五十音の並べ替え（`Intl.Collator('ja')`）、静的 SVG | astro 7.4.14 |
 | 2.4 機械可読な出力 | `/glossary/seed.json`、`/glossary/terms.jsonld`、`spec/wiki/seed.json` への複製 | schema.org の DefinedTerm、JSON-LD の `@context` | schema.org V30.1、JSON-LD 1.1、jsonld（npm）9.0.0 |
-| 2.5 意味と語彙を学ぶ | `content/chapters/02-glossary-ontology/` の解説、`scripts/glossary/sparql.py` | RDF、SKOS、OWL、JSON-LD、SPARQL | RDF 1.2（Candidate）、SPARQL 1.1（勧告）/1.2（草案）、pyoxigraph 0.5.13 |
+| 2.5 意味と語彙を学ぶ | `content/chapters/02-glossary-ontology/` の解説、`src/Python/glossary-tools/sparql.py` | RDF、SKOS、OWL、JSON-LD、SPARQL | RDF 1.2（Candidate）、SPARQL 1.1（勧告）/1.2（草案）、pyoxigraph 0.5.14（2026-12-23） |
 | 2.6 候補の統合 | `doc/research/glossary-candidates.tsv` | 重複の統合、正典の slug の決め方 | — |
 
 ### 3.1 用語ファイルのスキーマ
@@ -155,7 +155,7 @@ const glossary = defineCollection({
 ### 3.9 初期の語と候補の取り込み
 
 1. 2.2 で約 60 語を書く: semantics の語（6 節）と、2 つの完成例が指す語、各分類の頂点の語（`http`、`html`、`browser`、`database`、`web-framework` など）、第 0〜3 章が使う語。
-2. 2.6 で各章プランの 6 節の候補（26 章 × 20〜40 語）を `doc/research/glossary-candidates.tsv`（列: `slug`、`ja`、`en`、`category`、`chapters`、`canonical`、`status`）に集める。3.4 の正規化で `ja`・`en`・`slug` が一致するもの、略語と正式名称の組を 1 行に統合し、負けた方は `canonical` に正典の slug を書く（その表記は正典の `aliases` に入る）。
+2. 2.6 で各章プランの 6 節の候補（27 章、延べ 996。統合後 914。S037）を `doc/research/glossary-candidates.tsv`（列: `slug`、`ja`、`en`、`category`、`chapters`、`canonical`、`status`、`gap`。`en` は用語集にある語だけ。`category` は無い語では仮。S037）に集める。3.4 の正規化で `ja`・`en`・`slug` が一致するもの、略語と正式名称の組を 1 行に統合し、負けた方は `canonical` に正典の slug を書く（その表記は正典の `aliases` に入る）。
 3. 本文は各章のセッションが、その章の語を書くときにこの表から slug を引いて書く。表に無い語を足すときは表にも行を足す。
 
 ### 3.10 品質の検査（見直し）
@@ -202,7 +202,7 @@ cards:
 
 ## 9. 前提と環境
 
-- 要るもの（すべて手元にある）: node 24、pnpm、uv。S008 で portal の devDependency に `yaml`（試験が fixtures の frontmatter を読む）と `@types/node`（`content.config.ts` の `process.env`）を足した。このあと足すのは portal の devDependency の `jsonld`（JSON-LD を展開して N-Quads にできるかのテスト用）だけ。SPARQL は `uv run --with pyoxigraph scripts/glossary/sparql.py`（インメモリ。常駐しない）。RAM 7 GB でも、600 語規模の Astro のビルドと pyoxigraph は軽い。
+- 要るもの（すべて手元にある）: node 24、pnpm、uv。S008 で portal の devDependency に `yaml`（試験が fixtures の frontmatter を読む）と `@types/node`（`content.config.ts` の `process.env`）を足した。このあと足すのは portal の devDependency の `jsonld`（JSON-LD を展開して N-Quads にできるかのテスト用）だけ。SPARQL は `uv run --locked --group sparql python -I src/Python/glossary-tools/sparql.py`（根の `pyproject.toml` の依存グループ `sparql`。インメモリ。常駐しない。S037。`src/<言語>/` の構成に合わせ、`scripts/` は作らない）。RAM 7 GB でも、600 語規模の Astro のビルドと pyoxigraph は軽い。
 - **エージェントができること**: 上のすべて。外部の URL の確認は読み取りだけ。
 - **ユーザーが行うこと**: なし（公開先の IRI を決めることだけ。13 節）。
 
@@ -222,8 +222,8 @@ cards:
 - `pnpm --dir src/Astro/portal build` が通り、`validate.ts` の throw が 0 件。テスト（各検査の落ちる例・通る例）が通る。
 - `content/glossary/*.md` が 55 語以上、全語に `sources` が 1 個以上、見直しの表で未裁定が 0 件。
 - `spec/wiki/seed.json` が `pnpm glossary:seed` の出力と一致する（`git diff --exit-code`）。
-- `terms.jsonld` を `jsonld` で `toRDF` にかけてエラーが無く、トリプル数が 0 より大きい。`uv run --with pyoxigraph scripts/glossary/sparql.py` が 3 つの問い合わせ（上位・前提の推移・分類別の件数）の結果を出す。
-- `glossary-candidates.tsv` で、`canonical` が空の行の slug と、正規化後の `ja`・`en` が重複しない（`scripts/glossary/check-candidates.py` で確かめる）。
+- `terms.jsonld` を `jsonld` で `toRDF` にかけてエラーが無く、トリプル数が 0 より大きい。`src/Python/glossary-tools/sparql.py` が問い合わせ（上位・前提の推移・分類別の件数など 5 本）の結果を出し、`mise run glossary:test` が通る。
+- `glossary-candidates.tsv` で、`canonical` が空の行の slug と、正規化後の `ja`・`en` が重複しない（`src/Python/glossary-tools/tests/test_candidates.py`。`mise run glossary:test`）。
 
 ## 12. 他章との分担と依頼
 

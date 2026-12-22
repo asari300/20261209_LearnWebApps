@@ -1,0 +1,715 @@
+{
+ "@context": {
+  "@vocab": "https://schema.org/",
+  "skos": "http://www.w3.org/2004/02/skos/core#",
+  "owl": "http://www.w3.org/2002/07/owl#",
+  "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+  "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+  "lwa": "http://localhost:4321/glossary/vocab#"
+ },
+ "@graph": [
+  {
+   "@id": "http://localhost:4321/glossary/",
+   "@type": [
+    "DefinedTermSet",
+    "skos:ConceptScheme"
+   ],
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "LearnWebApps 用語集"
+    },
+    {
+     "@language": "en",
+     "@value": "LearnWebApps Glossary"
+    }
+   ],
+   "hasDefinedTerm": [
+    {
+     "@id": "http://localhost:4321/glossary/etag/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/http/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/http-header/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/iri/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/uri/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/knowledge-graph/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/ontology/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/owl/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/rdf/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/skos/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/sparql/"
+    }
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/#category-protocol",
+   "@type": [
+    "DefinedTermSet",
+    "skos:ConceptScheme"
+   ],
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "プロトコルと通信"
+    },
+    {
+     "@language": "en",
+     "@value": "Protocols"
+    }
+   ],
+   "isPartOf": {
+    "@id": "http://localhost:4321/glossary/"
+   }
+  },
+  {
+   "@id": "http://localhost:4321/glossary/#category-semantics",
+   "@type": [
+    "DefinedTermSet",
+    "skos:ConceptScheme"
+   ],
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "意味とオントロジー"
+    },
+    {
+     "@language": "en",
+     "@value": "Semantics"
+    }
+   ],
+   "isPartOf": {
+    "@id": "http://localhost:4321/glossary/"
+   }
+  },
+  {
+   "@id": "http://localhost:4321/glossary/etag/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "etag",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "etag"
+    },
+    {
+     "@language": "en",
+     "@value": "etag"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "etag"
+    },
+    {
+     "@language": "en",
+     "@value": "etag"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-protocol"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ],
+   "skos:broader": [
+    {
+     "@id": "http://localhost:4321/glossary/http-header/"
+    }
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/http/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "http",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "http"
+    },
+    {
+     "@language": "en",
+     "@value": "http"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "http"
+    },
+    {
+     "@language": "en",
+     "@value": "http"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-protocol"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/http-header/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "http-header",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "http-header"
+    },
+    {
+     "@language": "en",
+     "@value": "http-header"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "http-header"
+    },
+    {
+     "@language": "en",
+     "@value": "http-header"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-protocol"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ],
+   "skos:broader": [
+    {
+     "@id": "http://localhost:4321/glossary/http/"
+    }
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/iri/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "iri",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "iri"
+    },
+    {
+     "@language": "en",
+     "@value": "iri"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "iri"
+    },
+    {
+     "@language": "en",
+     "@value": "iri"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-protocol"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ],
+   "lwa:requires": [
+    {
+     "@id": "http://localhost:4321/glossary/uri/"
+    }
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/uri/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "uri",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "uri"
+    },
+    {
+     "@language": "en",
+     "@value": "uri"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "uri"
+    },
+    {
+     "@language": "en",
+     "@value": "uri"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-protocol"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/knowledge-graph/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "knowledge-graph",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "knowledge-graph"
+    },
+    {
+     "@language": "en",
+     "@value": "knowledge-graph"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "knowledge-graph"
+    },
+    {
+     "@language": "en",
+     "@value": "knowledge-graph"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-semantics"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ],
+   "skos:related": [
+    {
+     "@id": "http://localhost:4321/glossary/ontology/"
+    }
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/ontology/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "ontology",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "ontology"
+    },
+    {
+     "@language": "en",
+     "@value": "ontology"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "ontology"
+    },
+    {
+     "@language": "en",
+     "@value": "ontology"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-semantics"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ],
+   "skos:related": [
+    {
+     "@id": "http://localhost:4321/glossary/owl/"
+    },
+    {
+     "@id": "http://localhost:4321/glossary/skos/"
+    }
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/owl/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "owl",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "owl"
+    },
+    {
+     "@language": "en",
+     "@value": "owl"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "owl"
+    },
+    {
+     "@language": "en",
+     "@value": "owl"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-semantics"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/rdf/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "rdf",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "rdf"
+    },
+    {
+     "@language": "en",
+     "@value": "rdf"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "rdf"
+    },
+    {
+     "@language": "en",
+     "@value": "rdf"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-semantics"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ],
+   "lwa:requires": [
+    {
+     "@id": "http://localhost:4321/glossary/iri/"
+    }
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/skos/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "skos",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "skos"
+    },
+    {
+     "@language": "en",
+     "@value": "skos"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "skos"
+    },
+    {
+     "@language": "en",
+     "@value": "skos"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-semantics"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ]
+  },
+  {
+   "@id": "http://localhost:4321/glossary/sparql/",
+   "@type": [
+    "DefinedTerm",
+    "skos:Concept"
+   ],
+   "termCode": "sparql",
+   "name": [
+    {
+     "@language": "ja",
+     "@value": "sparql"
+    },
+    {
+     "@language": "en",
+     "@value": "sparql"
+    }
+   ],
+   "skos:prefLabel": [
+    {
+     "@language": "ja",
+     "@value": "sparql"
+    },
+    {
+     "@language": "en",
+     "@value": "sparql"
+    }
+   ],
+   "description": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "skos:definition": {
+    "@language": "ja",
+    "@value": "試験用の語。"
+   },
+   "inDefinedTermSet": {
+    "@id": "http://localhost:4321/glossary/"
+   },
+   "skos:inScheme": {
+    "@id": "http://localhost:4321/glossary/#category-semantics"
+   },
+   "lwa:chapter": [
+    2
+   ],
+   "skos:note": [
+    "t <https://example.com/> (checked 2026-12-23)"
+   ],
+   "lwa:requires": [
+    {
+     "@id": "http://localhost:4321/glossary/rdf/"
+    }
+   ]
+  },
+  {
+   "@id": "lwa:requires",
+   "@type": "rdf:Property",
+   "rdfs:label": "requires",
+   "rdfs:comment": "前提。この語を学ぶ前に知っておく語。学習の順序",
+   "rdfs:subPropertyOf": {
+    "@id": "skos:semanticRelation"
+   }
+  },
+  {
+   "@id": "lwa:alternative",
+   "@type": [
+    "rdf:Property",
+    "owl:SymmetricProperty"
+   ],
+   "rdfs:label": "alternative",
+   "rdfs:comment": "代替。同じ目的に使える別の選択肢。対称（出力は from < to の 1 行）",
+   "rdfs:subPropertyOf": {
+    "@id": "skos:related"
+   }
+  },
+  {
+   "@id": "lwa:implements",
+   "@type": "rdf:Property",
+   "rdfs:label": "implements",
+   "rdfs:comment": "仕様。この語は、挙げた仕様を実装したもの",
+   "owl:inverseOf": {
+    "@id": "lwa:implementedBy"
+   }
+  },
+  {
+   "@id": "lwa:implementedBy",
+   "@type": "rdf:Property",
+   "rdfs:label": "implementedBy",
+   "rdfs:comment": "実装。lwa:implements の逆向き",
+   "owl:inverseOf": {
+    "@id": "lwa:implements"
+   }
+  },
+  {
+   "@id": "lwa:chapter",
+   "@type": "rdf:Property",
+   "rdfs:label": "chapter",
+   "rdfs:comment": "この語が出てくる章の番号（0〜26）"
+  }
+ ]
+}
