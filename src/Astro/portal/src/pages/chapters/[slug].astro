@@ -1,0 +1,71 @@
+---
+import { render } from 'astro:content';
+import { loadCatalog } from '../../catalog/collection.ts';
+import { chapterHref, sortSections } from '../../chapters/pages.ts';
+import MarkdownLinks from '../../components/MarkdownLinks.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import TermLink from '../../components/TermLink.astro';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const { glossary, chapters, showcase } = await loadCatalog();
+  const sorted = sortSections(chapters);
+  const terms = new Map(glossary.map((t) => [t.id, t.data.ja]));
+  const apps = new Map(showcase.map((a) => [a.data.id, a.data.name]));
+  // 原稿の相対リンクのうち、サイトにページがある行き先
+  const pages = new Map([
+    ['content/chapters/', '/chapters/'],
+    ['content/glossary/', '/glossary/'],
+    ...chapters.map((c) => [`content/chapters/${c.id}.md`, chapterHref(c.id)] as const),
+    ...glossary.map((t) => [`content/glossary/${t.id}.md`, `/glossary/${t.id}/`] as const),
+  ]);
+  return sorted.map((entry, i) => ({
+    params: { slug: entry.id.split('/').at(-1) },
+    props: {
+      entry,
+      pages,
+      prev: sorted[i - 1],
+      next: sorted[i + 1],
+      apps: entry.data.apps.map((id) => ({ id, name: apps.get(id)! })),
+      terms: entry.data.terms.map((slug) => ({ slug, name: terms.get(slug)! })),
+    },
+  }));
+}
+
+const { entry, pages, prev, next, apps, terms } = Astro.props;
+const { chapter, section, name, state } = entry.data;
+const { Content } = await render(entry);
+const label = `${chapter}.${section} ${name}`;
+---
+
+<Base title={`${label} - 章の解説`} description={`第 ${chapter} 章 ${label} の解説。`}>
+  <nav aria-label="パンくず">
+    <a href="/chapters/">章の一覧</a> &gt; <a href={`/chapters/#chapter-${chapter}`}>第 {chapter} 章</a> &gt; <span aria-current="page">{label}</span>
+  </nav>
+  {/* 検索の索引に入れるのはこの 1 行（節の題）だけ */}
+  <p class="sub" data-pagefind-body data-pagefind-meta="title">第 {chapter} 章 {label}</p>
+  <StatusBadge state={state} />
+
+  <article class="manuscript">
+    <MarkdownLinks file={`content/chapters/${entry.id}.md`} pages={pages}><Content /></MarkdownLinks>
+  </article>
+
+  {apps.length > 0 && (
+    <>
+      <h2>この節の実装</h2>
+      <ul>{apps.map((a) => <li><a href={`/#app-${a.id}`}>{a.name}</a></li>)}</ul>
+    </>
+  )}
+  {terms.length > 0 && (
+    <>
+      <h2>この節の用語</h2>
+      <ul class="inline">{terms.map((t) => <li><TermLink slug={t.slug} name={t.name} /></li>)}</ul>
+    </>
+  )}
+  <nav aria-label="前後の節">
+    <ul class="inline">
+      {prev && <li>前の節: <a href={chapterHref(prev.id)} rel="prev">{prev.data.chapter}.{prev.data.section} {prev.data.name}</a></li>}
+      {next && <li>次の節: <a href={chapterHref(next.id)} rel="next">{next.data.chapter}.{next.data.section} {next.data.name}</a></li>}
+    </ul>
+  </nav>
+</Base>

@@ -74,22 +74,23 @@ test('内部リンクの切れが 0 件（ページ内リンクの飛び先も�
   const missing = [];
   for (const f of htmls) {
     for (const h of hrefs(read(f))) {
-      if (!h.startsWith('/') || h.startsWith('//')) {
-        if (!h.startsWith('#') && !/^(https?:|mailto:)/.test(h)) missing.push(`${f}: 相対リンク ${h}`);
+      const local = h.startsWith('#') ? `/${f}${h}` : h; // 同じページの中のリンクも飛び先を見る
+      if (!local.startsWith('/') || local.startsWith('//')) {
+        if (!/^(https?:|mailto:)/.test(h)) missing.push(`${f}: 相対リンク ${h}`);
         continue;
       }
-      const [path, hash] = h.split('#');
+      const [path, hash] = local.split('#');
       const file = path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1);
       if (!existsSync(new URL(file, dist))) { missing.push(`${f}: ${h}`); continue; }
       if (hash && file.endsWith('.html')) {
         if (!idsOf.has(file)) idsOf.set(file, new Set([...read(file).matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])));
-        if (!idsOf.get(file).has(hash)) missing.push(`${f}: 飛び先が無い ${h}`);
+        if (!idsOf.get(file).has(decodeURIComponent(hash))) missing.push(`${f}: 飛び先が無い ${h}`);
       }
     }
   }
   assert.deepEqual(missing, []);
 });
 
-test('スクリプトを読み込まない（島を使わない）。JSON-LD 以外の script が無い', () => {
-  for (const f of htmls) assert.doesNotMatch(read(f).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /<script\b/, f);
+test('検索の画面のほかは、スクリプトを読み込まない（島を使わない）。JSON-LD 以外の script が無い', () => {
+  for (const f of htmls.filter((f) => f !== 'search/index.html')) assert.doesNotMatch(read(f).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), /<script\b/, f);
 });
