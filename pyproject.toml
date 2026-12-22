@@ -14,6 +14,9 @@ dev = [
     "jsonschema>=4.26.0",
     "pyyaml>=6.0.4",
 ]
+sparql = [
+    "pyoxigraph==0.5.14",
+]
 thumbs = [
     "playwright==1.65.3",
 ]

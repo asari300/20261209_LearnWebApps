@@ -1,0 +1,9 @@
+# SKOS の整合条件（S27）の違反があるか。関連（か代替）の相手が、上位をたどって届けば true。
+# pyoxigraph は推論しないので、skos:related の下位プロパティ lwa:alternative も自分で並べる
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX lwa: <http://localhost:4321/glossary/vocab#>
+
+ASK {
+  ?a skos:broader+ ?b .
+  ?a (skos:related|^skos:related|lwa:alternative|^lwa:alternative) ?b .
+}

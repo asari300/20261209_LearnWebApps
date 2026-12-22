@@ -53,6 +53,11 @@ description = "proto-lab-h2h3（Hypercorn の h1・h2・h2c・h3）の試験。1
 dir = "src/Python/proto-lab-h2h3"
 run = "uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests"
 
+[tasks."glossary:test"]
+description = "glossary-tools の試験: SPARQL の問い合わせの例（小さな JSON-LD で突き合わせ、ビルドがあれば本物の terms.jsonld も見る。網には出ない）と、用語の候補の表の整合"
+wait_for = ["portal:check"]
+run = "uv run --locked --group sparql python -I -m unittest discover -s src/Python/glossary-tools/tests"
+
 [tasks."stdlib:test"]
 description = "wiki-stdlib（基準実装）の単体試験: Content-Length・タイムアウト・桁あふれ・深い入れ子・孤立サロゲート・長すぎる q（unittest）"
 dir = "src/Python/wiki-stdlib"
@@ -86,8 +91,8 @@ run = [
 ]
 
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、stdlib:test、h2h3:test、cards:check、cards:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験"
-depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test", "stdlib:test", "h2h3:test", "cards:check", "cards:test"]
+description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、stdlib:test、h2h3:test、cards:check、cards:test、glossary:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験"
+depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test", "stdlib:test", "h2h3:test", "cards:check", "cards:test", "glossary:test"]
 run = [
   { task = "wiki:test src/Python/wiki-stdlib" },
   { task = "wiki:test src/Python/wiki-handmade" },

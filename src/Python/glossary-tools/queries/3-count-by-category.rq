@@ -1,0 +1,11 @@
+# 分類ごとの語の数（多い順）
+PREFIX schema: <https://schema.org/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?category (COUNT(?term) AS ?terms) WHERE {
+  ?term skos:inScheme ?scheme .
+  ?scheme schema:name ?category .
+  FILTER (LANG(?category) = "ja")
+}
+GROUP BY ?category
+ORDER BY DESC(?terms) ?category

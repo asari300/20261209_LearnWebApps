@@ -1,0 +1,962 @@
+slug	ja	en	category	chapters	canonical	status	gap
+aarch64	aarch64		hardware	22		candidate	
+abac	abac		security	14		candidate	
+access-log	アクセスログ		infrastructure	18		candidate	
+access-token	access-token		security	14		candidate	
+accessibility	アクセシビリティ	Web accessibility	ui-ux	15		in-glossary	
+accessibility-testing	accessibility-testing		dev-process	17		candidate	
+accessibility-tree	アクセシビリティツリー		ui-ux	15		candidate	
+acid	ACID		data-api	6		candidate	
+acme	ACME		security	18		candidate	
+acme-challenge	ACME のチャレンジ		security	18		candidate	
+actionlint	actionlint		dev-process	17		candidate	
+active-recall	想起練習		ui-ux	3		candidate	learning
+active-record	Active Record（Rails）		data-api	12		candidate	
+active-record-pattern	Active Record パターン		data-api	11,12		candidate	
+actix-web	actix-web		framework	9		candidate	
+actor-model	アクターモデル		dev-process	26		candidate	
+adaptive-thinking	適応的な思考		ai	23		candidate	
+adjudication	裁定		dev-process	3		candidate	learning
+ag-ui	AG-UI		ai	24		candidate	
+agent-skills	Agent Skills		ai	24		candidate	
+agent2agent-protocol	A2A		ai	24		candidate	
+agentic-ai-foundation	AAIF		ai	24		candidate	
+agents-md	AGENTS.md		ai	24		candidate	
+alpn	ALPN	Application-Layer Protocol Negotiation	protocol	4		in-glossary	
+alt-svc	Alt-Svc	HTTP Alternative Services	protocol	4		in-glossary	
+angle	ANGLE		rendering	25		candidate	
+anki	Anki	Anki	dev-process	3		in-glossary	learning
+anki-deck	デッキ		data-api	3		candidate	learning
+anki-note	ノート		data-api	3		candidate	learning
+anki-note-type	ノートタイプ	Note type	data-api	3		in-glossary	learning
+ansible	ansible		infrastructure	20		candidate	
+api	API	Application Programming Interface	data-api	6		in-glossary	
+api-versioning	API の版管理		data-api	6		candidate	
+apkg	apkg		data-api	3		candidate	learning
+app-router	App Router		framework	7		candidate	
+application-factory	アプリファクトリ		framework	8		candidate	
+apply	apply		infrastructure	20		candidate	
+argon2	argon2		security	14		candidate	
+argon2id	argon2id		security	13		candidate	
+aria-live-region	ライブリージョン		ui-ux	15		candidate	
+artisan	artisan		framework	11		candidate	
+asgi	ASGI		framework	8		candidate	
+asgi-websocket	ASGI の WebSocket		framework	16		candidate	
+askama	askama		framework	9		candidate	
+astro	Astro	Astro	framework	1		in-glossary	
+astro-actions	Astro Actions		framework	1		candidate	
+astro-adapter	Astro のアダプタ		framework	1		candidate	
+astro-layout	Astro のレイアウト		framework	1		candidate	
+async-runtime	非同期ランタイム		framework	9		candidate	
+async-rust	async-rust		dev-process	26		candidate	
+asyncio	asyncio		framework	8		candidate	
+attack-surface	攻撃面		security	13		candidate	
+authentication	認証		security	14		candidate	
+authenticity-token	authenticity_token		security	12	csrf-token	merged	
+authorization	認可		security	14		candidate	
+authorization-code-grant	authorization-code-grant		security	14		candidate	
+auto-waiting	自動待機		dev-process	17		candidate	
+aws-lambda	AWS Lambda		infrastructure	21		candidate	
+axe-core	axe-core		dev-process	15,17		candidate	
+axum	axum		framework	9		candidate	
+back-channel-logout	back-channel-logout		security	14		candidate	
+backlink	逆リンク		data-api	2		candidate	web-content
+backpressure	バックプレッシャー		protocol	16,26		candidate	
+baseline-web-features	Baseline		rendering	15		candidate	
+bastion-host	踏み台サーバー		infrastructure	18		candidate	
+batteries-included	全部入り		framework	11		candidate	
+bcrypt	bcrypt		security	13		candidate	
+beam	BEAM		framework	12		candidate	
+beta-release	ベータ版		dev-process	11		candidate	
+bind-group	バインドグループ		rendering	25		candidate	
+blade	blade		framework	11		candidate	
+blueprint	Blueprint		framework	8		candidate	
+bluetooth-low-energy	bluetooth-low-energy		hardware	22		candidate	
+bm25	BM25		ai	23		candidate	
+broken-access-control	アクセス制御の不備		security	13		candidate	
+browser	ブラウザー	Web browser	rendering	2,5		in-glossary	
+bsl-license	BUSL 1.1		infrastructure	20		candidate	license
+build-artifact	build-artifact		dev-process	17		candidate	
+bun	Bun		framework	7		candidate	
+bundler	バンドラ		framework	5		candidate	
+cache	キャッシュ		data-api	6		candidate	
+cache-components	Cache Components		framework	7		candidate	
+cache-control	Cache-Control	Cache-Control	protocol	4,21		in-glossary	
+cache-line	キャッシュライン		hardware	22		candidate	
+caddy	Caddy		infrastructure	18		candidate	
+cargo-workspace	cargo-workspace		dev-process	9		candidate	
+cascade-layers	カスケードレイヤー		rendering	15		candidate	
+cdn	CDN		infrastructure	21		candidate	
+certificate-authority	認証局		security	18		candidate	
+cgo	cgo		framework	10		candidate	
+cgroups	cgroups		infrastructure	19		candidate	
+check-block	check-block		infrastructure	20		candidate	
+chunked-transfer-coding	チャンク転送符号化	Chunked transfer coding	protocol	4		in-glossary	
+chunking	チャンク分割		ai	23		candidate	
+citation	引用		ai	23		candidate	
+claude-agent-sdk	Claude Agent SDK		ai	23		candidate	
+claude-api	Claude API		ai	23		candidate	
+claude-md	CLAUDE.md		ai	24		candidate	
+client-directive	client ディレクティブ		framework	1		candidate	
+client-id-metadata-document	CIMD		security	24		candidate	
+client-side-routing	クライアント側ルーティング		framework	1		candidate	
+closed-workload-model	閉じたモデル		dev-process	26		candidate	
+cloud-run	Cloud Run		infrastructure	21		candidate	
+cloudflare-access	Cloudflare Access		security	21		candidate	
+cloudflare-pages	Cloudflare Pages		infrastructure	21		candidate	
+cloudflare-queues	Queues		infrastructure	21		candidate	
+cloudflare-tunnel	Cloudflare Tunnel		infrastructure	18,21		candidate	
+cloudflare-workers	Cloudflare Workers		infrastructure	21		candidate	
+cloze-deletion	穴埋め	Cloze deletion	ui-ux	3		in-glossary	learning
+cls	CLS		rendering	15		candidate	observability
+code-splitting	コード分割		rendering	5		candidate	
+cold-start	コールドスタート		infrastructure	21,26		candidate	
+color-scheme	color-scheme		rendering	15		candidate	
+compatibility-date	互換性の日付		infrastructure	21		candidate	
+compile-time-template	コンパイル時テンプレート		framework	9		candidate	
+composer	composer		dev-process	11		candidate	
+compute-shader	コンピュートシェーダ		rendering	25		candidate	
+conditional-request	条件付きリクエスト	Conditional request	protocol	4		in-glossary	
+configmap	configmap		infrastructure	19		candidate	
+configuration-drift	ドリフト		infrastructure	20		candidate	
+connect-protocol	Connect		data-api	6		candidate	
+connection-pool	接続プール		data-api	9		candidate	
+container	コンテナー	Container	infrastructure	19,21		in-glossary	
+container-queries	コンテナクエリ		rendering	15		candidate	
+container-registry	container-registry		infrastructure	19		candidate	
+containerfile	containerfile		infrastructure	19		candidate	
+content-addressable-store	内容アドレスのストア		dev-process	7		candidate	
+content-collection	コンテンツコレクション		framework	2	content-collections	merged	
+content-collections	content collections		framework	1,2		candidate	
+content-encoding	Content-Encoding	Content-Encoding	protocol	4		in-glossary	
+content-hash	内容ハッシュ		data-api	3		candidate	
+content-length	Content-Length	Content-Length	protocol	4		in-glossary	
+content-loader	コンテンツローダー		framework	1		candidate	
+content-negotiation	コンテンツネゴシエーション	Content negotiation	protocol	4		in-glossary	
+content-security-policy	コンテンツセキュリティポリシー	Content Security Policy	security	2,13		in-glossary	
+context-switch	コンテキストスイッチ		hardware	22		candidate	os
+context-window	コンテキストウィンドウ		ai	23		candidate	
+contextual-autoescaping	文脈に応じた自動エスケープ		security	10		candidate	
+continuous-delivery	continuous-delivery		dev-process	17		candidate	
+continuous-integration	継続的インテグレーション	Continuous integration	dev-process	0,17		in-glossary	
+contract-testing	契約テスト		dev-process	0		candidate	
+contrast-ratio	コントラスト比		ui-ux	15		candidate	
+controlled-vocabulary	統制語彙	Controlled vocabulary	semantics	2		in-glossary	
+convention-over-configuration	設定より規約		framework	11,12		candidate	
+cookie	Cookie	HTTP Cookie	protocol	4,14		in-glossary	
+cookie-attributes	cookie-attributes		security	13		candidate	
+cookie-prefix	Cookie 接頭辞	Cookie prefix	security	4,13		in-glossary	
+coordinated-omission	coordinated-omission		dev-process	26		candidate	
+core-web-vitals	Core Web Vitals		rendering	15,26		candidate	observability
+cors	CORS	Cross-Origin Resource Sharing	security	4,13		in-glossary	
+cors-misconfiguration	cors-misconfiguration		security	13		candidate	
+cors-preflight	プリフライトリクエスト	Preflight request	protocol	4,13		in-glossary	
+cosine-similarity	コサイン類似度		ai	23		candidate	
+cpu	CPU		hardware	22		candidate	
+cpu-cache	キャッシュメモリ		hardware	22		candidate	
+crc32	CRC-32		data-api	3		candidate	
+crdt	CRDT		data-api	16		candidate	
+critical-rendering-path	クリティカルレンダリングパス		rendering	5		candidate	
+cross-compilation	クロスコンパイル		dev-process	10,22		candidate	
+cross-origin-protection	cross-origin-protection		security	10		candidate	
+csp-nonce	csp-nonce		security	13		candidate	
+csrf	CSRF	Cross-Site Request Forgery	security	0,13		in-glossary	
+csrf-token	csrf-token		security	0,12		candidate	
+css	CSS	Cascading Style Sheets	rendering	2,5,15		in-glossary	
+css-custom-properties	CSS 変数		rendering	15		candidate	
+css-nesting	CSS の入れ子		rendering	15		candidate	
+cssom	CSSOM		rendering	5		candidate	
+cswsh	クロスサイト WebSocket ハイジャック		security	16		candidate	
+ctap	ctap		security	22		candidate	
+cursor-pagination	カーソルページング		data-api	6		candidate	
+cve	cve		security	13		candidate	
+cvss	cvss		security	13		candidate	
+cwe	cwe		security	13		candidate	
+cyclonedx	cyclonedx		security	13		candidate	
+d1	D1		data-api	21		candidate	
+dark-mode	ダークモード		ui-ux	15		candidate	
+data-source	data-source		infrastructure	20		candidate	
+database	データベース	Database	data-api	2,6,11		in-glossary	
+database-migration	マイグレーション		data-api	6,11		candidate	
+database-sql	database-sql		data-api	10		candidate	
+dead-render	dead render		framework	12		candidate	
+declarative-configuration	宣言的な構成		infrastructure	20		candidate	
+defense-in-depth	多層防御		security	13		candidate	
+defined-term	DefinedTerm	DefinedTerm	semantics	1,2		in-glossary	
+deno	Deno		framework	7		candidate	
+deno-deploy	Deno Deploy		infrastructure	21		candidate	
+dependabot	dependabot		dev-process	17		candidate	
+dependency-audit	dependency-audit		security	13		candidate	
+dependency-cache	dependency-cache		dev-process	17		candidate	
+dependency-injection	依存性の注入		framework	11		candidate	
+dependency-injection-fastapi	FastAPI の依存性注入（Depends）		framework	8		candidate	
+dependency-lock-file	.terraform.lock.hcl		infrastructure	20	lockfile	merged	
+dependency-update-bot	dependency-update-bot		dev-process	17		candidate	
+deployment	deployment		infrastructure	19		candidate	
+deployment-environment	deployment-environment		dev-process	17		candidate	
+design-token	デザイントークン		ui-ux	15		candidate	
+dex	dex		security	14		candidate	
+dioxus	dioxus		framework	9		candidate	
+distractor	誤答の選択肢		ui-ux	3		candidate	learning
+distroless-image	distroless-image		infrastructure	19		candidate	
+django	Django		framework	8		candidate	
+django-admin	Django の管理画面		framework	8		candidate	
+django-migrations	Django のマイグレーション		data-api	8		candidate	
+django-orm	Django ORM		data-api	8		candidate	
+django-template-language	Django テンプレート言語		framework	8		candidate	
+dma	dma		hardware	22		candidate	
+dns	DNS	Domain Name System	infrastructure	0,4		in-glossary	
+dns-https-record	HTTPS レコード	HTTPS Resource Record	protocol	4		in-glossary	
+dns-resolver	リゾルバ	DNS Resolver	protocol	4,18		in-glossary	
+docker	docker		infrastructure	19		candidate	
+docker-compose	docker-compose		infrastructure	19		candidate	
+dom	DOM	Document Object Model	rendering	5		in-glossary	
+double-submit-cookie	double-submit-cookie		security	9,10		candidate	
+dram	dram		hardware	22		candidate	
+drizzle-orm	Drizzle ORM		data-api	7		candidate	
+durable-objects	Durable Objects		infrastructure	21		candidate	
+dynamic-client-registration	動的クライアント登録		security	24		candidate	
+dynamic-route	動的ルート		framework	1		candidate	
+eager-loading	先読み		data-api	11		candidate	
+ecto	Ecto		data-api	12		candidate	
+ecto-changeset	changeset		data-api	12		candidate	
+ecto-repo	Repo		data-api	12		candidate	
+edge-computing	エッジコンピューティング		infrastructure	21		candidate	
+effort	effort		ai	23		candidate	
+egress-fee	転送料金		infrastructure	21		candidate	
+elicitation	エリシテーション		ai	24		candidate	
+elixir	Elixir		framework	12		candidate	
+eloquent	Eloquent ORM		data-api	11		candidate	
+embedding	埋め込み		ai	23,25		candidate	
+empty-state	空の状態		ui-ux	15		candidate	
+end-to-end-test	E2E テスト		dev-process	17		candidate	
+entity-statement	entity-statement		security	14		candidate	
+ephemeral-value	ephemeral-value		infrastructure	20		candidate	
+epss	epss		security	13		candidate	
+erlang-otp	Erlang/OTP		framework	12		candidate	
+error-tracking	エラーの追跡		dev-process	26		candidate	observability
+es-modules	ES Modules		framework	5,7		candidate	
+esm	ES モジュール		framework	7	es-modules	merged	
+etag	ETag	Entity tag	protocol	4,26		in-glossary	
+event-driven	イベント駆動		infrastructure	21		candidate	architecture
+event-loop	イベントループ		rendering	5,26		candidate	
+eventual-consistency	結果整合性		infrastructure	21		candidate	architecture
+excessive-agency	過剰な権限		ai	23		candidate	
+execution-plan	plan		infrastructure	20		candidate	
+exponential-backoff	指数バックオフ		protocol	16		candidate	
+extended-connect	拡張 CONNECT		protocol	16		candidate	
+extractor	抽出子		framework	9		candidate	
+faas	FaaS		infrastructure	21		candidate	
+facade	Facade		framework	11		candidate	
+fail2ban	fail2ban		security	18		candidate	
+fairing	fairing		framework	9		candidate	
+fallback-adapter	フォールバックアダプタ		rendering	25		candidate	
+fan-out	ファンアウト		protocol	16		candidate	
+fastapi	FastAPI		framework	8		candidate	
+fasthttp	fasthttp		framework	10		candidate	
+fetch-api	Fetch API		framework	7		candidate	
+fetch-metadata	fetch-metadata		security	10		candidate	
+fetch-modes	フェッチモード		framework	8		candidate	
+fido2	fido2		security	22		candidate	
+file-permission	ファイルの権限		infrastructure	18		candidate	os
+flaky-test	不安定なテスト		dev-process	17		candidate	
+flame-graph	フレームグラフ		dev-process	26		candidate	observability
+flashcard	フラッシュカード		ui-ux	3		candidate	learning
+flask	Flask		framework	8		candidate	
+flask-wtf	Flask-WTF		framework	8		candidate	
+focus-management	フォーカスの管理		ui-ux	15		candidate	
+foreign-key	foreign-key		data-api	0		candidate	
+forgetting-curve	忘却曲線		ui-ux	3		candidate	learning
+form-action	フォームアクション		framework	7		candidate	
+form-request	フォームリクエスト		framework	11		candidate	
+form-validation-ux	フォームの検証の UX		ui-ux	15		candidate	
+formatter	formatter		dev-process	17		candidate	
+forward-proxy	フォワードプロキシ	Forward Proxy	protocol	4		in-glossary	
+fragment-shader	フラグメントシェーダ		rendering	25		candidate	
+frankenphp	frankenphp		framework	11		candidate	
+frontmatter	フロントマター		data-api	1,2		candidate	
+fsrs	FSRS	Free Spaced Repetition Scheduler	ui-ux	3		in-glossary	learning
+fsync	fsync		hardware	22		candidate	os
+fts5	FTS5		data-api	6		candidate	
+full-text-search	全文検索		data-api	6		candidate	
+gamepad-api	gamepad-api		hardware	22		candidate	
+gateway-api	gateway-api		infrastructure	19		candidate	
+gatt	gatt		hardware	22		candidate	
+genanki	genanki	genanki	dev-process	3		in-glossary	learning
+generic-sensor-api	generic-sensor-api		hardware	22		candidate	
+genserver	GenServer		framework	12		candidate	
+gguf	GGUF		ai	23		candidate	
+gin	gin		framework	10		candidate	
+git	Git	Git	dev-process	0		in-glossary	
+git-worktree	Git worktree	Git worktree	dev-process	0		in-glossary	
+github-actions	github-actions		dev-process	17		candidate	
+github-actions-oidc	github-actions-oidc		security	14		candidate	
+gitops	gitops		infrastructure	20		candidate	
+glibc	glibc		hardware	22		candidate	os
+glossary	用語集		semantics	2		candidate	
+glsl	GLSL		rendering	25		candidate	
+gltf	glTF		rendering	25		candidate	
+go	Go 言語		framework	10		candidate	
+go-context	context		framework	10		candidate	
+go-embed	go-embed		framework	10		candidate	
+go-html-template	Go の html/template		framework	10,11		candidate	
+go-module	Go のモジュール		framework	10		candidate	
+go-playground-validator	go-playground-validator		framework	10		candidate	
+go-toolchain-directive	go-toolchain-directive		dev-process	10		candidate	
+gorm	gorm		data-api	10		candidate	
+goroutine	goroutine		framework	10,26		candidate	
+gotoolchain	gotoolchain		dev-process	10		candidate	
+gpio	GPIO	General-purpose input/output	hardware	22		in-glossary	
+gpu-adapter	GPU アダプタ		rendering	25		candidate	
+gpu-device	デバイス		rendering	25		candidate	
+graceful-shutdown	graceful-shutdown		infrastructure	10		candidate	
+granian	Granian		framework	8		candidate	
+graphql	GraphQL		data-api	6		candidate	
+grpc	gRPC		data-api	6		candidate	
+guardrail	ガードレール		ai	23		candidate	
+guid	GUID	Globally unique identifier	data-api	3		in-glossary	
+h3-js	h3（unjs）		framework	7		candidate	
+has-selector	:has()		rendering	15		candidate	
+hcl	hcl		infrastructure	20		candidate	
+head-of-line-blocking	HoL ブロッキング	Head-of-line blocking	protocol	4		in-glossary	
+headless-browser	headless-browser		dev-process	0		candidate	
+headless-ui	ヘッドレス UI		framework	15		candidate	
+health-check	健康確認		infrastructure	11		candidate	
+heex	HEEx		framework	12		candidate	
+helm	helm		infrastructure	19		candidate	
+hex	Hex		framework	12		candidate	
+hid	hid		hardware	22		candidate	
+histogram	ヒストグラム		dev-process	26		candidate	observability
+hono	Hono		framework	7		candidate	
+hotwire	Hotwire		framework	5,12		candidate	
+hpack	HPACK	HPACK	protocol	4		in-glossary	
+hsm	hsm		security	22		candidate	
+html	HTML	HyperText Markup Language	rendering	2,5		in-glossary	
+html-escaping	html-escaping		security	0		candidate	
+html-template	html-template		framework	10	go-html-template	merged	
+htmx	htmx		framework	5		candidate	
+http	HTTP	Hypertext Transfer Protocol	protocol	4		in-glossary	
+http-1-1	HTTP/1.1	HTTP/1.1	protocol	4		in-glossary	
+http-101	101 Switching Protocols		protocol	16		candidate	
+http-2	HTTP/2	HTTP/2	protocol	4		in-glossary	
+http-3	HTTP/3	HTTP/3	protocol	4		in-glossary	
+http-303	http-303		protocol	0		candidate	
+http-415	http-415		protocol	0		candidate	
+http-419	http-419		protocol	11		candidate	
+http-422	http-422		protocol	0		candidate	
+http-cache	HTTP キャッシュ		protocol	4,26		candidate	
+http-caching	HTTP キャッシュ		dev-process	26	http-cache	merged	
+http-connect	CONNECT メソッド	HTTP CONNECT	protocol	4		in-glossary	
+http-cookie	Cookie		protocol	4	cookie	merged	
+http-datagram	HTTP データグラム		protocol	16		candidate	
+http-handler	Handler インタフェース		framework	10		candidate	
+http-header	HTTP ヘッダー	HTTP header	protocol	2,4,13		in-glossary	
+http-semantics	HTTP の意味論		protocol	4		candidate	
+http-status-code	HTTP ステータスコード	HTTP status code	protocol	0,4		in-glossary	
+http-upgrade	Upgrade ヘッダ		protocol	16		candidate	
+httponly-attribute	HttpOnly 属性	HttpOnly attribute	security	4,13		in-glossary	
+https	HTTPS	HTTP over TLS	protocol	4		in-glossary	
+hurl	Hurl	Hurl	dev-process	0		in-glossary	
+hybrid-search	ハイブリッド検索		ai	23		candidate	
+hydration	ハイドレーション		framework	1,5,7,9		candidate	
+hydration-mismatch	ハイドレーションの不一致		rendering	5		candidate	
+hyper	hyper		framework	9		candidate	
+hyper-v	hyper-v		infrastructure	19		candidate	
+hypermedia	ハイパーメディア		rendering	5		candidate	
+hypervisor	ハイパーバイザ		infrastructure	19		candidate	
+ice	ICE		protocol	16		candidate	
+id-token	id-token		security	14		candidate	
+idempotency	冪等性		data-api	3,6		candidate	
+idempotency-key	Idempotency-Key		data-api	6		candidate	
+identity-broker	identity-broker		security	14		candidate	
+identity-federation	ID の連携		security	14		candidate	
+identity-provider	IdP		security	14		candidate	
+idor	idor		security	13		candidate	
+image-layer	レイヤ		infrastructure	19		candidate	
+immutable-infrastructure	immutable-infrastructure		infrastructure	20		candidate	
+import-block	import-block		infrastructure	20		candidate	
+importmap	import maps		framework	12		candidate	
+improper-output-handling	出力の不適切な扱い		ai	23		candidate	
+incremental-ci	差分検査		dev-process	0,17		candidate	
+incremental-static-regeneration	ISR		rendering	5		candidate	
+index	インデックス		data-api	6		candidate	
+indexeddb	IndexedDB		data-api	5		candidate	
+indirect-prompt-injection	間接的なプロンプトインジェクション		ai	23		candidate	
+inertia	Inertia.js		framework	11		candidate	
+infrastructure-as-code	IaC		infrastructure	20		candidate	
+ingress	ingress		infrastructure	19		candidate	
+inp	INP		rendering	15		candidate	observability
+input-variable	input-variable		infrastructure	20		candidate	
+insecure-deserialization	insecure-deserialization		security	13		candidate	
+instancing	インスタンシング		rendering	25		candidate	
+integration-test	結合テスト		dev-process	17		candidate	
+internationalization	国際化		ui-ux	15		candidate	
+interrupt	割り込み		hardware	22		candidate	
+into-response	into-response		framework	9		candidate	
+ip	IP	Internet Protocol	protocol	0,4		in-glossary	
+iri	IRI	Internationalized Resource Identifier	protocol	2		in-glossary	
+island	島		framework	1		candidate	
+islands-architecture	アイランドアーキテクチャ	Islands architecture	framework	1,5		in-glossary	
+isolation-level	分離レベル		data-api	6		candidate	
+javascript	JavaScript	JavaScript	framework	7		in-glossary	
+jinja2	Jinja2		framework	8		candidate	
+jitter	ジッタ		protocol	16		candidate	
+job-matrix	job-matrix		dev-process	17		candidate	
+job-queue	ジョブキュー		data-api	11		candidate	
+journald	journald		infrastructure	18		candidate	
+json	JSON	JavaScript Object Notation	data-api	2,4		in-glossary	
+json-ld	JSON-LD	JSON-LD	semantics	1,2		in-glossary	
+json-rpc	JSON-RPC		data-api	6		candidate	
+json-schema	JSON Schema	JSON Schema	data-api	0		in-glossary	
+json-v2	encoding/json/v2		framework	10		candidate	
+json-web-token	JWT		security	14		candidate	
+jsonpath	jsonpath		data-api	0		candidate	
+jsx	JSX		framework	7		candidate	
+jwk	jwk		security	14		candidate	
+jwks	jwks		security	14		candidate	
+jws	jws		security	14		candidate	
+k8s-secret	k8s-secret		infrastructure	19		candidate	
+k8s-service	k8s-service		infrastructure	19		candidate	
+kev	kev		security	13		candidate	
+keycloak	Keycloak		security	14		candidate	
+kind	kind		infrastructure	19		candidate	
+knowledge-graph	ナレッジグラフ	Knowledge graph	semantics	2		in-glossary	
+kubernetes	kubernetes		infrastructure	19		candidate	
+kustomize	kustomize		infrastructure	19		candidate	
+lab-vs-field-data	実験室とフィールドのデータ		dev-process	26		candidate	observability
+laravel	laravel		framework	11		candidate	
+laravel-cli	laravel-cli		framework	11		candidate	
+laravel-go	laravel-go		framework	11		candidate	
+laravel-rust	laravel-rust		framework	11		candidate	
+large-language-model	LLM		ai	23		candidate	
+last-event-id	Last-Event-ID		protocol	16		candidate	
+latex	LaTeX		rendering	3		candidate	
+layout	レイアウト		rendering	5		candidate	
+lcp	LCP		rendering	15		candidate	observability
+least-privilege-token	least-privilege-token		security	17		candidate	
+leitner-system	ライトナー方式		ui-ux	3		candidate	learning
+leptos	leptos		framework	9		candidate	
+lighthouse	Lighthouse		dev-process	15		candidate	
+like-escape	like-escape		data-api	0		candidate	
+linked-data	Linked Data	Linked Data	semantics	2		in-glossary	
+linter	linter		dev-process	17		candidate	
+linux-namespace	名前空間		infrastructure	19		candidate	
+listening-socket	待ち受けソケット		protocol	18		candidate	
+little-law	リトルの法則		dev-process	26		candidate	observability
+liveness-probe	liveness-probe		infrastructure	19		candidate	
+liveview	LiveView		framework	5,12,16		candidate	
+llama-cpp	llama.cpp		ai	23		candidate	
+llm-as-judge	LLM による採点		ai	23		candidate	
+llm-eval	LLM の評価		ai	23		candidate	
+llms-txt	llms.txt		ai	24		candidate	
+load-balancing	負荷分散		infrastructure	18		candidate	
+load-function	load 関数		framework	7		candidate	
+load-testing	負荷試験		dev-process	26		candidate	
+loader-action	loader と action		framework	7		candidate	
+local-first	ローカルファースト		ai	24		candidate	architecture
+locator	locator		dev-process	17		candidate	
+lockfile	ロックファイル		dev-process	0,13,20		candidate	
+lockfile-maintenance	lockfile-maintenance		dev-process	17		candidate	
+loco	loco		framework	9		candidate	
+log-injection	log-injection		security	13		candidate	
+logical-properties	論理プロパティ		rendering	15		candidate	
+long-polling	ロングポーリング		protocol	16		candidate	
+marimo	marimo		framework	8		candidate	
+mass-assignment	一括代入		security	11,13		candidate	
+mathjax	MathJax	MathJax	rendering	3		in-glossary	
+maud	maud		framework	9		candidate	
+mcp	MCP	Model Context Protocol	ai	24		in-glossary	
+mcp-apps	MCP Apps		ai	24		candidate	
+mcp-client	MCP クライアント		ai	24		candidate	
+mcp-host	MCP ホスト		ai	24		candidate	
+mcp-prompt	プロンプト（MCP）		ai	24		candidate	
+mcp-resource	リソース（MCP）		ai	24		candidate	
+mcp-roots	ルート（MCP）		ai	24		candidate	
+mcp-sampling	サンプリング（MCP）		ai	24		candidate	
+mcp-server	MCP サーバ		ai	24		candidate	
+mcp-tool	ツール（MCP）		ai	24		candidate	
+mcp-transport	MCP のトランスポート		ai	24		candidate	
+memory-hierarchy	記憶階層		hardware	22		candidate	
+memory-latency	メモリのレイテンシ		hardware	22		candidate	
+mesh	メッシュ		rendering	25		candidate	
+message-batches	メッセージのバッチ		ai	23		candidate	
+message-queue	メッセージキュー		data-api	6		candidate	
+messages-api	Messages API		ai	23		candidate	
+metric	メトリクス		dev-process	26		candidate	observability
+microcontroller	マイコン		hardware	22		candidate	
+microtask	マイクロタスク		rendering	5		candidate	
+middleware	ミドルウェア	Middleware	framework	4,7,10,11		in-glossary	
+migration	マイグレーション		data-api	6	database-migration	merged	
+miniflare	Miniflare		infrastructure	21		candidate	
+minijinja	minijinja		framework	9,11		candidate	
+mise	mise		dev-process	0		candidate	
+mix	Mix		framework	12		candidate	
+mkcert	mkcert		security	18		candidate	
+mock-provider	mock-provider		infrastructure	20		candidate	
+model-binding	モデルの束縛		framework	10		candidate	
+model-context-protocol	MCP		ai	24	mcp	merged	
+model-form	ModelForm		framework	8		candidate	
+module	モジュール		infrastructure	20		candidate	
+monorepo	モノレポ		dev-process	0		candidate	
+moved-block	moved-block		infrastructure	20		candidate	
+mpa	マルチページアプリケーション		rendering	1	multi-page-application	merged	
+mpl-2-0	mpl-2-0		infrastructure	20		candidate	license
+mqtt	mqtt		protocol	22		candidate	
+mqtt-last-will	LWT		protocol	22		candidate	
+mqtt-retained-message	mqtt-retained-message		protocol	22		candidate	
+msrv	msrv		dev-process	9		candidate	
+multi-factor-authentication	多要素認証		security	14		candidate	
+multi-page-application	MPA		rendering	1,5		candidate	
+multi-round-trip-request	MRTR		ai	24		candidate	
+multi-stage-build	multi-stage-build		infrastructure	19		candidate	
+multiple-choice	多肢選択		ui-ux	3		candidate	learning
+mvcc	MVCC		data-api	6		candidate	
+n-plus-one	N+1 問題		data-api	8	n-plus-one-problem	merged	
+n-plus-one-problem	N+1 問題		data-api	6,8,10,11		candidate	
+n-plus-one-query	N+1 問題		data-api	10,11	n-plus-one-problem	merged	
+nested-virtualization	入れ子の仮想化		infrastructure	19		candidate	
+net-http	net-http		framework	10		candidate	
+network-namespace	ネットワーク名前空間		infrastructure	18		candidate	
+nextjs	Next.js		framework	7		candidate	
+nftables	nftables		infrastructure	18		candidate	
+nginx	nginx	nginx	infrastructure	18		in-glossary	
+nic	ネットワークインタフェースカード		hardware	22		candidate	
+nitro	Nitro		framework	7		candidate	
+node-material	ノードマテリアル		rendering	25		candidate	
+nodejs	Node.js		framework	7		candidate	
+nonce	nonce		security	14		candidate	
+numa	numa		hardware	22		candidate	
+nuxt	Nuxt		framework	7		candidate	
+nvd	nvd		security	13		candidate	
+nvme	nvme		hardware	22		candidate	
+oauth-2-1	OAuth 2.1		security	14,24		candidate	
+oauth-state	oauth-state		security	14		candidate	
+object-storage	オブジェクトストレージ		infrastructure	21		candidate	
+observability	観測性		dev-process	26		candidate	observability
+oci	oci		infrastructure	19		candidate	
+oci-image	oci-image		infrastructure	19		candidate	
+oidc-discovery	oidc-discovery		security	14		candidate	
+oidc-workload-identity	oidc-workload-identity		infrastructure	20	workload-identity-federation	merged	
+on-demand-rendering	要求時レンダリング		framework	1	server-side-rendering	merged	
+onnx-runtime-web	ONNX Runtime Web		ai	25		candidate	
+ontology	オントロジー	Ontology	semantics	2		in-glossary	
+open-policy-agent	open-policy-agent		infrastructure	20		candidate	
+open-workload-model	開いたモデル		dev-process	26		candidate	
+openapi	OpenAPI	OpenAPI Specification	data-api	0,6		in-glossary	
+openid-connect	OIDC		security	14		candidate	
+openid-federation	openid-federation		security	14		candidate	
+opentelemetry	opentelemetry		dev-process	26		candidate	observability
+opentofu	opentofu		infrastructure	20		candidate	
+optimistic-update	楽観的な更新		ui-ux	15		candidate	
+orbit-controls	OrbitControls		rendering	25		candidate	
+origin	オリジン	Origin	protocol	4,13		in-glossary	
+origin-check	origin-check		security	9		candidate	
+orm	ORM		data-api	6,7,10,11		candidate	
+otlp	otlp		dev-process	26		candidate	observability
+output-value	output-value		infrastructure	20		candidate	
+owasp-llm-top-10	OWASP LLM Top 10		ai	23		candidate	
+owasp-top-10	owasp-top-10		security	13		candidate	
+owl	OWL	Web Ontology Language	semantics	2		in-glossary	
+packagist	packagist		dev-process	11		candidate	
+page-cache	ページキャッシュ		hardware	22		candidate	os
+pagefind	Pagefind		framework	1		candidate	
+pagination	ページング		data-api	6		candidate	
+paint	ペイント		rendering	5		candidate	
+partial-hydration	部分ハイドレーション		framework	1,5		candidate	
+partial-prerendering	部分的な事前描画		rendering	5		candidate	
+passkey	パスキー		security	14		candidate	
+password-hashing	password-hashing		security	13,14		candidate	
+path-parameter	path-parameter		framework	10		candidate	
+path-traversal	path-traversal		security	13		candidate	
+pay-per-use	従量課金		infrastructure	21		candidate	
+pbr	物理ベースレンダリング		rendering	25		candidate	
+percentile-latency	パーセンタイル遅延		dev-process	26		candidate	observability
+permessage-deflate	permessage-deflate		protocol	16		candidate	
+persistent-connection	持続的接続	Persistent connection	protocol	4		in-glossary	
+perspective-camera	透視投影カメラ		rendering	25		candidate	
+pgvector	pgvector		data-api	23		candidate	
+phoenix	Phoenix		framework	12		candidate	
+phoenix-channels	Phoenix Channels		framework	12,16		candidate	
+phoenix-context	コンテキスト		framework	12		candidate	
+phoenix-liveview	Phoenix LiveView		framework	16	liveview	merged	
+phoenix-pubsub	Phoenix.PubSub		framework	12,16		candidate	
+php	php		framework	11		candidate	
+ping-pong	ping と pong（心拍）		protocol	16		candidate	
+pkce	pkce		security	14		candidate	
+playwright	playwright		dev-process	17		candidate	
+plug	Plug		framework	12		candidate	
+pnpm	pnpm		dev-process	0,7		candidate	
+pod	pod		infrastructure	19		candidate	
+pod-k8s	K8s の Pod		infrastructure	19		candidate	
+podman	podman		infrastructure	19		candidate	
+policy-as-code	policy-as-code		infrastructure	20		candidate	
+post-redirect-get	post-redirect-get		protocol	0		candidate	
+postgresql	PostgreSQL		data-api	6		candidate	
+prefers-reduced-motion	prefers-reduced-motion		ui-ux	15		candidate	
+prerender	事前レンダリング		framework	1		candidate	
+presence	在席（Presence）		protocol	16		candidate	
+problem-details	Problem Details	Problem Details for HTTP APIs	data-api	0,6		in-glossary	
+proc-macro	手続き的マクロ		framework	9	procedural-macro	merged	
+procedural-macro	手続きマクロ		framework	9,11		candidate	
+process-group	process-group		infrastructure	0		candidate	os
+profiling	プロファイル		dev-process	26		candidate	observability
+progressive-enhancement	プログレッシブエンハンスメント		rendering	5,7		candidate	
+progressive-web-app	PWA		rendering	5		candidate	
+prompt-caching	プロンプトのキャッシュ		ai	23		candidate	
+prompt-injection	プロンプトインジェクション		ai	23		candidate	
+property-based-testing	property-based-testing		dev-process	17		candidate	
+propshaft	Propshaft		framework	12		candidate	
+protected-resource-metadata	保護されたリソースのメタデータ		security	24		candidate	
+protocol-buffers	Protocol Buffers		data-api	6		candidate	
+provider	プロバイダ		infrastructure	20		candidate	
+provider-registry	provider-registry		infrastructure	20		candidate	
+proxy-cache	プロキシのキャッシュ		infrastructure	18,26		candidate	
+pss	PSS		dev-process	26		candidate	observability
+pub-sub	Pub/Sub		protocol	16		candidate	
+pue	PUE		hardware	22		candidate	
+pulumi	pulumi		infrastructure	20		candidate	
+puma	Puma		framework	12		candidate	
+pydantic	Pydantic		framework	8		candidate	
+pyodide	Pyodide		framework	8		candidate	
+pyoxigraph	pyoxigraph		semantics	2		candidate	
+pyproject-toml	pyproject.toml		dev-process	8		candidate	
+python-version-file	.python-version		dev-process	8		candidate	
+qpack	QPACK	QPACK	protocol	4		in-glossary	
+quadlet	quadlet		infrastructure	19		candidate	
+quantization	量子化		ai	23,25		candidate	
+query-builder	クエリビルダ		data-api	6		candidate	
+query-plan	実行計画		data-api	6		candidate	
+quic	QUIC	QUIC	protocol	4		in-glossary	
+r2	R2		infrastructure	21		candidate	
+rag	検索拡張生成（RAG）		ai	23		candidate	
+rails-generator	ジェネレータ		framework	12		candidate	
+rails-migration	Rails のマイグレーション		data-api	12		candidate	
+raspberry-pi	raspberry-pi		hardware	22		candidate	
+rate-limiting	レート制限		security	13,18,21		candidate	
+raycasting	レイキャスト		rendering	25		candidate	
+rbac	rbac		security	14		candidate	
+rdf	RDF	Resource Description Framework	semantics	2		in-glossary	
+rdf-triple	トリプル	RDF Triple	semantics	2		in-glossary	
+rdfs	RDF スキーマ	RDF Schema	semantics	2		in-glossary	
+react-router	React Router		framework	7		candidate	
+react-server-components	React Server Components		framework	5,7		candidate	
+reactive-notebook	反応的なノートブック		framework	8		candidate	
+reasoner	推論エンジン		semantics	2		candidate	
+recall-at-k	再現率@k		ai	23		candidate	
+reciprocal-rank-fusion	RRF		ai	23		candidate	
+recursive-cte	再帰 CTE		data-api	6		candidate	
+redis	Redis		data-api	6		candidate	
+reference-implementation	基準実装		dev-process	0		candidate	
+reflected-xss	reflected-xss		security	13		candidate	
+refresh-only	refresh-only		infrastructure	20		candidate	
+refresh-token	refresh-token		security	14		candidate	
+rego	rego		infrastructure	20		candidate	
+release-tag	release-tag		dev-process	17		candidate	
+relying-party	RP		security	14		candidate	
+remote-state	リモートの state		infrastructure	20		candidate	
+render-pipeline	レンダーパイプライン		rendering	25		candidate	
+renovate	renovate		dev-process	17		candidate	
+request-guard	request-guard		framework	9		candidate	
+request-line	リクエスト行	Request line	protocol	4		in-glossary	
+request-smuggling	HTTP request smuggling	HTTP request smuggling	security	4,13		in-glossary	
+request-timeout	request-timeout		infrastructure	10		candidate	
+resource	リソース		infrastructure	20		candidate	
+responsive-design	レスポンシブデザイン		ui-ux	15		candidate	
+rest	REST		data-api	6		candidate	
+resumability	再開可能性		rendering	5		candidate	
+reverse-proxy	リバースプロキシ		infrastructure	18		candidate	
+reverse-proxy-cache	reverse-proxy-cache		dev-process	26	proxy-cache	merged	
+rocket	rocket		framework	9		candidate	
+rollback	rollback		dev-process	17		candidate	
+rolldown	Rolldown		framework	1,7		candidate	
+rootless-container	rootless-container		infrastructure	19		candidate	
+route-model-binding	ルートモデル結合		framework	11		candidate	
+route-pattern	パターンつきのルーティング		framework	10		candidate	
+routing	ルーティング	Routing	framework	4		in-glossary	
+rp-initiated-logout	rp-initiated-logout		security	14		candidate	
+rtc-datachannel	DataChannel		protocol	16		candidate	
+ruby-bundler	Bundler（Ruby）		framework	12		candidate	
+ruby-on-rails	Ruby on Rails		framework	12		candidate	
+ruff	Ruff		dev-process	8		candidate	
+runner	runner		dev-process	17		candidate	
+rusqlite	rusqlite		data-api	9		candidate	
+same-origin-policy	同一オリジンポリシー	Same-Origin Policy	security	4,13		in-glossary	
+same-site	同一サイト	Same-site	protocol	4,13		in-glossary	
+samesite	samesite		security	13	samesite-attribute	merged	
+samesite-attribute	SameSite 属性	SameSite attribute	security	4,13		in-glossary	
+sampling	サンプリング		dev-process	26		candidate	observability
+sbom	sbom		security	13		candidate	
+scene-graph	シーングラフ		rendering	25		candidate	
+schema	スキーマ		data-api	6		candidate	
+schema-org	schema.org	schema.org	semantics	1,2		in-glossary	
+schemathesis	schemathesis		dev-process	17		candidate	
+screen-reader	スクリーンリーダー		ui-ux	15		candidate	
+sea-orm	sea-orm		data-api	9		candidate	
+secret-management	秘密情報の管理		security	13		candidate	
+secure-attribute	Secure 属性	Secure attribute	security	4,13		in-glossary	
+secure-context	セキュアコンテキスト		security	25		candidate	
+security-advisory	勧告		security	13		candidate	
+security-headers	security-headers		security	13		candidate	
+security-logging	security-logging		security	13		candidate	
+seed-data	初期データ		data-api	0		candidate	
+seeder	シーダ		framework	11		candidate	
+semantic-conventions	意味規約		dev-process	26		candidate	observability
+semantic-versioning	セマンティックバージョニング	Semantic Versioning	dev-process	0		in-glossary	
+semantic-web	セマンティックウェブ	Semantic Web	semantics	2		in-glossary	
+semver-zero	0.x の版の約束		dev-process	11		candidate	
+sensitive-value	sensitive-value		infrastructure	20		candidate	
+serde	serde		framework	9		candidate	
+servemux	servemux		framework	10		candidate	
+server-action	サーバアクション		framework	7		candidate	
+server-discover	server/discover		ai	24		candidate	
+server-driven-ui	サーバ駆動 UI		framework	5		candidate	
+server-island	サーバーアイランド		framework	1,5		candidate	
+server-islands	サーバの島		rendering	5	server-island	merged	
+server-sent-events	SSE		protocol	16		candidate	
+server-side-reactivity	server-side-reactivity		framework	9		candidate	
+server-side-rendering	サーバーサイドレンダリング	Server-side rendering	framework	1,5		in-glossary	
+serverless	サーバーレス		infrastructure	21		candidate	
+serverless-database	サーバーレスデータベース		data-api	21		candidate	
+service-container	サービスコンテナ		framework	11		candidate	
+service-worker	Service Worker		rendering	5		candidate	
+session	セッション		security	14		candidate	
+session-cookie	session-cookie		security	14		candidate	
+session-manager	セッションマネージャ		infrastructure	18		candidate	
+shacl	SHACL	Shapes Constraint Language	semantics	2		in-glossary	
+shadow-dom	Shadow DOM		rendering	5		candidate	
+signals	シグナル		framework	5		candidate	
+sigstore	sigstore		security	13		candidate	
+single-binary	単一バイナリ		dev-process	10		candidate	
+single-board-computer	シングルボードコンピュータ		hardware	22		candidate	
+single-page-application	SPA		rendering	5		candidate	
+single-source-of-truth	信頼できる唯一の情報源		dev-process	3		candidate	
+single-table-inheritance	単一テーブル継承		data-api	12		candidate	
+skeletal-animation	スケルタルアニメーション		rendering	25		candidate	
+skeleton-screen	スケルトン		ui-ux	15		candidate	
+skip-link	スキップリンク		ui-ux	15		candidate	
+skos	SKOS	Simple Knowledge Organization System	semantics	2		in-glossary	
+slot	スロット		framework	1		candidate	
+slsa	slsa		security	13		candidate	
+slug	スラッグ		data-api	2		candidate	web-content
+sm-2	SM-2		ui-ux	3		candidate	learning
+snapshot-testing	snapshot-testing		dev-process	17		candidate	
+sni	SNI	Server Name Indication	protocol	4		in-glossary	
+socket	ソケット	Socket	protocol	4		in-glossary	
+socket-io	Socket.IO		framework	16		candidate	
+software-supply-chain	software-supply-chain		security	13		candidate	
+solid-cable	Solid Cable		framework	12		candidate	
+solid-cache	Solid Cache		framework	12		candidate	
+solid-queue	Solid Queue		framework	12		candidate	
+spaced-repetition	間隔反復	Spaced repetition	ui-ux	3		in-glossary	learning
+span	スパン		dev-process	26		candidate	observability
+sparql	SPARQL	SPARQL Protocol and RDF Query Language	semantics	2		in-glossary	
+spawn-blocking	spawn-blocking		framework	9		candidate	
+sql	SQL	Structured Query Language	data-api	6		in-glossary	
+sql-driver	sql-driver		data-api	10		candidate	
+sql-injection	sql-injection		security	13		candidate	
+sqlalchemy	SQLAlchemy		data-api	8		candidate	
+sqlc	sqlc		data-api	10		candidate	
+sqlite	SQLite	SQLite	data-api	0,6,21		in-glossary	
+sqlite-vec	sqlite-vec		data-api	23		candidate	
+sqlx	sqlx		data-api	9		candidate	
+ssd	ssd		hardware	22		candidate	
+ssh-certificate	SSH の証明書		security	18		candidate	
+ssh-port-forwarding	ポートフォワード		infrastructure	18		candidate	
+ssh-proxyjump	ProxyJump		infrastructure	18		candidate	
+ssrf	ssrf		security	13		candidate	
+stale-while-revalidate	stale-while-revalidate		dev-process	26		candidate	
+starlette	Starlette		framework	8		candidate	
+state-encryption	state の暗号化		infrastructure	20		candidate	
+state-locking	state のロック		infrastructure	20		candidate	
+stateless	状態を持たない		infrastructure	21		candidate	architecture
+static-binary	静的バイナリ		dev-process	11		candidate	
+static-linking	静的リンク		dev-process	10		candidate	
+static-search-index	静的検索インデックス		data-api	1		candidate	
+static-site-generation	静的サイト生成	Static site generation	framework	1,5		in-glossary	
+static-type-checking	static-type-checking		dev-process	17		candidate	
+status-code	ステータスコード		protocol	4	http-status-code	merged	
+stdio-transport	stdio		ai	24		candidate	
+sticky-session	接続の固定		infrastructure	16,18		candidate	
+stimulus	Stimulus		framework	12		candidate	
+stop-reason	停止の理由		ai	23		candidate	
+storage-buffer	ストレージバッファ		rendering	25		candidate	
+stored-xss	stored-xss		security	13		candidate	
+streamable-http	Streamable HTTP		ai	24		candidate	
+streaming-response	ストリーミングの応答		ai	23		candidate	
+streaming-ssr	ストリーミング SSR		rendering	5		candidate	
+streamlit	Streamlit		framework	8		candidate	
+strict-table	strict-table		data-api	0		candidate	
+stride	stride		security	13		candidate	
+strong-parameters	Strong Parameters		security	12		candidate	
+struct-tag	struct-tag		framework	10		candidate	
+structured-content	構造化された出力		ai	24		candidate	
+structured-data	構造化データ		semantics	2		candidate	
+structured-logging	構造化ログ		dev-process	26		candidate	observability
+structured-outputs	構造化した出力		ai	23		candidate	
+supervision-tree	監督木		framework	12		candidate	
+supply-chain-security	supply-chain-security		security	17		candidate	
+svelte-runes	ルーン		framework	7		candidate	
+sveltekit	SvelteKit		framework	7		candidate	
+swiftshader	SwiftShader		rendering	25		candidate	
+system-call	システムコール		hardware	22		candidate	os
+systemd	systemd		infrastructure	18		candidate	
+systemd-unit	ユニット		infrastructure	18		candidate	
+tailscale	Tailscale		protocol	18		candidate	
+tailwind-css	Tailwind CSS		rendering	15		candidate	
+target-size	ターゲットの大きさ		ui-ux	15		candidate	
+taxonomy	タクソノミー	Taxonomy	semantics	2		in-glossary	
+tcp	TCP	Transmission Control Protocol	protocol	0,4		in-glossary	
+tcp-handshake	3 ウェイハンドシェイク		protocol	18		candidate	
+template-partials	テンプレートの部分（partials）		framework	8		candidate	
+tera	tera		framework	9		candidate	
+terraform	terraform		infrastructure	20		candidate	
+terraform-state	state		infrastructure	20		candidate	
+terraform-test	terraform-test		infrastructure	20		candidate	
+test-fixture	test-fixture		dev-process	17		candidate	
+test-pyramid	test-pyramid		dev-process	17		candidate	
+testing-effect	テスト効果		ui-ux	3		candidate	learning
+text-embedding	埋め込み		rendering	25	embedding	merged	
+tflint	tflint		infrastructure	20		candidate	
+thesaurus	シソーラス	Thesaurus	semantics	2		in-glossary	
+thiserror	thiserror		framework	9		candidate	
+thread-pool	スレッドプール		dev-process	26		candidate	
+threadpool-offload	スレッドプールへの逃がし		framework	8		candidate	
+threat-modeling	脅威モデリング		security	13		candidate	
+threejs	Three.js		rendering	25		candidate	
+throughput	スループット		dev-process	26		candidate	observability
+tls	TLS	Transport Layer Security	protocol	0,4		in-glossary	
+tls-1-3	TLS 1.3	TLS 1.3	protocol	4		in-glossary	
+tls-termination	TLS の終端		infrastructure	18		candidate	
+toasty	toasty		data-api	9		candidate	
+token-llm	トークン（LLM）		ai	23		candidate	
+tokenizer	トークナイザ		data-api	6		candidate	
+tokio	tokio		framework	9		candidate	
+tool-annotations	ツールの注釈		ai	24		candidate	
+tool-poisoning	ツールの説明への注入		ai	24		candidate	
+tool-use	ツールの使用		ai	23		candidate	
+toolchain-pinning	ツールの版の固定		dev-process	0		candidate	
+topcoat	topcoat		framework	9		candidate	
+totp	totp		security	14		candidate	
+tower	tower		framework	9		candidate	
+tower-layer	tower-layer		framework	9		candidate	
+tower-service	tower-service		framework	9		candidate	
+tpm	tpm		security	22		candidate	
+trace	トレース		dev-process	26		candidate	observability
+trace-context	W3C Trace Context		dev-process	26		candidate	observability
+transaction	トランザクション		data-api	6		candidate	
+transformers-js	Transformers.js		ai	25		candidate	
+trigram	トライグラム		data-api	6		candidate	
+triple-store	トリプルストア	Triple store	semantics	2		in-glossary	
+trpc	tRPC		data-api	6		candidate	
+trust-boundary	信頼の境界		security	13		candidate	
+trust-chain	trust-chain		security	14		candidate	
+trust-store	信頼ストア		security	18		candidate	
+tsl	TSL		rendering	25		candidate	
+tsv	TSV		data-api	3		candidate	
+ttft	最初のトークンまでの時間		ai	23		candidate	
+turbo-drive	Turbo Drive		framework	12		candidate	
+turbo-frames	Turbo Frames		framework	12		candidate	
+turbo-streams	Turbo Streams		framework	12		candidate	
+turbopack	Turbopack		framework	7		candidate	
+turnstile	Turnstile		security	21		candidate	
+turtle	Turtle	Terse RDF Triple Language	semantics	2		in-glossary	
+type-1-hypervisor	type-1-hypervisor		infrastructure	19		candidate	
+type-2-hypervisor	type-2-hypervisor		infrastructure	19		candidate	
+type-hint	型ヒント		framework	8		candidate	
+typescript	TypeScript	TypeScript	framework	7		in-glossary	
+typographic-scale	文字の大きさの段		ui-ux	15		candidate	
+uart	uart		hardware	22		candidate	
+udp	UDP	User Datagram Protocol	protocol	4		in-glossary	
+ufw	ufw		infrastructure	18		candidate	
+unbounded-consumption	際限のない消費		ai	23		candidate	
+unicode-normalization	Unicode 正規化		data-api	2		candidate	
+unit-test	単体テスト		dev-process	17		candidate	
+universal-rendering	ユニバーサルレンダリング		framework	7		candidate	
+uri	URI	Uniform Resource Identifier	protocol	2,4		in-glossary	
+url	URL	Uniform Resource Locator	protocol	4,14		in-glossary	
+usb	usb		hardware	22		candidate	
+usbip	usbip		protocol	22		candidate	
+use-fetch	useFetch		framework	7		candidate	
+user-namespace	user-namespace		infrastructure	19		candidate	
+utility-first-css	ユーティリティファースト		rendering	15		candidate	
+uv	uv		dev-process	0,8		candidate	
+uv-lock	uv.lock		dev-process	8		candidate	
+uvicorn	Uvicorn		framework	8		candidate	
+v8-isolate	V8 isolate		infrastructure	21		candidate	
+vector-search	ベクトル検索		ai	23		candidate	
+vectorize	Vectorize		data-api	21		candidate	
+vertex-shader	頂点シェーダ		rendering	25		candidate	
+view-transitions	View Transitions		rendering	5	view-transitions-api	merged	
+view-transitions-api	View Transitions API		rendering	1,5,15		candidate	
+virtual-dom	仮想 DOM		rendering	5		candidate	
+virtual-machine	仮想マシン		infrastructure	19		candidate	
+virtual-machine-platform	virtual-machine-platform		infrastructure	19		candidate	
+virtualbox	virtualbox		infrastructure	19		candidate	
+visual-hierarchy	視覚の階層		ui-ux	15		candidate	
+visual-regression-testing	視覚の回帰テスト		dev-process	17		candidate	
+vite	Vite		framework	1,5,7,11		candidate	
+waf	WAF		security	21		candidate	
+wai-aria	WAI-ARIA	Accessible Rich Internet Applications	ui-ux	15		in-glossary	
+warm-up	暖機		dev-process	26		candidate	
+wasi	WASI		framework	21,24		candidate	
+wasm-component-model	コンポーネントモデル		framework	24		candidate	
+wcag	WCAG	Web Content Accessibility Guidelines	ui-ux	15		in-glossary	
+wcag-2-2	WCAG 2.2		ui-ux	15		candidate	
+web-bluetooth-api	web-bluetooth-api		hardware	22		candidate	
+web-components	Web Components		rendering	5		candidate	
+web-framework	Web フレームワーク	Web framework	framework	2,7		in-glossary	
+web-serial-api	web-serial-api		hardware	22		candidate	
+web-server	ウェブサーバー	Web server	infrastructure	4,18		in-glossary	
+web-standard-api	Web 標準 API		framework	7		candidate	
+web-storage	Web Storage		data-api	5		candidate	
+webassembly	WebAssembly		framework	21		candidate	
+webauthn	webauthn		security	14		candidate	
+webgl	WebGL		rendering	25		candidate	
+webgl2	WebGL 2		rendering	25		candidate	
+webgpu	WebGPU		rendering	25		candidate	
+webgpu-renderer	WebGPURenderer		rendering	25		candidate	
+webhid-api	webhid-api		hardware	22		candidate	
+webllm	WebLLM		ai	25		candidate	
+webmcp	WebMCP		ai	24		candidate	
+webrtc	WebRTC		protocol	16		candidate	
+websocket	WebSocket		protocol	16		candidate	
+websocket-close-code	close のコード		protocol	16		candidate	
+websocket-frame	WebSocket のフレーム		protocol	16		candidate	
+websocket-handshake	WebSocket の開始ハンドシェイク		protocol	16		candidate	
+websocket-hibernation	WebSocket Hibernation		infrastructure	21		candidate	
+websocket-masking	フレームのマスク		protocol	16		candidate	
+websocket-over-http2	HTTP/2 の上の WebSocket		protocol	16		candidate	
+websocket-over-http3	HTTP/3 の上の WebSocket		protocol	16		candidate	
+websocketstream	WebSocketStream		protocol	16		candidate	
+webtransport	WebTransport		protocol	16		candidate	
+webusb-api	webusb-api		hardware	22		candidate	
+werkzeug	Werkzeug		framework	8		candidate	
+wgsl	WGSL		rendering	25		candidate	
+wiki	Wiki		data-api	2		candidate	web-content
+windows-hypervisor-platform	windows-hypervisor-platform		infrastructure	19		candidate	
+wireguard	WireGuard		protocol	18		candidate	
+work-stealing	ワークスティーリング		framework	9		candidate	
+workerd	workerd		infrastructure	21		candidate	
+workers-ai	Workers AI		ai	21		candidate	
+workers-binding	Workers の束縛		infrastructure	21		candidate	
+workers-kv	Workers KV		infrastructure	21		candidate	
+workers-static-assets	静的アセット		infrastructure	21		candidate	
+workflow	workflow		dev-process	17		candidate	
+workgroup	ワークグループ		rendering	25		candidate	
+workload-identity-federation	workload-identity-federation		security	14,20		candidate	
+workspace	ワークスペース		infrastructure	20		candidate	
+wrangler	Wrangler		infrastructure	21		candidate	
+wsgi	WSGI		framework	0,8		candidate	
+wsl-container	WSL コンテナ		infrastructure	19		candidate	
+wsl2	wsl2		infrastructure	19		candidate	
+x-forwarded-for	X-Forwarded-For		protocol	18		candidate	
+x509-certificate	X.509 証明書		security	18		candidate	
+x86-64	x86-64		hardware	22		candidate	
+xpath	xpath		data-api	0		candidate	
+xss	クロスサイトスクリプティング	Cross-Site Scripting	security	13		in-glossary	
+yaml	YAML	YAML	data-api	2,3		in-glossary	
+yjs	Yjs		data-api	16		candidate	
+zero-trust	ゼロトラスト		security	21		candidate	
+zero-trust-network-access	ゼロトラストのネットワークアクセス		security	18		candidate	
+zizmor	zizmor		dev-process	17		candidate	
+zod	Zod	Zod	framework	1,2		in-glossary	

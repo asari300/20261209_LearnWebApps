@@ -64,6 +64,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
   - 4.4 の TLS（契約に無い環境変数 `HANDMADE_TLS_CERT`・`HANDMADE_TLS_KEY`。両方あるときだけ。証明書は `log/local/certs/` に作りコミットしない）と `lab/`（`dns_query.py`・`dns_fake.py`・`proxy.py`）
 - `src/Python/proto-lab-h2h3/`（第 4 章 4.5 の観察用。Hypercorn で h1・h2・h3。独立した uv のプロジェクト。用語集 Wiki の実装ではないので `app.toml` は置かない）
 - `src/Python/anki-cards/`（原稿を検査して Anki のデッキにする `webcards`。独立した uv のプロジェクト。生成は非公開の別リポジトリのエンジンを、環境変数 `LWA_EXAM_DIR` で読み込む。**エンジンの場所と中身は、このリポジトリのファイルに書かない**）
+- `src/Python/glossary-tools/`（`sparql.py` は `terms.jsonld` に手元で SPARQL を投げる CLI で、例は `queries/`。`tests/` は候補の表の整合も見る。依存は根の `pyproject.toml` のグループ `sparql`。`app.toml` は置かない）
 
 ### 用語の内訳
 
@@ -75,6 +76,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - S024 で 4.5 の 7 語
 - S031 で `udp` の 1 語
 - S033 で第 3 章の 8 語
+- S037 で第 2 章の 7 語
 
 ### 章のフォルダ
 
@@ -94,6 +96,8 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - `glossary-review-2026-12-23.md`（用語の見直し。第 4 章で足した 35 語）
 - `web-proto-source-check-2026-12-17.md`（第 4 章の【未確認】と RFC の引用を原文で確かめた記録）
 - `web-proto-source-check-2026-12-23.md`（第 4 章の【未確認】と RFC の引用を原文で確かめた記録。4.5）
+- `glossary-candidates.tsv`（各章プランの用語の候補を統合した表。S037。語を書く前に slug を引く）
+- `glossary-category-review-2026-12-23.md`（分類 11 個に収まらない語の数と案。未決定）
 
 ## 3. ツールの分担
 
@@ -107,6 +111,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す。`uv sync --locked` は `thumbs` を入れない）。今の依存は次のとおり。
   - `spec:check` が使う `jsonschema` と `pyyaml`
   - サムネイル撮影だけが使うグループ `thumbs` の `playwright`
+  - SPARQL の道具だけが使うグループ `sparql` の `pyoxigraph`
 - ロックファイルはすべてコミットする。
 - ポータルの `astro dev`・`astro build` が使う利用状況の送信は、根の `mise.toml` の `[env]`（`ASTRO_TELEMETRY_DISABLED=1`）で止めている。mise の外で動かすときは自分で付ける。
 - タスクの名前は `<対象>:<動詞>`。今あるのは次の表のとおり。
@@ -129,6 +134,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `stdlib:test` | `src/Python/wiki-stdlib/tests/` の単体試験。`Content-Length`・タイムアウト・桁あふれ・深い入れ子・孤立サロゲート・長すぎる `q`。`python3 -I -m unittest discover -s tests` | ○ |
 | `h2h3:test` | `src/Python/proto-lab-h2h3/` の試験。Hypercorn を `127.0.0.1` で起こし h1・h2・h2c・h3 を Python の客で見る。`openssl` が無ければ飛ばす | ○ |
 | `handmade:test` | `src/Python/wiki-handmade/` の試験。`uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests`。4.1 の解析・chunked・keep-alive と各段の起動、4.2 の `handmade/`（ルータ、ミドルウェア、ETag・304、gzip、エスケープ、LIKE のエスケープ、起動）、4.3 の CORS・Cookie（`tests/test_origin.py`）、4.4 の TLS・DNS・プロキシ（`tests/test_tls_dns_proxy.py`。外へ出ない。`openssl` が無ければ TLS の試験は飛ばす）。標準ライブラリだけ | ○ |
+| `glossary:test` | `src/Python/glossary-tools/` の試験。SPARQL の問い合わせの例（小さな JSON-LD。ビルドがあれば本物も）と、`glossary-candidates.tsv` の整合 | ○ |
 
 - 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node pnpm hurl npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
 - Hurl の配布のバイナリは `libxml2.so.2` を要する。`libxml2.so.16` しか無い OS（Ubuntu 26.04 など）では動かないので、その環境ではユーザーが用意する（CI の ubuntu-24.04 は動く）。この手元では、Homebrew の Hurl を入れ、コミットしない `mise.local.toml`（`[settings] disable_tools = ["hurl"]`）で mise の Hurl を外している（2026-12-17）。
