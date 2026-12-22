@@ -9,7 +9,7 @@ terms: [origin, same-site, cors-preflight, samesite-attribute, httponly-attribut
 
 # 4.3 オリジン・Cookie・CORS（下書き）
 
-状態: 下書き（S015、2026-12-10。S018 が 2026-12-17 に Fetch・Cookie の原文を読み直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは、記法が決まってから足す。**ブラウザーでの観察は、まだ誰も行っていない**（7 章。結果の欄は【未確認】）。
+状態: 下書き（S015、2026-12-10。S018 が 2026-12-17 に Fetch・Cookie の原文を読み直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは `content/cards/04-web-protocols/` にある（第 4 章で 60 枚）。**ブラウザーでの観察は、まだ誰も行っていない**（7 章。結果の欄は【未確認】）。
 
 ## この節で学ぶこと
 

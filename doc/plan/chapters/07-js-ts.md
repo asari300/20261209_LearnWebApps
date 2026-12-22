@@ -74,7 +74,7 @@
 
 ## 6. 用語の候補
 
-slug と日本語名（34 個）。
+slug と日本語名（35 個）。
 
 `sveltekit` SvelteKit、`svelte-runes` ルーン、`load-function` load 関数、`form-action` フォームアクション、`progressive-enhancement` プログレッシブエンハンスメント、`nextjs` Next.js、`app-router` App Router、`react-server-components` React サーバコンポーネント、`server-action` サーバアクション、`cache-components` Cache Components、`turbopack` Turbopack、`nuxt` Nuxt、`nitro` Nitro、`h3` h3、`universal-rendering` ユニバーサルレンダリング、`use-fetch` useFetch、`hono` Hono、`web-standard-api` Web 標準 API、`fetch-api` Fetch API、`jsx` JSX、`react-router` React Router、`loader-action` loader と action、`middleware` ミドルウェア、`hydration` ハイドレーション、`nodejs` Node.js、`bun` Bun、`deno` Deno、`pnpm` pnpm、`content-addressable-store` 内容アドレスのストア、`vite` Vite、`rolldown` Rolldown、`typescript` TypeScript、`esm` ES モジュール、`orm` ORM（第 6 章と共有）、`drizzle-orm` Drizzle ORM。
 

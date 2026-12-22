@@ -70,7 +70,7 @@ mise run cards:build   # 検査、生成、エンジンの TSV の検査。LWA_E
 | W201 | ERROR | `topics` の slug に `content/glossary/<slug>.md` が無い |
 | W202 | ERROR | ID の形が違う、または章番号がフォルダと違う |
 | W203 | ERROR | `[[…]]` の中に `$`、`` ` ``、`**`、`[`、`]` がある |
-| W204 | WARN | 答えの幅が箱の上限（10em。半角で約 18 文字）を超える |
+| W204 | WARN | 穴埋めの空欄の答え（別表記は見ない）か、穴埋め選択の選択肢（全部）の幅が、箱の上限（10em。半角で約 18 文字）を超える |
 | W205 | ERROR | 台帳の ID が原稿に無い、または原稿の ID が台帳に無い |
 | W206 | ERROR | `dist/anki/counts.json` が原稿の枚数（章ごと・種類ごと）と違う。`check` だけが見る |
 

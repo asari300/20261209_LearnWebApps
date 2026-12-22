@@ -18,7 +18,7 @@ apps: [portal]
 
 ## 静的な一覧
 
-トップの [index.astro](../../../src/Astro/portal/src/pages/index.astro) は、`loadCatalog()` で読んだ `showcase` を [Card.astro](../../../src/Astro/portal/src/components/Card.astro) に 1 件ずつ渡す。frontmatter（`---` の間）のコードはビルドのときに動き、出力は HTML と CSS だけで、トップに `<script>` は無い。
+トップの [index.astro](../../../src/Astro/portal/src/pages/index.astro) は、`loadCatalog()` で読んだ `showcase` を [Card.astro](../../../src/Astro/portal/src/components/Card.astro) に 1 件ずつ渡す。frontmatter（`---` の間）のコードはビルドのときに動き、この節の時点では、出力は HTML と CSS だけで、トップに `<script>` は無い。1.4 で島が入り、今のトップは JavaScript を読む。
 
 状態と目標レベルは [StatusBadge.astro](../../../src/Astro/portal/src/components/StatusBadge.astro) が文字で出す。枠の線の形と画像の濃さは補助で、色や濃さだけでは区別しない。レベルは `app.toml` の `level`（狙うレベル）で、契約テストを通った結果ではない。
 
