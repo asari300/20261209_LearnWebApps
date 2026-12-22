@@ -1,0 +1,10 @@
+# etag の上位語を、上位の上位までたどる（性質パス + は 1 回以上）
+PREFIX schema: <https://schema.org/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?slug WHERE {
+  ?term schema:termCode "etag" ;
+        skos:broader+ ?broader .
+  ?broader schema:termCode ?slug .
+}
+ORDER BY ?slug

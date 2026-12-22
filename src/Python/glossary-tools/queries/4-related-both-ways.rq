@@ -1,0 +1,10 @@
+# ontology に関連する語。出力は対称の関係を 1 方向（from < to）しか持たないので、逆向き ^ もたどる
+PREFIX schema: <https://schema.org/>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?slug WHERE {
+  ?term schema:termCode "ontology" ;
+        (skos:related|^skos:related) ?other .
+  ?other schema:termCode ?slug .
+}
+ORDER BY ?slug

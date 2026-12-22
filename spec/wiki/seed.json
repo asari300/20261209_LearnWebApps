@@ -466,6 +466,25 @@
       ]
     },
     {
+      "slug": "controlled-vocabulary",
+      "ja": "統制語彙",
+      "en": "Controlled vocabulary",
+      "yomi": "とうせいごい",
+      "aliases": [],
+      "definition": "使ってよい語を明示して並べ、管理する一覧。同じものが別の言葉で呼ばれる揺れを抑え、探しやすくする。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and Management of Monolingual Controlled Vocabularies (4 Definitions)",
+          "url": "https://groups.niso.org/higherlogic/ws/public/download/12591/z39-19-2005r2010.pdf",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "cookie",
       "ja": "Cookie",
       "en": "HTTP Cookie",
@@ -1355,6 +1374,27 @@
       ]
     },
     {
+      "slug": "knowledge-graph",
+      "ja": "ナレッジグラフ",
+      "en": "Knowledge graph",
+      "yomi": "なれっじぐらふ",
+      "aliases": [
+        "知識グラフ"
+      ],
+      "definition": "現実世界の知識を蓄えて伝えるためのデータのグラフ。節点が対象を、辺が対象どうしの関係を表す。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "Hogan et al., Knowledge Graphs (arXiv:2003.02320)",
+          "url": "https://arxiv.org/abs/2003.02320",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "linked-data",
       "ja": "Linked Data",
       "en": "Linked Data",
@@ -1913,6 +1953,27 @@
       ]
     },
     {
+      "slug": "semantic-web",
+      "ja": "セマンティックウェブ",
+      "en": "Semantic Web",
+      "yomi": "せまんてぃっくうぇぶ",
+      "aliases": [
+        "セマンティック Web"
+      ],
+      "definition": "データを、アプリや組織の境界を越えて共有し再利用できるようにする、共通の枠組みと W3C の取り組み。土台に RDF を使う。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "W3C Semantic Web Activity",
+          "url": "https://www.w3.org/2001/sw/",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "server-side-rendering",
       "ja": "サーバーサイドレンダリング",
       "en": "Server-side rendering",
@@ -1932,6 +1993,25 @@
           "title": "Server-side rendering (SSR) | MDN",
           "url": "https://developer.mozilla.org/en-US/docs/Glossary/SSR",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "shacl",
+      "ja": "SHACL",
+      "en": "Shapes Constraint Language",
+      "yomi": "しゃくる",
+      "aliases": [],
+      "definition": "RDF のグラフが満たすべき形の条件を書き、データがそれに合うかを検証するための言語。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "Shapes Constraint Language (SHACL) (W3C Recommendation)",
+          "url": "https://www.w3.org/TR/shacl/",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -2101,6 +2181,25 @@
       ]
     },
     {
+      "slug": "taxonomy",
+      "ja": "タクソノミー",
+      "en": "Taxonomy",
+      "yomi": "たくそのみー",
+      "aliases": [],
+      "definition": "管理された語を、上位と下位の階層に並べた分類の体系。どの語も、ほかの語と親子の関係でつながる。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and Management of Monolingual Controlled Vocabularies (4 Definitions)",
+          "url": "https://groups.niso.org/higherlogic/ws/public/download/12591/z39-19-2005r2010.pdf",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "tcp",
       "ja": "TCP",
       "en": "Transmission Control Protocol",
@@ -2119,6 +2218,25 @@
           "title": "RFC 9293 Transmission Control Protocol (TCP)",
           "url": "https://www.rfc-editor.org/rfc/rfc9293",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "thesaurus",
+      "ja": "シソーラス",
+      "en": "Thesaurus",
+      "yomi": "しそーらす",
+      "aliases": [],
+      "definition": "管理された語を、階層や連想などの関係がはっきり分かる順に整理した語彙。関係には決まった標識を付ける。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and Management of Monolingual Controlled Vocabularies (4 Definitions)",
+          "url": "https://groups.niso.org/higherlogic/ws/public/download/12591/z39-19-2005r2010.pdf",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -2160,6 +2278,27 @@
           "title": "RFC 9846 The Transport Layer Security (TLS) Protocol Version 1.3",
           "url": "https://www.rfc-editor.org/rfc/rfc9846.html",
           "checked": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "slug": "triple-store",
+      "ja": "トリプルストア",
+      "en": "Triple store",
+      "yomi": "とりぷるすとあ",
+      "aliases": [
+        "RDF ストア"
+      ],
+      "definition": "RDF の 3 つ組を蓄え、SPARQL などで問い合わせられるようにするデータベース。",
+      "category": "semantics",
+      "chapters": [
+        2
+      ],
+      "sources": [
+        {
+          "title": "About Eclipse RDF4J (RDF4J-compatible triplestores)",
+          "url": "https://rdf4j.org/about/",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -2881,12 +3020,32 @@
     {
       "from": "json-schema",
       "type": "related",
+      "to": "shacl"
+    },
+    {
+      "from": "json-schema",
+      "type": "related",
       "to": "zod"
     },
     {
       "from": "json-schema",
       "type": "requires",
       "to": "json"
+    },
+    {
+      "from": "knowledge-graph",
+      "type": "related",
+      "to": "ontology"
+    },
+    {
+      "from": "knowledge-graph",
+      "type": "related",
+      "to": "rdf"
+    },
+    {
+      "from": "linked-data",
+      "type": "related",
+      "to": "semantic-web"
     },
     {
       "from": "linked-data",
@@ -2937,6 +3096,11 @@
       "from": "ontology",
       "type": "related",
       "to": "owl"
+    },
+    {
+      "from": "ontology",
+      "type": "related",
+      "to": "semantic-web"
     },
     {
       "from": "ontology",
@@ -3074,6 +3238,11 @@
       "to": "api"
     },
     {
+      "from": "semantic-web",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
       "from": "server-side-rendering",
       "type": "alternative",
       "to": "static-site-generation"
@@ -3082,6 +3251,16 @@
       "from": "server-side-rendering",
       "type": "requires",
       "to": "html"
+    },
+    {
+      "from": "shacl",
+      "type": "requires",
+      "to": "rdf"
+    },
+    {
+      "from": "skos",
+      "type": "related",
+      "to": "thesaurus"
     },
     {
       "from": "skos",
@@ -3097,6 +3276,11 @@
       "from": "socket",
       "type": "related",
       "to": "tcp"
+    },
+    {
+      "from": "sparql",
+      "type": "related",
+      "to": "triple-store"
     },
     {
       "from": "sparql",
@@ -3124,6 +3308,16 @@
       "to": "html"
     },
     {
+      "from": "taxonomy",
+      "type": "broader",
+      "to": "controlled-vocabulary"
+    },
+    {
+      "from": "taxonomy",
+      "type": "related",
+      "to": "thesaurus"
+    },
+    {
       "from": "tcp",
       "type": "alternative",
       "to": "udp"
@@ -3134,6 +3328,11 @@
       "to": "ip"
     },
     {
+      "from": "thesaurus",
+      "type": "broader",
+      "to": "controlled-vocabulary"
+    },
+    {
       "from": "tls",
       "type": "requires",
       "to": "tcp"
@@ -3142,6 +3341,11 @@
       "from": "tls-1-3",
       "type": "broader",
       "to": "tls"
+    },
+    {
+      "from": "triple-store",
+      "type": "requires",
+      "to": "rdf-triple"
     },
     {
       "from": "turtle",
