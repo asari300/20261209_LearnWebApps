@@ -1,0 +1,69 @@
+# 4.5 多重化とヘッダ圧縮
+# 取得日: 2026-12-23
+# 道具: curl 8.24.0（OpenSSL 4.1.1、nghttp2 1.71.0、ngtcp2 1.26.0、nghttp3 1.19.0）, Python 3.15.2（ssl は OpenSSL 3.5.9）, Hypercorn 0.18.0, h2 4.4.1, hpack 4.2.0, hyperframe 6.2.1, aioquic 1.10.0, pylsqpack 1.2.1, openssl CLI 4.1.1, WSL2 (Ubuntu 26.04.1)
+# /delay/1000 を先に、/delay/0 を後に、同時に頼む。通信は 127.0.0.1 だけ。$CERT は一時フォルダの自己署名の証明書
+
+# === 1. curl --parallel。接続の再利用と所要時間の行だけを残した
+
+$ hcurl --http1.1 --parallel -w '%{url} http/%{http_version} %{time_total}s 新しい接続=%{num_connects}\n' -o /dev/null https://localhost:8443/delay/1000 -o /dev/null https://localhost:8443/delay/0 2>&1 | grep -E 'multiplex|Multiplex|reuse|reusing|Reusing|Established|新しい接続'
+* Established connection to localhost (127.0.0.1 port 8443) from 127.0.0.1 port 46030
+* Established connection to localhost (127.0.0.1 port 8443) from 127.0.0.1 port 46040
+https://localhost:8443/delay/0 http/1.1 0.007930s 新しい接続=1
+https://localhost:8443/delay/1000 http/1.1 1.008800s 新しい接続=1
+[exit 0]
+
+$ hcurl --http2 --parallel -w '%{url} http/%{http_version} %{time_total}s 新しい接続=%{num_connects}\n' -o /dev/null https://localhost:8443/delay/1000 -o /dev/null https://localhost:8443/delay/0 2>&1 | grep -E 'multiplex|Multiplex|reuse|reusing|Reusing|Established|新しい接続'
+* Connection #0 is not open enough, cannot reuse
+* Found pending candidate for reuse and CURLOPT_PIPEWAIT is set
+* Waiting on connection to negotiate possible multiplexing.
+* Established connection to localhost (127.0.0.1 port 8443) from 127.0.0.1 port 46050
+* Multiplexed connection found
+* Reusing existing https: connection with host localhost
+https://localhost:8443/delay/0 http/2 0.009486s 新しい接続=0
+https://localhost:8443/delay/1000 http/2 1.010943s 新しい接続=1
+[exit 0]
+
+$ hcurl --http3-only --parallel -w '%{url} http/%{http_version} %{time_total}s 新しい接続=%{num_connects}\n' -o /dev/null https://localhost:8443/delay/1000 -o /dev/null https://localhost:8443/delay/0 2>&1 | grep -E 'multiplex|Multiplex|reuse|reusing|Reusing|Established|新しい接続'
+* Connection #0 is not open enough, cannot reuse
+* Found pending candidate for reuse and CURLOPT_PIPEWAIT is set
+* Waiting on connection to negotiate possible multiplexing.
+* Established connection to localhost (127.0.0.1 port 8443) from 127.0.0.1 port 46316
+* Multiplexed connection found
+* Reusing existing https: connection with host localhost
+https://localhost:8443/delay/0 http/3 0.015699s 新しい接続=0
+https://localhost:8443/delay/1000 http/3 1.018933s 新しい接続=1
+[exit 0]
+
+# === 2. frames.py（h2c）。1 本の接続のフレームを 1 枚ずつ。HEADERS の length は HPACK で圧縮したあとのバイト数
+
+$ uv run --locked python -I frames.py 8080 /delay/300 /delay/100 /
+> connection preface b'PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n'
+> Settings     stream=0 length=42  flags=-
+> Headers      stream=1 length=29  flags=END_HEADERS,END_STREAM
+> Headers      stream=3 length=13  flags=END_HEADERS,END_STREAM
+> Headers      stream=5 length=5   flags=END_HEADERS,END_STREAM
+< Settings     stream=0 length=42  flags=-
+> Settings     stream=0 length=0   flags=ACK
+< Settings     stream=0 length=0   flags=ACK
+< Headers      stream=5 length=84  flags=END_HEADERS
+< Data         stream=5 length=34  flags=-
+< Data         stream=5 length=0   flags=END_STREAM
+< Headers      stream=3 length=9   flags=END_HEADERS
+< Data         stream=3 length=43  flags=-
+< Data         stream=3 length=0   flags=END_STREAM
+< Headers      stream=1 length=6   flags=END_HEADERS
+< Data         stream=1 length=43  flags=-
+< Data         stream=1 length=0   flags=END_STREAM
+> GoAway       stream=0 length=8   flags=-
+done /: 200 http_version=2 scheme=http path=/
+done /delay/100: 200 http_version=2 scheme=http path=/delay/100
+done /delay/300: 200 http_version=2 scheme=http path=/delay/300
+[exit 0]
+
+# === 3. 同じヘッダを 3 回圧縮する（通信なし。sizes.py）
+
+$ uv run --locked python -I sizes.py
+#1  HPACK 19 B  |  QPACK(静的表だけ) 22 B + 0 B  |  QPACK(動的表) 22 B + エンコーダストリーム 0 B
+#2  HPACK 5 B  |  QPACK(静的表だけ) 22 B + 0 B  |  QPACK(動的表) 7 B + エンコーダストリーム 17 B
+#3  HPACK 5 B  |  QPACK(静的表だけ) 22 B + 0 B  |  QPACK(動的表) 7 B + エンコーダストリーム 0 B
+[exit 0]

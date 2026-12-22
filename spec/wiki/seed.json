@@ -100,6 +100,25 @@
       ]
     },
     {
+      "slug": "alt-svc",
+      "ja": "Alt-Svc",
+      "en": "HTTP Alternative Services",
+      "yomi": "おるとえすぶいしー",
+      "aliases": [],
+      "definition": "同じ資源を別のプロトコルやホスト、ポートでも受けられることを、サーバーが応答で知らせる仕組みとヘッダ。HTTP/3 の案内に使われる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 7838 HTTP Alternative Services (2, 3)",
+          "url": "https://www.rfc-editor.org/rfc/rfc7838.txt",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "api",
       "ja": "API",
       "en": "Application Programming Interface",
@@ -767,6 +786,51 @@
       ]
     },
     {
+      "slug": "head-of-line-blocking",
+      "ja": "HoL ブロッキング",
+      "en": "Head-of-line blocking",
+      "yomi": "えいちおーえるぶろっきんぐ",
+      "aliases": [
+        "ヘッドオブラインブロッキング"
+      ],
+      "definition": "先頭の処理や欠けたデータを待つあいだ、後ろにある無関係なものまで進めなくなる現象。順序を保つ 1 本の流れに、複数のやり取りを載せると起きる。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9113 HTTP/2 (1 Introduction)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+          "checked": "2026-12-23"
+        },
+        {
+          "title": "RFC 9114 HTTP/3 (1.1, 1.2)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "slug": "hpack",
+      "ja": "HPACK",
+      "en": "HPACK",
+      "yomi": "えいちぱっく",
+      "aliases": [],
+      "definition": "HTTP/2 のヘッダ圧縮の形式。仕様が決めた静的な表と、接続ごとに育つ動的な表の番号でヘッダを指し、文字列はハフマン符号で縮める。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 7541 HPACK: Header Compression for HTTP/2 (1, 2, 5)",
+          "url": "https://www.rfc-editor.org/rfc/rfc7541.txt",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "html",
       "ja": "HTML",
       "en": "HyperText Markup Language",
@@ -823,6 +887,48 @@
           "title": "RFC 9112 HTTP/1.1",
           "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "http-2",
+      "ja": "HTTP/2",
+      "en": "HTTP/2",
+      "yomi": "えいちてぃーてぃーぴーに",
+      "aliases": [
+        "h2"
+      ],
+      "definition": "1 本の TCP 接続の上で、要求と応答をバイナリのフレームに分け、複数のストリームを同時に進める HTTP の版。ヘッダは圧縮して送る。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9113 HTTP/2 (3, 4, 5)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9113.txt",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "slug": "http-3",
+      "ja": "HTTP/3",
+      "en": "HTTP/3",
+      "yomi": "えいちてぃーてぃーぴーさん",
+      "aliases": [
+        "h3"
+      ],
+      "definition": "QUIC の上で要求と応答を運ぶ HTTP の版。ストリームが互いに独立していて、1 つのパケット損失が無関係な要求まで止めることを避ける。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9114 HTTP/3 (1, 2, 3)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -1327,6 +1433,44 @@
           "title": "RFC 9457 Problem Details for HTTP APIs",
           "url": "https://www.rfc-editor.org/rfc/rfc9457",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "qpack",
+      "ja": "QPACK",
+      "en": "QPACK",
+      "yomi": "きゅーぱっく",
+      "aliases": [],
+      "definition": "HTTP/3 のヘッダ圧縮の形式。HPACK を元に、ストリームをまたぐ順序がそろわなくても、ほかのストリームが止まりにくい形にしている。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9204 QPACK: Field Compression for HTTP/3 (1, 2)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9204.txt",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "slug": "quic",
+      "ja": "QUIC",
+      "en": "QUIC",
+      "yomi": "くいっく",
+      "aliases": [],
+      "definition": "UDP の上で、TLS を組み込んだ暗号化、独立した複数のストリーム、接続の移行を提供するトランスポートのプロトコル。",
+      "category": "protocol",
+      "chapters": [
+        4
+      ],
+      "sources": [
+        {
+          "title": "RFC 9000 QUIC: A UDP-Based Multiplexed and Secure Transport (1, 2, 7)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9000.txt",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -2097,6 +2241,21 @@
       "to": "tls"
     },
     {
+      "from": "alt-svc",
+      "type": "related",
+      "to": "dns-https-record"
+    },
+    {
+      "from": "alt-svc",
+      "type": "related",
+      "to": "http-3"
+    },
+    {
+      "from": "alt-svc",
+      "type": "requires",
+      "to": "http-header"
+    },
+    {
       "from": "astro",
       "type": "broader",
       "to": "web-framework"
@@ -2282,6 +2441,36 @@
       "to": "git"
     },
     {
+      "from": "head-of-line-blocking",
+      "type": "related",
+      "to": "http-1-1"
+    },
+    {
+      "from": "head-of-line-blocking",
+      "type": "related",
+      "to": "http-2"
+    },
+    {
+      "from": "head-of-line-blocking",
+      "type": "related",
+      "to": "quic"
+    },
+    {
+      "from": "hpack",
+      "type": "alternative",
+      "to": "qpack"
+    },
+    {
+      "from": "hpack",
+      "type": "related",
+      "to": "http-2"
+    },
+    {
+      "from": "hpack",
+      "type": "requires",
+      "to": "http-header"
+    },
+    {
       "from": "http-1-1",
       "type": "broader",
       "to": "http"
@@ -2290,6 +2479,41 @@
       "from": "http-1-1",
       "type": "requires",
       "to": "tcp"
+    },
+    {
+      "from": "http-2",
+      "type": "alternative",
+      "to": "http-3"
+    },
+    {
+      "from": "http-2",
+      "type": "broader",
+      "to": "http"
+    },
+    {
+      "from": "http-2",
+      "type": "requires",
+      "to": "alpn"
+    },
+    {
+      "from": "http-2",
+      "type": "requires",
+      "to": "tcp"
+    },
+    {
+      "from": "http-3",
+      "type": "broader",
+      "to": "http"
+    },
+    {
+      "from": "http-3",
+      "type": "related",
+      "to": "qpack"
+    },
+    {
+      "from": "http-3",
+      "type": "requires",
+      "to": "quic"
     },
     {
       "from": "http-connect",
@@ -2485,6 +2709,16 @@
       "from": "problem-details",
       "type": "requires",
       "to": "json"
+    },
+    {
+      "from": "qpack",
+      "type": "requires",
+      "to": "http-header"
+    },
+    {
+      "from": "quic",
+      "type": "related",
+      "to": "tls-1-3"
     },
     {
       "from": "rdf",

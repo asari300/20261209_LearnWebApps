@@ -1,0 +1,12 @@
+[project]
+name = "proto-lab-h2h3"
+version = "0.1.0"
+description = "HTTP/1.1・HTTP/2・HTTP/3 を同じ応答で観察する Hypercorn の実験台（学習用。第 4 章 4.5）"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "hypercorn[h3]>=0.18.0",
+]
+
+[tool.uv]
+package = false
