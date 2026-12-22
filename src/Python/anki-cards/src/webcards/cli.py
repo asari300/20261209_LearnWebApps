@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from . import build as engine_side
-from .check import ROOT, check
+from .check import ROOT, check, check_counts
 
 
 def main(argv=None) -> int:
@@ -14,6 +14,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     cards, findings = check(record=args.record)
+    if args.command == "check":
+        findings += check_counts(cards, ROOT / "dist/anki/counts.json")
     errors = [f for f in findings if f[1] == "ERROR"]
     if args.command == "check" or errors:
         for code, severity, where, message in findings:

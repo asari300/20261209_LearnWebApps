@@ -1,5 +1,6 @@
-"""カードの原稿の読み込みと検査（W200〜W205）。生成エンジンが無くても動く。"""
+"""カードの原稿の読み込みと検査（W200〜W206）。生成エンジンが無くても動く。"""
 
+import json
 import re
 import unicodedata
 from pathlib import Path
@@ -62,6 +63,29 @@ def _format_errors(card: dict, kind: str):
             yield "answer は正しい選択肢の番号（1〜4）"
         if not str(card.get("explanation") or "").strip():
             yield "explanation が無い"
+
+
+def count_by_chapter(cards: list[dict]) -> dict[str, dict[str, int]]:
+    counts: dict[str, dict[str, int]] = {}
+    for c in cards:
+        counts.setdefault(c["chapter"], {"cloze": 0, "select": 0})["cloze" if c["kind"] == "cloze" else "select"] += 1
+    return counts
+
+
+def check_counts(cards: list[dict], path: Path) -> list[tuple]:
+    """W206: コミット済みの counts.json が原稿の枚数と同じか（dist/anki/ の作り直し忘れ）。
+
+    check() に入れないのは、古い counts.json があると build で作り直せなくなるため。
+    shortcut: 枚数しか見ないので、本文だけの直しは見逃す。要るときは原稿のハッシュを持たせる。
+    """
+    try:
+        built = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        built = None
+    if built == count_by_chapter(cards):
+        return []
+    return [("W206", "ERROR", "dist/anki/counts.json",
+             "原稿の枚数と違う（mise run cards:build で作り直してコミットする）")]
 
 
 def check(root: Path = ROOT, record: bool = False):

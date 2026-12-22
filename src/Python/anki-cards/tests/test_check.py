@@ -1,4 +1,4 @@
-"""W200〜W205 の試験（生成エンジンは使わない）。"""
+"""W200〜W206 の試験（生成エンジンは使わない）。"""
 
 import os
 import subprocess
@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from webcards.check import ROOT, check
+from webcards.check import ROOT, check, check_counts
 
 CLOZE = "cards:\n  - {id: W01-Z-001, topics: [tcp], text: '[[TCP]] は接続型。'}\n"
 SELECT = ("cards:\n  - {id: W01-S-001, topics: [tcp], question: '[[]]は接続型。',"
@@ -72,6 +72,15 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(run(ledger="W01-S-001\n")[1], ["W205"])
         _, codes, ledger = run(ledger="# 台帳\nW01-S-001", record=True)
         self.assertEqual((codes, ledger), ([], "# 台帳\nW01-S-001\nW01-Z-001\n"))
+
+    def test_w206_stale_counts(self):
+        cards = run()[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "counts.json"
+            self.assertEqual(check_counts(cards, path)[0][0], "W206")  # 無い
+            path.write_text('{"01-a": {"cloze": 1, "select": 1}}')
+            self.assertEqual(check_counts(cards, path), [])
+            self.assertEqual(check_counts(cards[:1], path)[0][0], "W206")  # 原稿と違う
 
     def test_build_without_engine_stops_with_one_line(self):
         r = subprocess.run([sys.executable, "-I", "-m", "webcards.cli", "build"],

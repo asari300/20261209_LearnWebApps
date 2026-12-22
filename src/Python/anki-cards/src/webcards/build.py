@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from .check import read_yaml
+from .check import count_by_chapter, read_yaml
 
 KINDS = {"cloze": "穴埋め", "mcq": "穴埋め選択"}
 DOLLAR = "\ue000"
@@ -98,9 +98,7 @@ def build(root: Path, cards: list[dict], findings: list, out: Path) -> int:
     engine.anki.build_apkg(exam, groups, out / f"{deck['deck_root']}.apkg")
     findings = findings + [(f["check"], f["severity"], f["where"], f["message"]) for f in validator.findings]
 
-    counts: dict[str, dict[str, int]] = {}
-    for c in cards:
-        counts.setdefault(c["chapter"], {"cloze": 0, "select": 0})["cloze" if c["kind"] == "cloze" else "select"] += 1
+    counts = count_by_chapter(cards)
     (out / "counts.json").write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8")
     table = ["# カード枚数", "", "| 章 | 穴埋め | 穴埋め選択 |", "| --- | ---: | ---: |"]
     table += [f"| {chapter_label(k)} | {v['cloze']} | {v['select']} |" for k, v in counts.items()]

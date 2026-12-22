@@ -59,7 +59,7 @@ dir = "src/Python/wiki-stdlib"
 run = "python3 -I -m unittest discover -s tests"
 
 [tasks."cards:check"]
-description = "Anki の原稿（content/cards/）の検査 W200〜W205。生成エンジンは要らない"
+description = "Anki の原稿（content/cards/）の検査 W200〜W206（dist/anki/counts.json の作り直し忘れも見る）。生成エンジンは要らない"
 run = "uv run --locked --project src/Python/anki-cards webcards check"
 
 [tasks."cards:test"]

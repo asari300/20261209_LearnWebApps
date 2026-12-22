@@ -71,6 +71,7 @@ uv run --project src/Python/anki-cards webcards resolve   # _verify/*.yaml と�
 | W203 | ERROR | `[[…]]` の中に `$`、`` ` ``、`**`、`[`、`]` がある（数式、強調、空欄の正規表現と衝突する） |
 | W204 | WARN | 答えの幅が箱の幅の上限（10em。半角で約 18 文字）を超える（箱が答えより短くなる） |
 | W205 | ERROR | `content/cards/_verify/ids.txt`（使った ID の台帳）の ID が原稿に無い、または原稿の ID が台帳に無い。削除したカードの ID は再利用しない |
+| W206 | ERROR | コミット済みの `dist/anki/counts.json` が、原稿の枚数（章ごと・種類ごと）と違う（作り直し忘れ）。`check` コマンドだけが見る。枚数が変わらない直しは分からない |
 
 ### 3.3 ID と guid の運用
 
@@ -180,7 +181,7 @@ cards:
 
 ## 11. 完了の定義
 
-- `uv run --project src/Python/anki-cards webcards build` が exit 0（`LWA_EXAM_DIR` がある手元で。エンジンの検査と W200〜W205 の ERROR が 0 件）。CI では `cards:check` と `cards:test` だけを回す。
+- `uv run --project src/Python/anki-cards webcards build` が exit 0（`LWA_EXAM_DIR` がある手元で。エンジンの検査と W200〜W206 の ERROR が 0 件）。CI では `cards:check` と `cards:test` だけを回す。
 - `dist/anki/` に `lwa_cloze.tsv`、`lwa_mcq.tsv`、`LearnWebApps.apkg`、`COUNTS.md`、`IMPORT.md`、`counts.json`、`reports/validate_report.md` がある。
 - .apkg の `notes` の件数が TSV の行数の合計と一致し、`notes.guid` が `genanki.guid_for("learnwebapps", ID)` と一致する（小さな assert のテストを `src/Python/anki-cards/tests/` に置く）。
 - `webcards resolve` が exit 0（未解決の不一致 0、未解答 0。裁定には理由がある）。
