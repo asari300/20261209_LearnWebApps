@@ -3,7 +3,7 @@ ja: "QPACK"
 en: "QPACK"
 yomi: きゅーぱっく
 aliases: []
-definition: "HTTP/3 のヘッダ圧縮の形式。HPACK を元に、ストリームをまたぐ順序がそろわなくても、ほかのストリームが止まりにくい形にしている。"
+definition: "HTTP/3 のヘッダー圧縮の形式。HPACK を元に、ストリームをまたぐ順序がそろわなくても、ほかのストリームが止まりにくい形にしている。"
 category: protocol
 relations:
   requires: [http-header]

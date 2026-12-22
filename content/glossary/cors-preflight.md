@@ -3,7 +3,7 @@ ja: "プリフライトリクエスト"
 en: "Preflight request"
 yomi: ぷりふらいとりくえすと
 aliases: ["プリフライト"]
-definition: "ブラウザーが本番の CORS リクエストの前に自動で送る OPTIONS リクエスト。サーバーが、そのメソッドとヘッダーを許すかを確かめる。"
+definition: "単純リクエストに当たらない CORS リクエストの前に、ブラウザーが自動で送る OPTIONS リクエスト。サーバーが、そのメソッドとヘッダーを許すかを確かめる。"
 category: protocol
 relations:
   broader: [cors]

@@ -2,7 +2,7 @@
 ja: "ルーティング"
 en: "Routing"
 yomi: るーてぃんぐ
-aliases: ["経路制御", "ルーター"]
+aliases: []
 definition: "リクエストの URL とメソッドを見て、どの処理に渡すかを振り分けること。Web フレームワークの基本の仕事で、パスの一部を引数として取り出せる。"
 category: framework
 relations:

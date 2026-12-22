@@ -3,7 +3,7 @@ ja: "リクエスト行"
 en: "Request line"
 yomi: りくえすとぎょう
 aliases: ["要求行", "リクエストライン"]
-definition: "リクエストの先頭の 1 行。メソッド、リクエスト対象、プロトコルの版を、空白で区切って並べる。"
+definition: "HTTP/1.x のリクエストの先頭の 1 行。メソッド、リクエスト対象、プロトコルの版を、空白で区切って並べる。"
 category: protocol
 relations:
   broader: [http-1-1]

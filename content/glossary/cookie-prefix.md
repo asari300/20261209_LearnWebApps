@@ -2,7 +2,7 @@
 ja: "Cookie 接頭辞"
 en: "Cookie prefix"
 yomi: くっきーせっとうじ
-aliases: ["__Host-", "__Secure-"]
+aliases: []
 definition: "Cookie の名前の先頭に付ける __Host- や __Secure- の印。ブラウザーはこの名前の Cookie を、Secure などの条件を満たすときだけ受け入れる。"
 category: security
 relations:

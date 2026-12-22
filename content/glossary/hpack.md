@@ -3,7 +3,7 @@ ja: "HPACK"
 en: "HPACK"
 yomi: えいちぱっく
 aliases: []
-definition: "HTTP/2 のヘッダ圧縮の形式。仕様が決めた静的な表と、接続ごとに育つ動的な表の番号でヘッダを指し、文字列はハフマン符号で縮める。"
+definition: "HTTP/2 のヘッダー圧縮の形式。仕様が決めた静的な表と、接続ごとに育つ動的な表の番号でヘッダーを指し、文字列はハフマン符号でも縮められる。"
 category: protocol
 relations:
   requires: [http-header]
