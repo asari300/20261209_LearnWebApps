@@ -1,6 +1,8 @@
 import { defineCollection } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, dirname, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { appSchema, chapterSchema } from './catalog/schema.ts';
 import { validateApps, validateChapters } from './catalog/validate.ts';
@@ -24,16 +26,18 @@ function checkedGlob(
   options: Parameters<typeof glob>[0],
   what: string,
   check: (entries: { id: string; data: unknown }[]) => Violation[],
-  read?: (filePath: string) => unknown,
+  read?: (filePath: string, data: object, root: URL) => unknown,
+  fresh = false, // true: 原稿が同じでも毎回読み直す（原稿の外のファイルを見る read のため）
 ): Loader {
   const files = glob(options);
   return {
     name: 'checked-glob-loader',
     load: async (ctx) => {
+      if (fresh) ctx.store.clear();
       await files.load({
         ...ctx,
         parseData: (e) => {
-          const data = (read?.(e.filePath!) ?? e.data) as typeof e.data;
+          const data = (read?.(e.filePath!, e.data, ctx.config.root) ?? e.data) as typeof e.data;
           return ctx.parseData({ ...e, data }).catch(() => data as never);
         },
       });
@@ -63,6 +67,12 @@ const chapters = defineCollection({
   schema: chapterSchema,
 });
 
+// サムネイル（scripts/shoot.py が撮ってコミットする）があれば、image() が読める app.toml からの相対パスを足す
+const withThumbnail = (filePath: string, data: object, root: URL) => {
+  const png = fileURLToPath(new URL(`src/assets/thumbs/${basename(dirname(filePath))}.png`, root));
+  return existsSync(png) ? { ...data, thumbnail: relative(dirname(filePath), png) } : data;
+};
+
 // 成果物のカード。原稿は置かず、各実装の src/<言語>/<名前>/app.toml を読む（doc/plan/README.md の 7.2）。
 // TOML は Astro の glob が拡張子 .toml のデータとして読むので、依存は足さない
 const showcase = defineCollection({
@@ -70,8 +80,10 @@ const showcase = defineCollection({
     { base: process.env.APPS_DIR ?? '../../../src', pattern: '*/*/app.toml', generateId: ({ entry }) => entry.replace(/\/app\.toml$/, '') },
     'app.toml ',
     validateApps,
+    withThumbnail,
+    true,
   ),
-  schema: appSchema,
+  schema: ({ image }) => appSchema.extend({ thumbnail: image().optional() }),
 });
 
 export const collections = { glossary, chapters, showcase };

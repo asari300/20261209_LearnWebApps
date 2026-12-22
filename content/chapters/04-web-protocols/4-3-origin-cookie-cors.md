@@ -3,6 +3,7 @@ chapter: 4
 section: 3
 name: オリジン・Cookie・CORS
 state: wip
+apps: [wiki-handmade]
 ---
 
 # 4.3 オリジン・Cookie・CORS（下書き）

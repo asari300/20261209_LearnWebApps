@@ -26,6 +26,7 @@ export const appSchema = z.object({
   start: text,
   state,
   build: z.string().optional(),
+  summary: text.optional(), // カードの短い概要
   level: z.enum(['L0', 'L1', 'L2']).default('L2'), // kind = "server" 以外では意味が無い
 });
 

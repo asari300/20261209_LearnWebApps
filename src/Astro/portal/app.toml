@@ -3,6 +3,7 @@ id = "portal"
 name = "Astro ポータル"
 language = "TypeScript"
 framework = "astro"
+summary = "章の解説・用語集・各実装を 1 か所に並べ、状態と進み具合を示す入口のサイト"
 kind = "static"               # server | client | static
 build = "pnpm install --frozen-lockfile && pnpm build"
 start = "pnpm preview --port 4321"   # 開発時の既定ポート 4321。ぶつかったら変える

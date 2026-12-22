@@ -3,6 +3,7 @@ chapter: 1
 section: 2
 name: content collections
 state: wip
+apps: [portal]
 ---
 
 # 1.2 content collections（下書き）

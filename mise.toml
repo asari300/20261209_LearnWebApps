@@ -58,6 +58,10 @@ description = "wiki-stdlib（基準実装）の単体試験: Content-Length・�
 dir = "src/Python/wiki-stdlib"
 run = "python3 -I -m unittest discover -s tests"
 
+[tasks."portal:thumbs"]
+description = "各実装のトップを headless の Chromium で撮り、ポータルのサムネイルを作り直す（初回は uv run --group thumbs playwright install chromium。CI では撮らない）"
+run = "uv run --locked --group thumbs python -I src/Astro/portal/scripts/shoot.py"
+
 [tasks."portal:check"]
 description = "ポータル（src/Astro/portal/）の検査: 依存の導入（ロック固定）、astro check、astro build、dist/ の試験"
 dir = "src/Astro/portal"

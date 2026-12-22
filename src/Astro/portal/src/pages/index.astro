@@ -1,15 +1,23 @@
 ---
 import { loadCatalog } from '../catalog/collection.ts';
+import Card from '../components/Card.astro';
+import Progress from '../components/Progress.astro';
 import Base from '../layouts/Base.astro';
 
 const { glossary, chapters, showcase } = await loadCatalog();
+const apps = showcase.toSorted((a, b) => a.data.id.localeCompare(b.data.id));
+const chaptersOf = (id: string) => [...new Set(chapters.filter((c) => c.data.apps.includes(id)).map((c) => c.data.chapter))].sort((a, b) => a - b);
 ---
 
 <Base title="LearnWebApps">
   <h1>LearnWebApps</h1>
   <p>Web アプリのフレームワークと周辺の分野を学ぶ教材の入口。</p>
+  <h2>進み具合</h2>
+  <Progress chapters={chapters} apps={apps.map((a) => a.data)} />
+  <h2>作ったもの</h2>
+  <ul class="cards">
+    {apps.map((app) => <Card app={app} chapters={chaptersOf(app.data.id)} />)}
+  </ul>
   <h2>用語集</h2>
-  <p><a href="/glossary/">用語集</a>: Web アプリの用語を、五十音・ABC・分類から引ける。関係のある語へたどれる。</p>
-  <h2>章の一覧</h2>
-  <p>用語は <span data-count="glossary">{glossary.length}</span> 語、章の原稿は <span data-count="chapters">{chapters.length}</span> 本、実装は <span data-count="showcase">{showcase.length}</span> 個。一覧は 1.3・1.5 で足す。</p>
+  <p><a href="/glossary/">用語集</a>（<span data-count="glossary">{glossary.length}</span> 語）: Web アプリの用語を、五十音・ABC・分類から引ける。関係のある語へたどれる。</p>
 </Base>

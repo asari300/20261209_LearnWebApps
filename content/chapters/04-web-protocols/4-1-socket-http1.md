@@ -3,6 +3,7 @@ chapter: 4
 section: 1
 name: ソケットから HTTP/1.1
 state: wip
+apps: [wiki-handmade]
 ---
 
 # 4.1 ソケットから HTTP/1.1（下書き）

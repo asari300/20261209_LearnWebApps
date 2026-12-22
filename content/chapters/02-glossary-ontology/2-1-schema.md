@@ -3,6 +3,7 @@ chapter: 2
 section: 1
 name: 用語のスキーマと検査
 state: wip
+apps: [portal]
 ---
 
 # 2.1 用語のスキーマと検査（下書き）

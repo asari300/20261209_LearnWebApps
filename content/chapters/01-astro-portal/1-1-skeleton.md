@@ -3,6 +3,7 @@ chapter: 1
 section: 1
 name: 骨組み
 state: wip
+apps: [portal]
 ---
 
 # 1.1 骨組み（下書き）
