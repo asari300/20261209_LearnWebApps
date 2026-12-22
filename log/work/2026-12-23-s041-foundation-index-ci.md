@@ -37,7 +37,7 @@
 
 | 条件 | コマンドなど | 結果 |
 | --- | --- | --- |
-| 検査一式 | `mise run check`（main の e303c2c を取り込んだあと） | ○ 終了コード 0 |
+| 検査一式 | `mise run check`（main の fecd606 までを取り込んだあと） | ○ 終了コード 0 |
 | ci_plan の試験 | `python3 -I .github/scripts/test_ci_plan.py` | ○ 6 件、失敗 0 |
 | `spec/wiki/` の変更で全部、`wiki-stdlib` だけでその実装の検査 | 同上 | ○ |
 | サムネイルが 640×400 | `file src/Astro/portal/src/assets/thumbs/*.png` | ○ 3 枚（撮り直しはしていない） |
