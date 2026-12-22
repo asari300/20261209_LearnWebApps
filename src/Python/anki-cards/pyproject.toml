@@ -1,0 +1,13 @@
+[project]
+name = "webcards"
+version = "0.1.0"
+description = "content/cards/ の原稿を検査し、Anki のデッキにする（第 3 章）"
+requires-python = ">=3.12"
+dependencies = ["genanki>=0.13.1", "pyyaml>=6.0.4"]
+
+[project.scripts]
+webcards = "webcards.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"

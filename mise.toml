@@ -58,6 +58,19 @@ description = "wiki-stdlib（基準実装）の単体試験: Content-Length・�
 dir = "src/Python/wiki-stdlib"
 run = "python3 -I -m unittest discover -s tests"
 
+[tasks."cards:check"]
+description = "Anki の原稿（content/cards/）の検査 W200〜W206（dist/anki/counts.json の作り直し忘れも見る）。生成エンジンは要らない"
+run = "uv run --locked --project src/Python/anki-cards webcards check"
+
+[tasks."cards:test"]
+description = "webcards の試験。生成の試験は LWA_EXAM_DIR（手元の生成エンジン）があるときだけ走る"
+dir = "src/Python/anki-cards"
+run = "uv run --locked python -I -m unittest discover -s tests"
+
+[tasks."cards:build"]
+description = "Anki のデッキと TSV を dist/anki/ に作る。LWA_EXAM_DIR が要る（CI では回さない）"
+run = "uv run --locked --project src/Python/anki-cards webcards build"
+
 [tasks."portal:thumbs"]
 description = "各実装のトップを headless の Chromium で撮り、ポータルのサムネイルを作り直す（初回は uv run --group thumbs playwright install chromium。CI では撮らない）"
 run = "uv run --locked --group thumbs python -I src/Astro/portal/scripts/shoot.py"
@@ -73,8 +86,8 @@ run = [
 ]
 
 [tasks.check]
-description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、stdlib:test、h2h3:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験"
-depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test", "stdlib:test", "h2h3:test"]
+description = "md:lint、spec:lint、spec:check、wiki:selftest、portal:check、handmade:test、stdlib:test、h2h3:test、cards:check、cards:test、基準実装と handmade の wiki:test、基準実装の wiki:seedtest、uv.lock の整合、記録フックの試験"
+depends = ["md:lint", "spec:lint", "spec:check", "wiki:selftest", "portal:check", "handmade:test", "stdlib:test", "h2h3:test", "cards:check", "cards:test"]
 run = [
   { task = "wiki:test src/Python/wiki-stdlib" },
   { task = "wiki:test src/Python/wiki-handmade" },

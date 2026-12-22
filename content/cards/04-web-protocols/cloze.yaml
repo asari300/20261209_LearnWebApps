@@ -1,0 +1,14 @@
+cards:
+  - id: W04-Z-001
+    importance: A
+    topics: [etag, conditional-request]
+    text: クライアントは、受け取った `ETag` の値を `[[If-None-Match|if-none-match]]` ヘッダーで送る。版が変わっていなければ、サーバーは GET にステータスコード [[304]] を返す。
+  - id: W04-Z-002
+    importance: A
+    topics: [httponly-attribute, cookie]
+    text: 属性 `[[HttpOnly]]` を付けた Cookie は、JavaScript の `document.cookie` から読めない。
+    note: サーバーへのリクエストには、従来どおり付いて送られる。
+  - id: W04-Z-003
+    importance: B
+    topics: [chunked-transfer-coding]
+    text: chunked 転送符号化では、長さが [[0]] のかたまりで本文の終わりを示す。

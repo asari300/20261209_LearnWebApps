@@ -1,0 +1,15 @@
+cards:
+  - id: W04-S-001
+    importance: A
+    topics: [cors-preflight]
+    question: 単純リクエストに当たらない CORS リクエストの前にブラウザーが自動で送るリクエストは、メソッドが[[]]である。
+    choices: [HEAD, OPTIONS, TRACE, GET]
+    answer: 2
+    explanation: HEAD は本文なしでヘッダーを取るメソッド、TRACE は届いた要求を返させる診断用のメソッド、GET は取得そのもので、どれもプリフライトには使わない。
+  - id: W04-S-002
+    importance: B
+    topics: [sni]
+    question: TLS のハンドシェイクで、クライアントが接続したいホスト名をサーバーに伝える拡張は[[]]である。
+    choices: [ALPN, HSTS, SNI, OCSP]
+    answer: 3
+    explanation: ALPN は使うアプリケーションプロトコルを合意する拡張、HSTS は HTTPS を強制する HTTP のヘッダー、OCSP は証明書の失効を問い合わせる仕組み。

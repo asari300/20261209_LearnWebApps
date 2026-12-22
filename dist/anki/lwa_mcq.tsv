@@ -1,0 +1,8 @@
+#separator:tab
+#html:true
+#notetype:LWA穴埋め選択
+#deck column:1
+#tags column:6
+#columns:デッキ	ID	表	裏	補足	タグ
+LearnWebApps::04 Web protocols::穴埋め選択	W04-S-001	単純リクエストに当たらない CORS リクエストの前にブラウザーが自動で送るリクエストは、メソッドが\(\boxed{\hspace{1.73em}\text{?}\hspace{1.73em}}\)である。<br>(1) HEAD<br>(2) OPTIONS<br>(3) TRACE<br>(4) GET	<b>正答 (2)</b> OPTIONS	HEAD は本文なしでヘッダーを取るメソッド、TRACE は届いた要求を返させる診断用のメソッド、GET は取得そのもので、どれもプリフライトには使わない。	章::04_Web_protocols 形式::穴埋め選択 重要度::A 論点::cors-preflight
+LearnWebApps::04 Web protocols::穴埋め選択	W04-S-002	TLS のハンドシェイクで、クライアントが接続したいホスト名をサーバーに伝える拡張は\(\boxed{\hspace{0.9em}\text{?}\hspace{0.9em}}\)である。<br>(1) ALPN<br>(2) HSTS<br>(3) SNI<br>(4) OCSP	<b>正答 (3)</b> SNI	ALPN は使うアプリケーションプロトコルを合意する拡張、HSTS は HTTPS を強制する HTTP のヘッダー、OCSP は証明書の失効を問い合わせる仕組み。	章::04_Web_protocols 形式::穴埋め選択 重要度::B 論点::sni

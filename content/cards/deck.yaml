@@ -1,0 +1,13 @@
+# デッキの設定。ここの値（コメント以外）は凍結する。
+# guid_namespace とカードの ID から guid が、deck_root・章のフォルダ名・label からデッキの ID が決まる。
+# 変えると Anki では別のカード・別のデッキになり、学習履歴が切れる。
+deck_root: LearnWebApps
+file_prefix: lwa
+notetype_prefix: LWA
+guid_namespace: learnwebapps
+model_ids:            # 最初に 1 回だけ乱数で作った
+  cloze: 1514162589
+  mcq: 1858360791
+decks:
+  cloze: { label: 穴埋め }
+  mcq: { label: 穴埋め選択 }

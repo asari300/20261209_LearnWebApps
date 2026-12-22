@@ -40,3 +40,12 @@ mise.local.lock
 
 # セッション記録は push しない（2026-12-16）
 log/sessions/
+
+# Anki の生成物（dist/anki/）。CI では作れないので TSV・枚数・報告はコミットし、.apkg（作るたびにバイナリが変わる）は無視する。
+# 上の dist/ はどの階層の dist も無視するので、根の dist/anki/ だけを戻す
+!/dist/
+/dist/*
+!/dist/anki/
+/dist/anki/*.apkg
+# 再解答パックなどの中間物
+.cache/
