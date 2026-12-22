@@ -1,0 +1,26 @@
+---
+// 実装 1 個のカード。chapters は、この実装を作る・使う章の番号
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+
+interface Props { app: CollectionEntry<'showcase'>; chapters: number[] }
+const { app: { id: dir, data: app }, chapters } = Astro.props;
+const kind = { server: 'サーバ', client: 'クライアント', static: '静的' }[app.kind];
+---
+
+<li id={`app-${app.id}`} class={`card card-${app.state}`}>
+  <article>
+    {app.thumbnail ? <Image src={app.thumbnail} alt={`${app.name} のトップ画面`} /> : <div class="noimage">画像はまだ無い</div>}
+    <h3>{app.name}</h3>
+    {app.summary && <p>{app.summary}</p>}
+    <StatusBadge state={app.state} level={app.kind === 'server' ? app.level : undefined} />
+    <dl class="meta">
+      <dt>言語</dt><dd>{app.language}（<code>{app.framework}</code>）</dd>
+      <dt>種類</dt><dd>{kind}</dd>
+      <dt>章</dt><dd>{chapters.length ? chapters.map((c) => `第 ${c} 章`).join('、') : '解説はまだ無い'}</dd>
+      <dt>場所</dt><dd><code>src/{dir}</code></dd>
+      <dt>起動</dt><dd><code>{app.start}</code></dd>
+    </dl>
+  </article>
+</li>

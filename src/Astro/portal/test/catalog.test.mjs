@@ -2,6 +2,7 @@
 // ビルドが落ちることの確認は build.test.mjs（test/fixtures/content/）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { chapterProgress, countBy } from '../src/catalog/progress.ts';
 import { appSchema } from '../src/catalog/schema.ts';
 import { checkRefs, validateApps, validateChapters } from '../src/catalog/validate.ts';
 
@@ -45,4 +46,19 @@ test('app.toml: 必須の欠け・値の誤り・id とフォルダ名の違い�
 test('参照: 章が挙げる実装の id と用語の slug が無ければ全件返す', () => {
   const chapters = [{ id: '01-a/1-1-a', data: { apps: ['x', 'no-app'], terms: ['http', 'no-term'] } }];
   assert.deepEqual(codes(checkRefs(chapters, ['x'], ['http'])), ['01-a/1-1-a.md:unknown-app', '01-a/1-1-a.md:unknown-term']);
+});
+
+test('進み具合: 章は 0〜26 の 27 個。解説の節と、その章が挙げる実装がすべて done のときだけ done', () => {
+  const ch = (chapter, section, state, apps = []) => ({ data: { chapter, section, state, apps } });
+  const got = chapterProgress(
+    [ch(1, 1, 'done', ['a']), ch(1, 2, 'done', ['a']), ch(2, 1, 'done', ['a', 'b']), ch(3, 1, 'planned'), ch(4, 1, 'planned', ['b']), ch(5, 2, 'wip')],
+    [{ id: 'a', state: 'done' }, { id: 'b', state: 'wip' }],
+  );
+  assert.equal(got.length, 27);
+  assert.deepEqual(got.slice(0, 7).map((c) => c.state), ['none', 'done', 'wip', 'planned', 'wip', 'wip', 'none']);
+  assert.deepEqual([got[1].sections, got[1].apps, got[2].apps], [2, ['a'], ['a', 'b']]);
+});
+
+test('進み具合: 値ごとの件数', () => {
+  assert.deepEqual(countBy(['done', 'wip', 'done'], ['planned', 'wip', 'done']), [['planned', 0], ['wip', 1], ['done', 2]]);
 });

@@ -3,6 +3,7 @@ chapter: 2
 section: 4
 name: 機械可読な出力
 state: wip
+apps: [portal, wiki-stdlib]
 ---
 
 # 2.4 機械可読な出力（下書き）

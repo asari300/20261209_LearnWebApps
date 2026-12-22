@@ -3,6 +3,7 @@ chapter: 4
 section: 4
 name: TLS・DNS・プロキシ
 state: wip
+apps: [wiki-handmade]
 ---
 
 # 4.4 TLS・DNS・プロキシ（下書き）

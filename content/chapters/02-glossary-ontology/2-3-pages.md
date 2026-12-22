@@ -3,6 +3,7 @@ chapter: 2
 section: 3
 name: Wiki の画面
 state: wip
+apps: [portal]
 ---
 
 # 2.3 Wiki の画面（下書き）

@@ -3,6 +3,7 @@ chapter: 4
 section: 2
 name: ミニフレームワーク
 state: wip
+apps: [wiki-handmade]
 ---
 
 # 4.2 ミニフレームワーク（下書き）

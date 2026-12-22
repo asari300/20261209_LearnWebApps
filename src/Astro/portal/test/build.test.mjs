@@ -33,7 +33,10 @@ function build(fixture, inspect, env = {}) {
 }
 
 test('通る原稿ではビルドが 0 で終わる', () => {
-  const r = build('ok');
+  const r = build('ok', (out) => {
+    // fixtures の実装にはサムネイルが無い
+    assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /<li id="app-x-app"[\s\S]*画像はまだ無い/);
+  });
   assert.equal(r.status, 0, r.log);
 });
 
