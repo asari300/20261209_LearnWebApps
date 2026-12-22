@@ -1,7 +1,7 @@
 // ビルドのあと（pnpm build）に実行する。dist/ の出力を確かめる。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { globSync, readFileSync, readdirSync } from 'node:fs';
 import jsonld from 'jsonld';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -9,6 +9,18 @@ const read = (p) => readFileSync(new URL(p, dist), 'utf8');
 
 test('index.html は lang="ja" を持つ', () => {
   assert.match(read('index.html'), /<html[^>]*\blang="ja"/);
+});
+
+test('トップの件数は、3 つのコレクションの元のファイルの数と一致する', () => {
+  const count = (pattern, dir) => globSync(pattern, { cwd: new URL(dir, import.meta.url) }).filter((f) => !f.endsWith('README.md')).length;
+  for (const [name, n] of [
+    ['glossary', count('*.md', '../../../../content/glossary/')],
+    ['chapters', count('*/*.md', '../../../../content/chapters/')],
+    ['showcase', count('*/*/app.toml', '../../../')],
+  ]) {
+    assert.ok(n > 0);
+    assert.match(read('index.html'), new RegExp(`data-count="${name}">${n}<`));
+  }
 });
 
 test('healthz は {"status":"ok"} を含む JSON', () => {

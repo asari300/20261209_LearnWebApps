@@ -106,5 +106,5 @@ export function validateGlossary(entries: Entry[]): Violation[] {
   return out.sort((x, y) => x.file.localeCompare(y.file) || x.code.localeCompare(y.code) || x.message.localeCompare(y.message));
 }
 
-export const formatViolations = (vs: Violation[]) =>
-  `用語集の原稿に違反が ${vs.length} 件ある:\n${vs.map((v) => `  ${v.file}: [${v.code}] ${v.message}`).join('\n')}`;
+export const formatViolations = (vs: Violation[], what = '用語集の原稿') =>
+  `${what}に違反が ${vs.length} 件ある:\n${vs.map((v) => `  ${v.file}: [${v.code}] ${v.message}`).join('\n')}`;
