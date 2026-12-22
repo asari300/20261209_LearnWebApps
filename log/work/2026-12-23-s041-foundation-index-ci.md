@@ -31,7 +31,7 @@
 - `.github/scripts/ci_plan.py` と `test_ci_plan.py`（新設。試験 6 件）。`mise.toml` に `ci:plan` と、`check` への試験の追加。
 - `.github/workflows/ci.yml`: `actions/checkout` を v7.0.1、`jdx/mise-action` を v5.6.2 の SHA で固定（どちらも軽量タグで、`v7`・`v5` と同じコミット。GitHub の API で 2026-12-23 に確認）。
 - `content/chapters/00-foundation/0-5-thumb-meta-ci.md`（新設）。
-- `doc/plan/chapters/00-foundation.md`（3.3 を足し、0.5 の古い行を直した）、`CLAUDE.md`、`spec/wiki/README.md` の 13.1（`summary` の行。S027 の残り。契約の版は上げない）。
+- `doc/plan/chapters/00-foundation.md`（3.3 を足し、0.5 の古い行を直した）、`CLAUDE.md`。`spec/wiki/` は変えていない。
 
 ## 完了の定義の結果
 
@@ -50,6 +50,7 @@
 
 ## 残したこと
 
+- 契約の 13.1 に `app.toml` の `summary` は足していない（S027 の残り）。次の契約のセッションで扱う。
 - 第 0 章の解説は 0.5 だけ。0.1〜0.4 は無い。
 - 第 0 章のカード（目標 30 枚）と小演習は無い。
 - 用語の候補 32 語のうち、原稿があるのは 8 語（slug の一致で数えた。分け方を変えて足した語は数えていない）。
