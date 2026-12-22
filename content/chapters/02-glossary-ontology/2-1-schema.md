@@ -46,9 +46,9 @@ Astro の `glob` ローダーは、1 語のスキーマ違反で最初の 1 件�
 
 ## reference() を使わない理由
 
-プランの骨子は `reference('glossary')` を使う案だった。Astro の文書では、参照の検証は `getEntry()` や `getEntries()` を呼ぶときで、ビルドの同期では存在を確かめない。この節は参照切れを自前の `validate` で、全件まとめて落とす。`reference()` を使うと、`schema.ts` が `astro:content` に依存して、Node の単体試験で読めなくなる。そこで関係は、slug の文字列の配列として検査している。2.3 の画面は `getEntry('glossary', slug)` で引く。
+プランの骨子は `reference('glossary')` を使う案だった。Astro の文書は、参照先の検証は `getEntry()` や `getEntries()` を使う実行時だと書く。手元の astro 7.4.14 では、ビルドの同期でも参照切れを調べて `[ERROR] [content] Invalid content reference: …` を出したが、`astro sync`・`astro build`・`astro check` はどれも終了コード 0 だった（2026-12-23 に、存在しない slug を指す一時のコレクションで確かめた）。ビルドを落とすために、この節は参照切れを自前の `validate` で、全件まとめて調べる。`reference()` を使うと、`schema.ts` が `astro:content` に依存して、Node の単体試験で読めなくなる。そこで関係は、slug の文字列の配列として検査している。2.3 の画面は `getEntry('glossary', slug)` で引く。
 
-出典: Astro の文書「Content collections」の「Defining collection references」。<https://docs.astro.build/en/guides/content-collections/>（確認日 2026-12-10）。参照切れがビルドで落ちることは、fixtures（`bad-unknown-term`）で `astro build` が 0 以外で終わることを手元で確かめた（2026-12-10）。
+出典: Astro の文書「astro:content」の `reference()`。<https://docs.astro.build/en/reference/modules/astro-content/#reference>（確認日 2026-12-23）。参照切れがビルドで落ちることは、fixtures（`bad-unknown-term`）で `astro build` が 0 以外で終わることを手元で確かめた（2026-12-10）。
 
 ## 閉路の検査
 

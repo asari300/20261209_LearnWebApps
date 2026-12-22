@@ -20,7 +20,7 @@
 ローカルの名前（ホームディレクトリ名・ログイン名・Windows のプロファイル名・`git config user.name`）、
 手元だけの追加の語（`log/local/redact-terms.txt`。1 行に 1 語。空行と `#` 始まりの行と 3 字未満の語は無視）。
 
-元は兄弟リポジトリ 20261018_GlobeMode の同名スクリプト。違いは次のとおり。
+元は構成の手本にした別のリポジトリ（GlobeMode）の同名スクリプト。違いは次のとおり。
   - git の名前を伏せ字にする
   - 追加の語のファイル（redact-terms.txt）を読む。置き場は CLAUDE_PROJECT_DIR（あれば）か、このリポジトリの log/local/
   - サブエージェントの会話も保存する
