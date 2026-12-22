@@ -39,16 +39,16 @@ const ld = JSON.stringify(jsonld).replace(/</g, '\\u003c');
 
 <Base title={`${t.ja} - 用語集`} description={t.definition}>
   <nav aria-label="パンくず"><a href="/glossary/">用語集</a> &gt; <span aria-current="page">{t.ja}</span></nav>
-  <h1 lang={langOf(t.ja)}>{t.ja}</h1>
+  <h1 lang={langOf(t.ja)} data-pagefind-body>{t.ja}</h1>
   <dl class="meta">
-    <dt>英語名</dt><dd lang="en">{t.en}</dd>
-    <dt>読み</dt><dd>{t.yomi}</dd>
-    {t.aliases.length > 0 && <><dt>別名</dt><dd>{t.aliases.map((a, i) => <>{i > 0 && '、'}<span lang={langOf(a)}>{a}</span></>)}</dd></>}
+    <dt>英語名</dt><dd lang="en" data-pagefind-body>{t.en}</dd>
+    <dt>読み</dt><dd data-pagefind-body>{t.yomi}</dd>
+    {t.aliases.length > 0 && <><dt>別名</dt><dd data-pagefind-body>{t.aliases.map((a, i) => <>{i > 0 && '、'}<span lang={langOf(a)}>{a}</span></>)}</dd></>}
     <dt>分類</dt><dd><a href={`/glossary/#category-${category.id}`}>{category.ja}</a></dd>
   </dl>
 
   <h2>定義</h2>
-  <p>{t.definition}</p>
+  <p data-pagefind-body data-pagefind-meta="definition">{t.definition}</p>
 
   {Body && <section aria-label="解説"><Body /></section>}
 
