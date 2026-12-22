@@ -28,7 +28,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | 場所 | 意味 | 編集してよいか |
 | --- | --- | --- |
 | `doc/plan/` | 方針と章ごとのプラン（S001） | ○（計画を変えるときは同じコミットで直す） |
-| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md`・`glossary-review-2026-12-23.md`（第 4 章で足した 35 語）と、第 4 章の【未確認】と RFC の引用を原文で確かめた記録 `web-proto-source-check-2026-12-17.md`・`web-proto-source-check-2026-12-23.md`（4.5）） | ○ |
+| `doc/research/` | 調べものと見直しの記録（一覧は下の「調べものの記録」） | ○ |
 | `log/work/` | 作業記録（1 セッション 1 枚） | ○ |
 | `log/sessions/` | 使わない（セッション記録は push しない。7 章）。`.gitignore` 済み | ×（**コミットしない**） |
 | `log/local/` | ローカルだけのログ（フックが書く整形版と生ログ `raw/`、`redact-terms.txt`） | ×（**コミットしない**） |
@@ -36,15 +36,63 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `.claude/hooks/` | セッション記録を保存するフックとその試験 | ○（伏せ字の規則は弱めない） |
 | `.github/workflows/` | CI | ○ |
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
-| `src/<言語>/…` | 実装。今は `src/Python/wiki-stdlib/`（契約の基準実装。`tests/test_app.py` は契約テストで見ない端の入力の単体試験）、`src/Astro/portal/`（ポータル。`kind = "static"`。content collections は `glossary`・`chapters`・`showcase`（各実装の `app.toml`）の 3 つで、章と `app.toml` の検査と集計は `src/catalog/`。トップは実装のギャラリー。章の解説は `/chapters/`（URL と原稿の相対リンクの扱いは `src/chapters/pages.ts`）、検索は `/search/`（索引は `pnpm build` の後ろで pagefind が作る）。サムネイル `src/assets/thumbs/<id>.png` はコミットし、`mise run portal:thumbs` で撮り直す）、`src/Python/wiki-handmade/`（第 4 章の学習用。4.1 の `steps/` と、4.2 のミニフレームワーク `handmade/`、4.3 の CORS・Cookie（`cors`・`cookie.py`・観察用の `/lab/…`。契約に無い環境変数 `HANDMADE_CORS_ORIGINS`・`HANDMADE_CORS_CREDENTIALS`）、4.4 の TLS（契約に無い環境変数 `HANDMADE_TLS_CERT`・`HANDMADE_TLS_KEY`。両方あるときだけ。証明書は `log/local/certs/` に作りコミットしない）と `lab/`（`dns_query.py`・`dns_fake.py`・`proxy.py`）。`app.toml` は `level = "L1"`。標準ライブラリだけ・`dependencies = []`）。各実装は `app.toml` を置く（契約の 13）。`src/Python/proto-lab-h2h3/`（第 4 章 4.5 の観察用。Hypercorn で h1・h2・h3。独立した uv のプロジェクト。用語集 Wiki の実装ではないので `app.toml` は置かない） | ○ |
+| `src/<言語>/…` | 実装（一覧は下の「実装の一覧」）。各実装は `app.toml` を置く（契約の 13） | ○ |
 | `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ、契約テスト `tests/*.hurl`、実行器 `run.py`）。`seed.json` は用語集の全語で、ポータルのビルドの出力の写し（手で直さない。原稿を直したら `mise run glossary:seed` で作り直す。ずれると `portal:check` が落ちる） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
-| `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今は 107 語（S009 で 63 語、S012 で第 4 章 4.1 の 7 語、S013 で 4.2 の 7 語、S015 で 4.3 の 7 語、S017 で 4.4 の 7 語、S024 で 4.5 の 7 語、S031 で `udp` の 1 語、S033 で第 3 章の 8 語）。画面は `/glossary/`（索引）と `/glossary/<slug>/`（詳細。S011。URL は `/glossary/` に揃えた。README 7.4） | ○ |
-| `content/chapters/` | 章の解説の下書き（`01-astro-portal/`、`02-glossary-ontology/`、`03-anki/`、`04-web-protocols/`。各 `.md` は frontmatter `chapter`・`section`・`name`・`state`（任意で `apps`・`terms`）が要る。無いとポータルのビルドが落ちる。`04-web-protocols/` の `transcripts/` は観察の出力で、先頭に道具の版と日付を付ける）。Anki の原稿は次の行の `content/cards/` | ○ |
-| `content/cards/` | Anki の原稿（`<NN-slug>/cloze.yaml`・`select.yaml`、凍結した設定 `deck.yaml`、取り込み手順 `IMPORT.md`、ID の台帳 `_verify/ids.txt`）。書き方は [content/cards/README.md](content/cards/README.md)。今は第 3 章の 20 枚と第 4 章の見本 5 枚。再解答と裁定は `_verify/<NN-slug>.yaml` | ○ |
-| `src/Python/anki-cards/` | 原稿を検査して Anki のデッキにする `webcards`（独立した uv のプロジェクト）。生成は非公開の別リポジトリのエンジンを、環境変数 `LWA_EXAM_DIR` で読み込む。**エンジンの場所と中身は、このリポジトリのファイルに書かない** | ○ |
+| `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今の語数は下の「用語の内訳」の和。画面は `/glossary/`（索引）と `/glossary/<slug>/`（詳細。S011。URL は `/glossary/` に揃えた。README 7.4） | ○ |
+| `content/chapters/` | 章の解説の下書き（フォルダは下の「章のフォルダ」）。各 `.md` は frontmatter `chapter`・`section`・`name`・`state`（任意で `apps`・`terms`）が要る。無いとポータルのビルドが落ちる。Anki の原稿は次の行の `content/cards/` | ○ |
+| `content/cards/` | Anki の原稿（`<NN-slug>/cloze.yaml`・`select.yaml`、凍結した設定 `deck.yaml`、取り込み手順 `IMPORT.md`、ID の台帳 `_verify/ids.txt`）。書き方は [content/cards/README.md](content/cards/README.md)。枚数は下の「カードの内訳」。再解答と裁定は `_verify/<NN-slug>.yaml` | ○ |
 | `dist/anki/` | `mise run cards:build` の出力（TSV、枚数、報告はコミットする。`.apkg` はしない）。CI では作れないので、原稿を直したら作り直してコミットする | 手で直さない |
 
 全体の配置の案は [doc/plan/README.md](doc/plan/README.md) の 2.3。できたものは、この表に足す。
+
+実装・タスク・章・用語の内訳を足すときは、該当の一覧の**末尾に 1 行足す**。既存の行は、その項目が変わったときだけ直す。
+
+### 実装の一覧
+
+- `src/Python/wiki-stdlib/`（契約の基準実装。`tests/test_app.py` は契約テストで見ない端の入力の単体試験）
+- `src/Astro/portal/`（ポータル。`kind = "static"`）
+  - content collections は `glossary`・`chapters`・`showcase`（各実装の `app.toml`）の 3 つで、章と `app.toml` の検査と集計は `src/catalog/`
+  - トップは実装のギャラリー
+  - 章の解説は `/chapters/`（URL と原稿の相対リンクの扱いは `src/chapters/pages.ts`）
+  - 検索は `/search/`（索引は `pnpm build` の後ろで pagefind が作る）
+  - サムネイル `src/assets/thumbs/<id>.png` はコミットし、`mise run portal:thumbs` で撮り直す
+- `src/Python/wiki-handmade/`（第 4 章の学習用。`app.toml` は `level = "L1"`。標準ライブラリだけ・`dependencies = []`）
+  - 4.1 の `steps/`
+  - 4.2 のミニフレームワーク `handmade/`
+  - 4.3 の CORS・Cookie（`cors`・`cookie.py`・観察用の `/lab/…`。契約に無い環境変数 `HANDMADE_CORS_ORIGINS`・`HANDMADE_CORS_CREDENTIALS`）
+  - 4.4 の TLS（契約に無い環境変数 `HANDMADE_TLS_CERT`・`HANDMADE_TLS_KEY`。両方あるときだけ。証明書は `log/local/certs/` に作りコミットしない）と `lab/`（`dns_query.py`・`dns_fake.py`・`proxy.py`）
+- `src/Python/proto-lab-h2h3/`（第 4 章 4.5 の観察用。Hypercorn で h1・h2・h3。独立した uv のプロジェクト。用語集 Wiki の実装ではないので `app.toml` は置かない）
+- `src/Python/anki-cards/`（原稿を検査して Anki のデッキにする `webcards`。独立した uv のプロジェクト。生成は非公開の別リポジトリのエンジンを、環境変数 `LWA_EXAM_DIR` で読み込む。**エンジンの場所と中身は、このリポジトリのファイルに書かない**）
+
+### 用語の内訳
+
+- S009 で 63 語
+- S012 で第 4 章 4.1 の 7 語
+- S013 で 4.2 の 7 語
+- S015 で 4.3 の 7 語
+- S017 で 4.4 の 7 語
+- S024 で 4.5 の 7 語
+- S031 で `udp` の 1 語
+- S033 で第 3 章の 8 語
+
+### 章のフォルダ
+
+- `01-astro-portal/`
+- `02-glossary-ontology/`
+- `03-anki/`
+- `04-web-protocols/`（`transcripts/` は観察の出力で、先頭に道具の版と日付を付ける）
+
+### カードの内訳
+
+- 第 3 章の 20 枚
+- 第 4 章の見本 5 枚
+
+### 調べものの記録
+
+- `glossary-review-2026-12-10.md`（用語の見直し）
+- `glossary-review-2026-12-23.md`（用語の見直し。第 4 章で足した 35 語）
+- `web-proto-source-check-2026-12-17.md`（第 4 章の【未確認】と RFC の引用を原文で確かめた記録）
+- `web-proto-source-check-2026-12-23.md`（第 4 章の【未確認】と RFC の引用を原文で確かめた記録。4.5）
 
 ## 3. ツールの分担
 
@@ -55,10 +103,32 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | pnpm | ポータル（`src/Astro/portal/`）の npm の依存（pnpm 本体の版は mise） | `src/Astro/portal/pnpm-lock.yaml` |
 
 - ツールは `mise.toml` に足し、`mise lock` で `mise.lock` を更新する。`.mise/locks/` も `mise.lock` が参照するのでコミットする。
-- Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す。今は `spec:check` が使う `jsonschema` と `pyyaml`、サムネイル撮影だけが使うグループ `thumbs` の `playwright`。`uv sync --locked` は `thumbs` を入れない）。
+- Python は mise に入れない。根の `pyproject.toml` は道具用の非パッケージ（依存は使うセッションで足す。`uv sync --locked` は `thumbs` を入れない）。今の依存は次のとおり。
+  - `spec:check` が使う `jsonschema` と `pyyaml`
+  - サムネイル撮影だけが使うグループ `thumbs` の `playwright`
 - ロックファイルはすべてコミットする。
 - ポータルの `astro dev`・`astro build` が使う利用状況の送信は、根の `mise.toml` の `[env]`（`ASTRO_TELEMETRY_DISABLED=1`）で止めている。mise の外で動かすときは自分で付ける。
-- タスクの名前は `<対象>:<動詞>`。今あるのは `check`（`cards:check`、`cards:test`、`md:lint`、`spec:lint`、`spec:check`、`wiki:selftest`、`portal:check`、基準実装と `wiki-handmade` の `wiki:test`、基準実装の `wiki:seedtest`、`handmade:test`、`stdlib:test`、`h2h3:test`、`uv sync --locked`、記録フックの試験）、`md:lint`、`spec:lint`（`spec/wiki/openapi.yaml` の lint）、`spec:check`（`spec/wiki/` の試験データと SQL の整合）、`wiki:test <dir>`（実装の契約テスト。`<dir>` の `app.toml` を読み、起動して L0 → L2 の Hurl を当てる）、`wiki:selftest`（契約テストの期待値を Python のモデルと照合する）、`portal:check`（ポータルの `pnpm install --frozen-lockfile`・`astro check`・`astro build`・`dist/` の試験。`spec/wiki/seed.json` が今の原稿からの出力と一致すること、用語集の全語の画面・内部リンクの切れ 0 件、章の frontmatter と `app.toml` の検査、章の全節の画面と検索の索引の件数も見る）、`wiki:seedtest <dir>`（実装を `seed.json` で起動して `total` を確かめる。`check` は基準実装に対して行う）、`glossary:seed`（原稿から `spec/wiki/seed.json` を作り直す）、`cards:check`（カードの原稿の検査 W200〜W206。`dist/anki/counts.json` が原稿の枚数と違えば落ちる。生成エンジンは要らない）、`cards:test`（`webcards` の試験。生成の試験は `LWA_EXAM_DIR` があるときだけ）、`cards:build`（`dist/anki/` を作る。`LWA_EXAM_DIR` が要る。`check` には入れない）、`portal:thumbs`（各実装のトップを headless の Chromium で撮る。`check` と CI には入れない。初回は `uv run --group thumbs playwright install chromium`）、`stdlib:test`（`src/Python/wiki-stdlib/tests/` の単体試験。`Content-Length`・タイムアウト・桁あふれ・深い入れ子・孤立サロゲート・長すぎる `q`。`python3 -I -m unittest discover -s tests`）、`h2h3:test`（`src/Python/proto-lab-h2h3/` の試験。Hypercorn を `127.0.0.1` で起こし h1・h2・h2c・h3 を Python の客で見る。`openssl` が無ければ飛ばす）、`handmade:test`（`src/Python/wiki-handmade/` の試験。`uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests`。4.1 の解析・chunked・keep-alive と各段の起動、4.2 の `handmade/`（ルータ、ミドルウェア、ETag・304、gzip、エスケープ、LIKE のエスケープ、起動）、4.3 の CORS・Cookie（`tests/test_origin.py`）、4.4 の TLS・DNS・プロキシ（`tests/test_tls_dns_proxy.py`。外へ出ない。`openssl` が無ければ TLS の試験は飛ばす）。標準ライブラリだけ）。
+- タスクの名前は `<対象>:<動詞>`。今あるのは次の表のとおり。
+
+| タスク | すること | `check` に入るか |
+| --- | --- | --- |
+| `check` | この表で「○」のタスクと、`uv sync --locked`、記録フックの試験 | — |
+| `md:lint` | Markdown の lint（markdownlint-cli2） | ○ |
+| `spec:lint` | `spec/wiki/openapi.yaml` の lint | ○ |
+| `spec:check` | `spec/wiki/` の試験データと SQL の整合 | ○ |
+| `wiki:test <dir>` | 実装の契約テスト。`<dir>` の `app.toml` を読み、起動して L0 から狙うレベル（`app.toml` の `level`）までの Hurl を当てる | ○（基準実装と `wiki-handmade`） |
+| `wiki:selftest` | 契約テストの期待値を Python のモデルと照合する | ○ |
+| `portal:check` | ポータルの `pnpm install --frozen-lockfile`・`astro check`・`astro build`・`dist/` の試験。`spec/wiki/seed.json` が今の原稿からの出力と一致すること、用語集の全語の画面・内部リンクの切れ 0 件、章の frontmatter と `app.toml` の検査、章の全節の画面と検索の索引の件数も見る | ○ |
+| `wiki:seedtest <dir>` | 実装を `seed.json` で起動して `total` を確かめる | ○（基準実装に対して行う） |
+| `glossary:seed` | 原稿から `spec/wiki/seed.json` を作り直す | × |
+| `cards:check` | カードの原稿の検査 W200〜W206。`dist/anki/counts.json` が原稿の枚数と違えば落ちる。生成エンジンは要らない | ○ |
+| `cards:test` | `webcards` の試験。生成の試験は `LWA_EXAM_DIR` があるときだけ | ○ |
+| `cards:build` | `dist/anki/` を作る。`LWA_EXAM_DIR` が要る。`check` には入れない | × |
+| `portal:thumbs` | 各実装のトップを headless の Chromium で撮る。`check` と CI には入れない。初回は `uv run --group thumbs playwright install chromium` | × |
+| `stdlib:test` | `src/Python/wiki-stdlib/tests/` の単体試験。`Content-Length`・タイムアウト・桁あふれ・深い入れ子・孤立サロゲート・長すぎる `q`。`python3 -I -m unittest discover -s tests` | ○ |
+| `h2h3:test` | `src/Python/proto-lab-h2h3/` の試験。Hypercorn を `127.0.0.1` で起こし h1・h2・h2c・h3 を Python の客で見る。`openssl` が無ければ飛ばす | ○ |
+| `handmade:test` | `src/Python/wiki-handmade/` の試験。`uv run --locked python -I -W error::ResourceWarning -m unittest discover -s tests`。4.1 の解析・chunked・keep-alive と各段の起動、4.2 の `handmade/`（ルータ、ミドルウェア、ETag・304、gzip、エスケープ、LIKE のエスケープ、起動）、4.3 の CORS・Cookie（`tests/test_origin.py`）、4.4 の TLS・DNS・プロキシ（`tests/test_tls_dns_proxy.py`。外へ出ない。`openssl` が無ければ TLS の試験は飛ばす）。標準ライブラリだけ | ○ |
+
 - 手元の mise のグローバル設定に別のツールがあると、`mise install --locked` が「lockfile に無い」と失敗することがある。そのときは `mise install --locked uv node pnpm hurl npm:markdownlint-cli2 npm:@redocly/cli` のように名前を指す。
 - Hurl の配布のバイナリは `libxml2.so.2` を要する。`libxml2.so.16` しか無い OS（Ubuntu 26.04 など）では動かないので、その環境ではユーザーが用意する（CI の ubuntu-24.04 は動く）。この手元では、Homebrew の Hurl を入れ、コミットしない `mise.local.toml`（`[settings] disable_tools = ["hurl"]`）で mise の Hurl を外している（2026-12-17）。
 
