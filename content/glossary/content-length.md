@@ -3,7 +3,7 @@ ja: "Content-Length"
 en: "Content-Length"
 yomi: こんてんとれんぐす
 aliases: []
-definition: "メッセージ本体の大きさを、バイト数の 10 進数で受信者に知らせるヘッダー。接続の上で、メッセージの切れ目を決める根拠になる。"
+definition: "メッセージ本体の大きさを、バイト数の 10 進数で受信者に知らせるヘッダー。HTTP/1.1 では、接続の上でメッセージの切れ目を決める根拠になる。"
 category: protocol
 relations:
   broader: [http-header]

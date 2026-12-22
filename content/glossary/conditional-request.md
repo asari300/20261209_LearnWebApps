@@ -3,7 +3,7 @@ ja: "条件付きリクエスト"
 en: "Conditional request"
 yomi: じょうけんつきりくえすと
 aliases: ["条件付き要求", "条件付き GET"]
-definition: "手元の版との比較（検証子の一致など）を条件にして、結果が変わる要求。変わっていなければ、本文を送り直さず 304 で済ませられる。"
+definition: "手元の版との比較（検証子の一致など）を前提条件に付け、その成否で結果が変わるリクエスト。GET では、版が変わっていなければ本文を送らず 304 で済ませられる。"
 category: protocol
 relations:
   requires: [http]

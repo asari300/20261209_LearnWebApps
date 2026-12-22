@@ -2,8 +2,8 @@
 ja: "同一サイト"
 en: "Same-site"
 yomi: どういつさいと
-aliases: ["サイト"]
-definition: "2 つの URL の、スキームと登録可能なドメイン（公開接尾辞の 1 つ下まで）が同じであること。ポートは見ない。"
+aliases: []
+definition: "2 つの URL の、スキームと登録可能なドメイン（公開接尾辞の 1 つ下まで）が同じであること。登録可能なドメインが無ければホストで比べ、ポートは見ない。"
 category: protocol
 relations:
   requires: [origin]

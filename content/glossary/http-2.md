@@ -3,7 +3,7 @@ ja: "HTTP/2"
 en: "HTTP/2"
 yomi: えいちてぃーてぃーぴーに
 aliases: ["h2"]
-definition: "1 本の TCP 接続の上で、要求と応答をバイナリのフレームに分け、複数のストリームを同時に進める HTTP の版。ヘッダは圧縮して送る。"
+definition: "1 本の TCP 接続の上で、要求と応答をバイナリのフレームに分け、複数のストリームを同時に進める HTTP の版。ヘッダーは圧縮して送る。"
 category: protocol
 relations:
   broader: [http]

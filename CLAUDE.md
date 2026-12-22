@@ -28,7 +28,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | 場所 | 意味 | 編集してよいか |
 | --- | --- | --- |
 | `doc/plan/` | 方針と章ごとのプラン（S001） | ○（計画を変えるときは同じコミットで直す） |
-| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md` と、第 4 章の【未確認】を原文で確かめた記録 `web-proto-source-check-2026-12-17.md`） | ○ |
+| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md`・`glossary-review-2026-12-23.md`（第 4 章で足した 35 語）と、第 4 章の【未確認】を原文で確かめた記録 `web-proto-source-check-2026-12-17.md`） | ○ |
 | `log/work/` | 作業記録（1 セッション 1 枚） | ○ |
 | `log/sessions/` | 使わない（セッション記録は push しない。7 章）。`.gitignore` 済み | ×（**コミットしない**） |
 | `log/local/` | ローカルだけのログ（フックが書く整形版と生ログ `raw/`、`redact-terms.txt`） | ×（**コミットしない**） |

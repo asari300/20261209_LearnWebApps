@@ -2,8 +2,8 @@
 ja: "HTTPS レコード"
 en: "HTTPS Resource Record"
 yomi: えいちてぃーてぃーぴーえすれこーど
-aliases: []
-definition: "接続先の情報（対応するプロトコル、代替の宛先、アドレスのヒント）を、接続の前に DNS で知らせるレコード型。型番号は 65。"
+aliases: ["HTTPS RR"]
+definition: "HTTP の接続先の情報（対応するプロトコル、代替の宛先、アドレスのヒント）を、接続の前に DNS で知らせるレコード型。型番号は 65。"
 category: protocol
 relations:
   requires: [dns]

@@ -3,7 +3,7 @@ ja: "Secure 属性"
 en: "Secure attribute"
 yomi: せきゅあぞくせい
 aliases: ["Secure"]
-definition: "Cookie の属性。付いた Cookie は、暗号化された接続（HTTPS）のリクエストにだけ付けて送られる。"
+definition: "Cookie の属性。付いた Cookie は、安全とみなされる接続（通常は HTTPS）のリクエストにだけ付けて送られる。"
 category: security
 relations:
   broader: [cookie]

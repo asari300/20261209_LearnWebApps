@@ -86,7 +86,7 @@
       "en": "Application-Layer Protocol Negotiation",
       "yomi": "えーえるぴーえぬ",
       "aliases": [],
-      "definition": "TLS のハンドシェイク中に、同じポートで動く複数のアプリケーションプロトコル（h2 や http/1.1 など）から、使うものを客とサーバーが合意する拡張。",
+      "definition": "TLS のハンドシェイク中に、同じポートで動く複数のアプリケーションプロトコル（h2 や http/1.1 など）から、使うものをクライアントとサーバーが合意する拡張。",
       "category": "protocol",
       "chapters": [
         4
@@ -105,12 +105,17 @@
       "en": "HTTP Alternative Services",
       "yomi": "おるとえすぶいしー",
       "aliases": [],
-      "definition": "同じ資源を別のプロトコルやホスト、ポートでも受けられることを、サーバーが応答で知らせる仕組みとヘッダ。HTTP/3 の案内に使われる。",
+      "definition": "同じ資源を別のプロトコルやホスト、ポートでも受けられることを、サーバーが応答で知らせる仕組みとヘッダー。HTTP/3 の案内に使われる。",
       "category": "protocol",
       "chapters": [
         4
       ],
       "sources": [
+        {
+          "title": "RFC 9114 HTTP/3 (3.1.1 HTTP Alternative Services)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9114.txt",
+          "checked": "2026-12-23"
+        },
         {
           "title": "RFC 7838 HTTP Alternative Services (2, 3)",
           "url": "https://www.rfc-editor.org/rfc/rfc7838.txt",
@@ -237,7 +242,7 @@
         "条件付き要求",
         "条件付き GET"
       ],
-      "definition": "手元の版との比較（検証子の一致など）を条件にして、結果が変わる要求。変わっていなければ、本文を送り直さず 304 で済ませられる。",
+      "definition": "手元の版との比較（検証子の一致など）を前提条件に付け、その成否で結果が変わるリクエスト。GET では、版が変わっていなければ本文を送らず 304 で済ませられる。",
       "category": "protocol",
       "chapters": [
         4
@@ -309,7 +314,7 @@
       "en": "Content-Length",
       "yomi": "こんてんとれんぐす",
       "aliases": [],
-      "definition": "メッセージ本体の大きさを、バイト数の 10 進数で受信者に知らせるヘッダー。接続の上で、メッセージの切れ目を決める根拠になる。",
+      "definition": "メッセージ本体の大きさを、バイト数の 10 進数で受信者に知らせるヘッダー。HTTP/1.1 では、接続の上でメッセージの切れ目を決める根拠になる。",
       "category": "protocol",
       "chapters": [
         4
@@ -335,7 +340,7 @@
       "aliases": [
         "コンテントネゴシエーション"
       ],
-      "definition": "同じ URI のリソースを、言語・形式・圧縮などの違う表現で提供し、クライアントの希望に合うものを選んで返す仕組み。希望は Accept 系のヘッダーで伝える。",
+      "definition": "同じ URI のリソースを、言語・形式・圧縮などの違う表現で提供し、クライアントの希望に合うものを選んで返す仕組み。希望は主に Accept 系のヘッダーで伝える。",
       "category": "protocol",
       "chapters": [
         4
@@ -425,10 +430,7 @@
       "ja": "Cookie 接頭辞",
       "en": "Cookie prefix",
       "yomi": "くっきーせっとうじ",
-      "aliases": [
-        "__Host-",
-        "__Secure-"
-      ],
+      "aliases": [],
       "definition": "Cookie の名前の先頭に付ける __Host- や __Secure- の印。ブラウザーはこの名前の Cookie を、Secure などの条件を満たすときだけ受け入れる。",
       "category": "security",
       "chapters": [
@@ -478,7 +480,7 @@
       "aliases": [
         "プリフライト"
       ],
-      "definition": "ブラウザーが本番の CORS リクエストの前に自動で送る OPTIONS リクエスト。サーバーが、そのメソッドとヘッダーを許すかを確かめる。",
+      "definition": "単純リクエストに当たらない CORS リクエストの前に、ブラウザーが自動で送る OPTIONS リクエスト。サーバーが、そのメソッドとヘッダーを許すかを確かめる。",
       "category": "protocol",
       "chapters": [
         4,
@@ -611,8 +613,10 @@
       "ja": "HTTPS レコード",
       "en": "HTTPS Resource Record",
       "yomi": "えいちてぃーてぃーぴーえすれこーど",
-      "aliases": [],
-      "definition": "接続先の情報（対応するプロトコル、代替の宛先、アドレスのヒント）を、接続の前に DNS で知らせるレコード型。型番号は 65。",
+      "aliases": [
+        "HTTPS RR"
+      ],
+      "definition": "HTTP の接続先の情報（対応するプロトコル、代替の宛先、アドレスのヒント）を、接続の前に DNS で知らせるレコード型。型番号は 65。",
       "category": "protocol",
       "chapters": [
         4
@@ -699,14 +703,20 @@
       "en": "Forward Proxy",
       "yomi": "ふぉわーどぷろきし",
       "aliases": [
-        "順方向プロキシ"
+        "順方向プロキシ",
+        "フォワードプロキシー"
       ],
-      "definition": "客が選んで設定し、客の代わりに外部のサーバーへ要求を中継する仲介役。客は宛先を絶対形式の URI で伝える。",
+      "definition": "クライアントが選んで設定し、クライアントの代わりにサーバーへリクエストを中継する仲介役。宛先は、通常は絶対形式の URI で、トンネルを開くときはホストとポートで伝える。",
       "category": "protocol",
       "chapters": [
         4
       ],
       "sources": [
+        {
+          "title": "RFC 9112 HTTP/1.1 (3.2 Request Target)",
+          "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
+          "checked": "2026-12-23"
+        },
         {
           "title": "RFC 9110 HTTP Semantics (3.7 Intermediaries)",
           "url": "https://www.rfc-editor.org/rfc/rfc9110.html#name-intermediaries",
@@ -817,7 +827,7 @@
       "en": "HPACK",
       "yomi": "えいちぱっく",
       "aliases": [],
-      "definition": "HTTP/2 のヘッダ圧縮の形式。仕様が決めた静的な表と、接続ごとに育つ動的な表の番号でヘッダを指し、文字列はハフマン符号で縮める。",
+      "definition": "HTTP/2 のヘッダー圧縮の形式。仕様が決めた静的な表と、接続ごとに育つ動的な表の番号でヘッダーを指し、文字列はハフマン符号でも縮められる。",
       "category": "protocol",
       "chapters": [
         4
@@ -877,7 +887,7 @@
       "en": "HTTP/1.1",
       "yomi": "えいちてぃーてぃーぴーいってんいち",
       "aliases": [],
-      "definition": "テキスト形式の要求行とヘッダ行を CRLF で区切って送り、既定で 1 本の TCP 接続を使い回す、HTTP の版。",
+      "definition": "開始行（リクエスト行かステータス行）とヘッダー行を CRLF で区切るテキスト形式で送り、既定で 1 本の TCP 接続を使い回す、HTTP の版。",
       "category": "protocol",
       "chapters": [
         4
@@ -898,7 +908,7 @@
       "aliases": [
         "h2"
       ],
-      "definition": "1 本の TCP 接続の上で、要求と応答をバイナリのフレームに分け、複数のストリームを同時に進める HTTP の版。ヘッダは圧縮して送る。",
+      "definition": "1 本の TCP 接続の上で、要求と応答をバイナリのフレームに分け、複数のストリームを同時に進める HTTP の版。ヘッダーは圧縮して送る。",
       "category": "protocol",
       "chapters": [
         4
@@ -1442,7 +1452,7 @@
       "en": "QPACK",
       "yomi": "きゅーぱっく",
       "aliases": [],
-      "definition": "HTTP/3 のヘッダ圧縮の形式。HPACK を元に、ストリームをまたぐ順序がそろわなくても、ほかのストリームが止まりにくい形にしている。",
+      "definition": "HTTP/3 のヘッダー圧縮の形式。HPACK を元に、ストリームをまたぐ順序がそろわなくても、ほかのストリームが止まりにくい形にしている。",
       "category": "protocol",
       "chapters": [
         4
@@ -1544,7 +1554,7 @@
         "要求行",
         "リクエストライン"
       ],
-      "definition": "リクエストの先頭の 1 行。メソッド、リクエスト対象、プロトコルの版を、空白で区切って並べる。",
+      "definition": "HTTP/1.x のリクエストの先頭の 1 行。メソッド、リクエスト対象、プロトコルの版を、空白で区切って並べる。",
       "category": "protocol",
       "chapters": [
         4
@@ -1590,10 +1600,7 @@
       "ja": "ルーティング",
       "en": "Routing",
       "yomi": "るーてぃんぐ",
-      "aliases": [
-        "経路制御",
-        "ルーター"
-      ],
+      "aliases": [],
       "definition": "リクエストの URL とメソッドを見て、どの処理に渡すかを振り分けること。Web フレームワークの基本の仕事で、パスの一部を引数として取り出せる。",
       "category": "framework",
       "chapters": [
@@ -1639,10 +1646,8 @@
       "ja": "同一サイト",
       "en": "Same-site",
       "yomi": "どういつさいと",
-      "aliases": [
-        "サイト"
-      ],
-      "definition": "2 つの URL の、スキームと登録可能なドメイン（公開接尾辞の 1 つ下まで）が同じであること。ポートは見ない。",
+      "aliases": [],
+      "definition": "2 つの URL の、スキームと登録可能なドメイン（公開接尾辞の 1 つ下まで）が同じであること。登録可能なドメインが無ければホストで比べ、ポートは見ない。",
       "category": "protocol",
       "chapters": [
         4,
@@ -1714,7 +1719,7 @@
       "aliases": [
         "Secure"
       ],
-      "definition": "Cookie の属性。付いた Cookie は、暗号化された接続（HTTPS）のリクエストにだけ付けて送られる。",
+      "definition": "Cookie の属性。付いた Cookie は、安全とみなされる接続（通常は HTTPS）のリクエストにだけ付けて送られる。",
       "category": "security",
       "chapters": [
         4,
@@ -1802,7 +1807,7 @@
       "en": "Server Name Indication",
       "yomi": "えすえぬあい",
       "aliases": [],
-      "definition": "TLS のハンドシェイクで、客が接続したいホスト名をサーバーに伝える拡張。1 つの IP アドレスで複数のサイトを出し分けるのに使える。",
+      "definition": "TLS のハンドシェイクで、クライアントが接続したいホスト名をサーバーに伝える拡張。1 つの IP アドレスで複数のサイトを出し分けるのに使える。",
       "category": "protocol",
       "chapters": [
         4
@@ -2233,6 +2238,11 @@
     {
       "from": "alpn",
       "type": "related",
+      "to": "alt-svc"
+    },
+    {
+      "from": "alpn",
+      "type": "related",
       "to": "dns-https-record"
     },
     {
@@ -2289,6 +2299,11 @@
       "from": "cache-control",
       "type": "related",
       "to": "conditional-request"
+    },
+    {
+      "from": "chunked-transfer-coding",
+      "type": "alternative",
+      "to": "content-length"
     },
     {
       "from": "chunked-transfer-coding",
@@ -2456,6 +2471,11 @@
       "to": "quic"
     },
     {
+      "from": "head-of-line-blocking",
+      "type": "related",
+      "to": "tcp"
+    },
+    {
       "from": "hpack",
       "type": "alternative",
       "to": "qpack"
@@ -2469,6 +2489,16 @@
       "from": "hpack",
       "type": "requires",
       "to": "http-header"
+    },
+    {
+      "from": "http-1-1",
+      "type": "alternative",
+      "to": "http-2"
+    },
+    {
+      "from": "http-1-1",
+      "type": "alternative",
+      "to": "http-3"
     },
     {
       "from": "http-1-1",
@@ -2717,6 +2747,11 @@
     },
     {
       "from": "quic",
+      "type": "alternative",
+      "to": "tcp"
+    },
+    {
+      "from": "quic",
       "type": "related",
       "to": "tls-1-3"
     },
@@ -2759,6 +2794,11 @@
       "from": "same-origin-policy",
       "type": "requires",
       "to": "browser"
+    },
+    {
+      "from": "same-origin-policy",
+      "type": "requires",
+      "to": "origin"
     },
     {
       "from": "same-site",

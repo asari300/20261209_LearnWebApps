@@ -7,6 +7,7 @@ definition: "本文を、サイズ付きのかたまりの並びと長さ 0 の�
 category: protocol
 relations:
   broader: [http-1-1]
+  alternative: [content-length]
 chapters: [4]
 sources:
   - { title: "RFC 9112 HTTP/1.1 (7.1 Chunked Transfer Coding)", url: "https://www.rfc-editor.org/rfc/rfc9112.html", checked: 2026-12-10 }

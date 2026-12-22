@@ -3,7 +3,7 @@ ja: "コンテンツネゴシエーション"
 en: "Content negotiation"
 yomi: こんてんつねごしえーしょん
 aliases: ["コンテントネゴシエーション"]
-definition: "同じ URI のリソースを、言語・形式・圧縮などの違う表現で提供し、クライアントの希望に合うものを選んで返す仕組み。希望は Accept 系のヘッダーで伝える。"
+definition: "同じ URI のリソースを、言語・形式・圧縮などの違う表現で提供し、クライアントの希望に合うものを選んで返す仕組み。希望は主に Accept 系のヘッダーで伝える。"
 category: protocol
 relations:
   requires: [http]

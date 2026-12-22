@@ -3,7 +3,7 @@ ja: "SNI"
 en: "Server Name Indication"
 yomi: えすえぬあい
 aliases: []
-definition: "TLS のハンドシェイクで、客が接続したいホスト名をサーバーに伝える拡張。1 つの IP アドレスで複数のサイトを出し分けるのに使える。"
+definition: "TLS のハンドシェイクで、クライアントが接続したいホスト名をサーバーに伝える拡張。1 つの IP アドレスで複数のサイトを出し分けるのに使える。"
 category: protocol
 relations:
   requires: [tls]

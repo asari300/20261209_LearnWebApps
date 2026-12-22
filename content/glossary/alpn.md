@@ -3,7 +3,7 @@ ja: "ALPN"
 en: "Application-Layer Protocol Negotiation"
 yomi: えーえるぴーえぬ
 aliases: []
-definition: "TLS のハンドシェイク中に、同じポートで動く複数のアプリケーションプロトコル（h2 や http/1.1 など）から、使うものを客とサーバーが合意する拡張。"
+definition: "TLS のハンドシェイク中に、同じポートで動く複数のアプリケーションプロトコル（h2 や http/1.1 など）から、使うものをクライアントとサーバーが合意する拡張。"
 category: protocol
 relations:
   requires: [tls]
