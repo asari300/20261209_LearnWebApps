@@ -33,7 +33,7 @@
 | --- | --- | --- | --- |
 | 3.1 生成エンジンの再利用 | `src/Python/anki-cards/`（uv のプロジェクト、パッケージ名 `webcards`）、`content/cards/deck.yaml` | ライブラリとしての再利用、設定の上書き | exam の生成エンジン、genanki 0.13.1、uv 0.13.6 |
 | 3.2 書式と検証 | `content/cards/README.md`、独自の検査 W201〜W205、`content/cards/_verify/` | 穴埋めの記法、コードが答えのカード、裁定 | PyYAML 6.0.4 |
-| 3.3 第 3 章のカードと解説 | `content/cards/03-anki/`、`content/chapters/03-anki/` | 間隔反復、Anki の数式、ID の運用 | Anki 26.09.5（2026-12-02 公開） |
+| 3.3 第 3 章のカードと解説 | `content/cards/03-anki/`、`content/chapters/03-anki/` | 間隔反復、Anki の数式、ID の運用 | Anki 26.11（2026-12-09 公開。確認日 2026-12-23） |
 
 ### 3.1 生成エンジンを作り直さずに使う（決定）
 
@@ -83,6 +83,7 @@ uv run --project src/Python/anki-cards webcards resolve   # _verify/*.yaml と�
 
 - 等幅にしたいときは空欄の**外**をバッククォートで囲む: `` `[[useState]]` ``。表は `<span class="code">□?</span>`、裏は `<span class="code"><b>useState</b></span>` になり、突合する答えは `useState` のまま。
 - 大文字と小文字は区別する（突合の正規化は NFKC と空白だけ）。HTTP のヘッダ名のように仕様で区別しないものは `[[Content-Type|content-type]]` と別表記で宣言する。
+- 数式 `$…$` の**中**には空欄を置けない（箱の TeX が壊れ、エンジンの TSV の検査が落とす。2026-12-23、S033）。
 - `$`（Svelte の `$state`、シェルの `$HOME`、PHP の変数）、`|`、`||`、`[[`（TOML の `[[bin]]`、bash の `[[ ]]`）を含む答えは穴埋めにできない。本文の `$` は `\$` と書き、答えに含むものは穴埋め選択にする（選択肢は空欄の正規表現を通らない）。
 - 箱の幅は半角 0.55em で数える。等幅の実際の字幅（約 0.6em）より少し狭いが、手がかりとしては十分なので直さない。
 
@@ -99,6 +100,8 @@ uv run --project src/Python/anki-cards webcards resolve   # _verify/*.yaml と�
 ## 6. 用語の候補
 
 `spaced-repetition`（間隔反復）、`active-recall`（想起練習）、`testing-effect`（テスト効果）、`forgetting-curve`（忘却曲線）、`cloze-deletion`（穴埋め）、`multiple-choice`（多肢選択）、`distractor`（誤答の選択肢）、`flashcard`（フラッシュカード）、`leitner-system`（ライトナー方式）、`sm-2`（SM-2）、`fsrs`（FSRS）、`anki`（Anki）、`anki-deck`（デッキ）、`anki-note-type`（ノートタイプ）、`anki-note`（ノート）、`guid`（GUID）、`apkg`（apkg）、`genanki`（genanki）、`mathjax`（MathJax）、`latex`（LaTeX）、`tsv`（TSV）、`yaml`（YAML）、`idempotency`（冪等性）、`content-hash`（内容ハッシュ）、`crc32`（CRC-32）、`adjudication`（裁定）、`single-source-of-truth`（信頼できる唯一の情報源）
+
+第 3 章のセッション（S033）で足したのは `spaced-repetition`・`anki`・`anki-note-type`・`cloze-deletion`・`fsrs`・`mathjax`・`guid`・`genanki` の 8 語。残りは候補のまま。
 
 関係の例:
 
@@ -158,7 +161,7 @@ cards:
 1. 第 3 章の穴埋めを 1 枚足し、`webcards build` を通す。`dist/anki/COUNTS.md` の枚数が 1 増えることを確かめる。
 2. わざと `topics` に存在しない slug を書き、W201 が出ることを確かめてから直す。
 3. 既存カードの本文だけを直して再生成し、`lwa_cloze.tsv` の ID 列と guid が変わらないことを確かめる（`python -c` で .apkg の SQLite の `notes.guid` を読む）。
-4. `[[Content-Type]]` のカードに別表記を足し、`webcards resolve` の一致数がどう変わるかを見る。
+4. 別表記のあるカード（`W03-Z-004`）から別表記を外し、`webcards resolve` の一致数がどう変わるかを見る。
 5. コマンドが答えのカードを 1 枚作り、バッククォートの位置を空欄の内と外で入れ替えて W203 を確かめる。
 
 解答例は `content/chapters/03-anki/exercises/` に置く。

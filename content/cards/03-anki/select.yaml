@@ -1,0 +1,43 @@
+cards:
+  - id: W03-S-001
+    importance: B
+    topics: [spaced-repetition]
+    question: 紙のカードを複数の箱に分け、正誤に応じて箱を移す間隔反復の方法を広めたのは[[]]である。
+    choices: [エビングハウス, ライトナー, パブロフ, スキナー]
+    answer: 2
+    explanation: エビングハウスは間隔効果を報告した人。Anki のマニュアルが紙の箱の方法を広めた人として挙げるのはライトナーで、パブロフとスキナーではない。
+  - id: W03-S-002
+    importance: A
+    topics: [fsrs]
+    question: Anki で、従来の SM-2 の代わりに選べる復習のスケジューラーは[[]]である。
+    choices: [SM-17, Leitner, FSRS, LRU]
+    answer: 3
+    explanation: Anki のマニュアルが挙げるのは SM-2 と FSRS で、SM-17 は無い。Leitner は紙の箱を使う方法、LRU はキャッシュの置き換え方式の名前。
+  - id: W03-S-003
+    importance: A
+    topics: [mathjax]
+    question: Anki の数式の方式のうち、追加のソフトを入れずに使えるのは[[]]である。
+    choices: [LaTeX, dvipng, MiKTeX, MathJax]
+    answer: 4
+    explanation: LaTeX の方式は、手元に入れた LaTeX を呼んで画像を作る。dvipng はその画像化の道具、MiKTeX は Windows 向けの LaTeX の配布物で、どれも別に導入が要る。
+  - id: W03-S-004
+    importance: A
+    topics: [guid]
+    question: この教材のカードで、取り込み直したときに学習の履歴が引き継がれなくなる直し方は[[]]である。
+    choices: [カードの ID の変更, 本文の誤字の修正, 解説の追記, 重要度の変更]
+    answer: 1
+    explanation: GUID は ID から作るので、ID を変えると別のノートになる。本文、解説、重要度の直しは ID が同じなので、同じノートの更新になる。
+  - id: W03-S-005
+    importance: B
+    topics: [anki-note-type, anki]
+    question: Anki で、フィールドの組とカードタイプをまとめて決めるものは[[]]である。
+    choices: [デッキ, コレクション, タグ, ノートタイプ]
+    answer: 4
+    explanation: デッキはカードのまとまり、コレクションは手元の全データ、タグはノートに付ける目印で、どれも項目や表裏の形は決めない。
+  - id: W03-S-006
+    importance: C
+    topics: [anki]
+    question: Anki で、同じノートから作られた別のカードを翌日まで出さないようにする働きは[[]]である。
+    choices: [Suspend, Bury, Flag, Leech]
+    answer: 2
+    explanation: Suspend は手で解除するまで出さない。Flag はカードに色の目印を付けるだけ。Leech は何度も忘れるカードを指す呼び名。

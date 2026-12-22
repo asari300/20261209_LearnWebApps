@@ -124,6 +124,49 @@
       ]
     },
     {
+      "slug": "anki",
+      "ja": "Anki",
+      "en": "Anki",
+      "yomi": "あんき",
+      "aliases": [],
+      "definition": "表と裏のあるカードを出題し、覚え具合に応じて次に出す日を決める、オープンソースの暗記用ソフトウェア。",
+      "category": "dev-process",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "Background | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/background",
+          "checked": "2026-12-23"
+        },
+        {
+          "title": "Getting Started | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/getting-started",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "slug": "anki-note-type",
+      "ja": "ノートタイプ",
+      "en": "Note type",
+      "yomi": "のーとたいぷ",
+      "aliases": [],
+      "definition": "Anki で、1 件の情報が持つ項目の組と、そこから作るカードの表と裏の形をまとめて決める型。",
+      "category": "data-api",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "Getting Started | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/getting-started",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "api",
       "ja": "API",
       "en": "Application Programming Interface",
@@ -230,6 +273,25 @@
           "title": "RFC 9112 HTTP/1.1 (7.1 Chunked Transfer Coding)",
           "url": "https://www.rfc-editor.org/rfc/rfc9112.html",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "cloze-deletion",
+      "ja": "穴埋め",
+      "en": "Cloze deletion",
+      "yomi": "あなうめ",
+      "aliases": [],
+      "definition": "文の中の語句を隠して、そこに入るものを思い出させる出題の形。",
+      "category": "ui-ux",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "Adding/Editing (Cloze Deletion) | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/editing#cloze-deletion",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -730,6 +792,49 @@
       ]
     },
     {
+      "slug": "fsrs",
+      "ja": "FSRS",
+      "en": "Free Spaced Repetition Scheduler",
+      "yomi": "えふえすあーるえす",
+      "aliases": [],
+      "definition": "カードを忘れる見込みを計算して次の復習日を決めるスケジューラー。Anki では従来の SM-2 の代わりに選べる。",
+      "category": "ui-ux",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "Deck Options (FSRS) | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/deck-options#fsrs",
+          "checked": "2026-12-23"
+        },
+        {
+          "title": "Background | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/background",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
+      "slug": "genanki",
+      "ja": "genanki",
+      "en": "genanki",
+      "yomi": "じぇんあんき",
+      "aliases": [],
+      "definition": "Anki に取り込むデッキのファイル（.apkg）を、Python のプログラムから作るためのライブラリ。",
+      "category": "dev-process",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "genanki README",
+          "url": "https://github.com/kerrickstaley/genanki",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "git",
       "ja": "Git",
       "en": "Git",
@@ -792,6 +897,30 @@
           "title": "Raspberry Pi hardware - GPIO",
           "url": "https://www.raspberrypi.com/documentation/computers/raspberry-pi.html",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "guid",
+      "ja": "GUID",
+      "en": "Globally unique identifier",
+      "yomi": "じーゆーあいでぃー",
+      "aliases": [],
+      "definition": "ほかと重ならないように付ける識別子。Anki はこの値でノートを見分け、同じ値を取り込むと既存のものを更新する。",
+      "category": "data-api",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "Text Files (GUID Column) | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/importing/text-files",
+          "checked": "2026-12-23"
+        },
+        {
+          "title": "genanki README",
+          "url": "https://github.com/kerrickstaley/genanki",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -1243,6 +1372,30 @@
           "title": "Linked Data - Design Issues (Tim Berners-Lee)",
           "url": "https://www.w3.org/DesignIssues/LinkedData.html",
           "checked": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "slug": "mathjax",
+      "ja": "MathJax",
+      "en": "MathJax",
+      "yomi": "まずじゃっくす",
+      "aliases": [],
+      "definition": "TeX などの形式で書いた数式を、ブラウザーの上で組版して表示する JavaScript の表示エンジン。",
+      "category": "rendering",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "MathJax",
+          "url": "https://www.mathjax.org/",
+          "checked": "2026-12-23"
+        },
+        {
+          "title": "Math & Symbols | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/math",
+          "checked": "2026-12-23"
         }
       ]
     },
@@ -1847,6 +2000,25 @@
       ]
     },
     {
+      "slug": "spaced-repetition",
+      "ja": "間隔反復",
+      "en": "Spaced repetition",
+      "yomi": "かんかくはんぷく",
+      "aliases": [],
+      "definition": "一度に詰め込まず、時間を空けて何度も復習する学習の方法。覚えているほど、次の復習までの間を長くする。",
+      "category": "ui-ux",
+      "chapters": [
+        3
+      ],
+      "sources": [
+        {
+          "title": "Background | Anki Manual",
+          "url": "https://docs.ankiweb.net/manual/background",
+          "checked": "2026-12-23"
+        }
+      ]
+    },
+    {
       "slug": "sparql",
       "ja": "SPARQL",
       "en": "SPARQL Protocol and RDF Query Language",
@@ -2287,6 +2459,31 @@
       "to": "http-header"
     },
     {
+      "from": "anki",
+      "type": "related",
+      "to": "cloze-deletion"
+    },
+    {
+      "from": "anki",
+      "type": "related",
+      "to": "fsrs"
+    },
+    {
+      "from": "anki",
+      "type": "related",
+      "to": "guid"
+    },
+    {
+      "from": "anki",
+      "type": "related",
+      "to": "spaced-repetition"
+    },
+    {
+      "from": "anki-note-type",
+      "type": "requires",
+      "to": "anki"
+    },
+    {
       "from": "astro",
       "type": "broader",
       "to": "web-framework"
@@ -2335,6 +2532,11 @@
       "from": "chunked-transfer-coding",
       "type": "related",
       "to": "request-smuggling"
+    },
+    {
+      "from": "cloze-deletion",
+      "type": "related",
+      "to": "spaced-repetition"
     },
     {
       "from": "conditional-request",
@@ -2470,6 +2672,21 @@
       "from": "forward-proxy",
       "type": "requires",
       "to": "http"
+    },
+    {
+      "from": "fsrs",
+      "type": "requires",
+      "to": "spaced-repetition"
+    },
+    {
+      "from": "genanki",
+      "type": "related",
+      "to": "guid"
+    },
+    {
+      "from": "genanki",
+      "type": "requires",
+      "to": "anki"
     },
     {
       "from": "git-worktree",
@@ -2685,6 +2902,11 @@
       "from": "linked-data",
       "type": "requires",
       "to": "uri"
+    },
+    {
+      "from": "mathjax",
+      "type": "requires",
+      "to": "javascript"
     },
     {
       "from": "mcp",

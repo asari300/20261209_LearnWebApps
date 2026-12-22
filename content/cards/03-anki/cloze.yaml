@@ -1,0 +1,62 @@
+cards:
+  - id: W03-Z-001
+    importance: A
+    topics: [anki, spaced-repetition]
+    text: Anki の土台は、答えを見る前に自分で思い出そうとする [[アクティブリコール|想起練習|能動的想起|能動的な想起|active recall]] と、忘れかけた頃に復習する [[間隔反復|分散反復|spaced repetition]] の 2 つである。
+  - id: W03-Z-002
+    importance: B
+    topics: [spaced-repetition]
+    text: 復習を 1 回に固めず、時間を空けたほうがよく覚えられること（間隔効果）は、1885 年にドイツの心理学者 [[エビングハウス|Ebbinghaus|ヘルマン・エビングハウス|Hermann Ebbinghaus]] が報告した。
+  - id: W03-Z-003
+    importance: A
+    topics: [anki, fsrs]
+    text: Anki の回答ボタンのうち、思い出せなかったときに押すのは `[[Again]]` である。忘れたのに `[[Hard]]` を押すと、FSRS は思い出せたとみなすので、間隔が長くなりすぎる。
+  - id: W03-Z-004
+    importance: B
+    topics: [fsrs]
+    text: FSRS で、期限が来たときに思い出せるカードの割合の目標を `[[desired retention|Desired Retention]]` といい、既定値は [[90]]% である。
+    note: 上げるほど間隔が短くなり、1 日の復習が増える。
+  - id: W03-Z-005
+    importance: C
+    topics: [fsrs, mathjax]
+    text: 期限の来たカードが 200 枚あり、思い出せる割合がちょうど 90% なら、思い出せる枚数の見込みは、$200 \times 0.9$ を計算して [[180]] 枚である。
+  - id: W03-Z-006
+    importance: A
+    topics: [anki]
+    text: Anki では、ひとまとまりの情報を [[ノート|note]] といい、その中の 1 つ 1 つの項目を [[フィールド|field]] という。
+  - id: W03-Z-007
+    importance: A
+    topics: [anki, anki-note-type]
+    text: 表と裏の 2 つのテンプレートをまとめ、どのフィールドを出すかを決める設計図を、Anki では [[カードタイプ|card type]] という。
+    note: 1 つのノートタイプは、フィールドの組と、1 つ以上のカードタイプを持つ。
+  - id: W03-Z-008
+    importance: B
+    topics: [anki]
+    text: Anki は、デッキ名の中の `[[::]]` で階層を区切る。
+  - id: W03-Z-009
+    importance: B
+    topics: [cloze-deletion, anki]
+    text: "Anki 標準の Cloze のノートで、`{{c1::…}}` と `{{c2::…}}` を 1 か所ずつ書くと、カードは [[2|二]] 枚できる。"
+    note: 番号を同じにすると 1 枚で、2 か所が同時に隠れる。
+  - id: W03-Z-010
+    importance: A
+    topics: [mathjax]
+    text: MathJax は既定の設定で、コードを表す `code` 要素と、整形済みテキストを表す `[[pre]]` 要素の中の数式を描かない。
+    note: この教材が等幅の表示に code 要素を使わず span 要素を使うのは、このため。
+  - id: W03-Z-011
+    importance: A
+    topics: [genanki, guid]
+    text: genanki の Note の `[[GUID|guid]]` は、指定しないとすべてのフィールドの値の[[ハッシュ|hash]]になる。
+  - id: W03-Z-012
+    importance: A
+    topics: [guid, genanki]
+    text: genanki の README によると、同じ GUID の新しいノートを取り込むと、ノートタイプのフィールドが同じなら、古いノートは[[上書き|更新]]される。
+    note: Anki の .apkg の取り込みは、既定では、ファイル側のノートのほうが新しいときに更新する。
+  - id: W03-Z-013
+    importance: B
+    topics: [genanki]
+    text: genanki で、`Package` を .apkg ファイルに書き出すメソッドは `[[write_to_file]]` である。
+  - id: W03-Z-014
+    importance: B
+    topics: [anki]
+    text: TSV などのテキストを取り込むとき、Anki は既定で、同じノートタイプの [[1|一|最初]] 番目のフィールドが一致するノートを、同じノートとみなす。
