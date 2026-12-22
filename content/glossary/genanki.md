@@ -6,7 +6,7 @@ aliases: []
 definition: "Anki に取り込むデッキのファイル（.apkg）を、Python のプログラムから作るためのライブラリ。"
 category: dev-process
 relations:
-  requires: [anki]
+  requires: [anki, anki-note-type]
   related: [guid]
 chapters: [3]
 sources:
