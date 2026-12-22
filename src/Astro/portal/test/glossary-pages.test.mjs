@@ -1,5 +1,5 @@
 // Wiki の画面（2.3）の試験。ビルドのあと（pnpm build）に実行し、dist/glossary/ を読む。
-// 本文の Markdown が描かれることの確認は、ビルドを直列に回す glossary-build.test.mjs にある（.astro/ を共有するので並べて回さない）。
+// 本文の Markdown が描かれることの確認は、ビルドを直列に回す build.test.mjs にある（.astro/ を共有するので並べて回さない）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';

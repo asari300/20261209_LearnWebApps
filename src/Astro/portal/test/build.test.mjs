@@ -1,4 +1,5 @@
 // 原稿に違反があると astro build が 0 以外で終わる試験。出力は一時フォルダに出す（dist/ に触れない）。
+// .astro/ と読み込みの保存先を共有するので、astro build を回す試験はこのファイルに集めて直列にする。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -8,13 +9,21 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const portal = fileURLToPath(new URL('..', import.meta.url));
-function build(fixture, inspect) {
+// 章の原稿と app.toml も fixtures にする（実際の章が挙げる用語は、用語の fixtures には無いので）
+const content = (p) => join(portal, 'test/fixtures/content', p);
+function build(fixture, inspect, env = {}) {
   const out = mkdtempSync(join(tmpdir(), 'portal-build-'));
   try {
     const r = spawnSync(process.execPath, ['node_modules/astro/bin/astro.mjs', 'build', '--outDir', out], {
       cwd: portal,
       encoding: 'utf8',
-      env: { ...process.env, GLOSSARY_DIR: join(portal, 'test/fixtures/glossary', fixture) },
+      env: {
+        ...process.env,
+        GLOSSARY_DIR: join(portal, 'test/fixtures/glossary', fixture),
+        CHAPTERS_DIR: content('ok/chapters'),
+        APPS_DIR: content('ok/apps'),
+        ...env,
+      },
     });
     inspect?.(out);
     return { status: r.status, log: r.stdout + r.stderr };
@@ -72,4 +81,36 @@ test('定義に </script><img …> があっても、詳細ページの JSON-LD 
     assert.ok(ld['skos:note'][0].startsWith('テスト用の出典</script>'));
   });
   assert.equal(r.status, 0, r.log);
+});
+
+test('fixtures の章と app.toml でビルドでき、件数が合う（transcripts/ は数えない）', () => {
+  const r = build('ok', (out) => {
+    const html = readFileSync(join(out, 'index.html'), 'utf8');
+    for (const [name, n] of [['glossary', 6], ['chapters', 1], ['showcase', 1]]) assert.match(html, new RegExp(`data-count="${name}">${n}<`));
+  });
+  assert.equal(r.status, 0, r.log);
+});
+
+test('章の frontmatter の違反は全件を出してから落ちる', () => {
+  const r = build('ok', undefined, { CHAPTERS_DIR: content('bad-schema/chapters') });
+  assert.notEqual(r.status, 0);
+  assert.match(r.log, /章の原稿に違反が 3 件/);
+  assert.match(r.log, /1-1-a\.md: \[schema\] name/);
+  assert.match(r.log, /1-2-b\.md: \[schema\].*titel/);
+});
+
+test('app.toml の違反は全件を出してから落ちる', () => {
+  const r = build('ok', undefined, { APPS_DIR: content('bad-schema/apps') });
+  assert.notEqual(r.status, 0);
+  assert.match(r.log, /app\.toml に違反が 3 件/);
+  assert.match(r.log, /x-app\/app\.toml: \[schema\] kind/);
+  assert.match(r.log, /x-app\/app\.toml: \[schema\] start/);
+  assert.match(r.log, /y-app\/app\.toml: \[id\]/); // スキーマに落ちた x-app は id の検査に進まない
+});
+
+test('章が無い実装と用語を挙げると、ビルドが落ちる', () => {
+  const r = build('ok', undefined, { CHAPTERS_DIR: content('bad-ref/chapters') });
+  assert.notEqual(r.status, 0);
+  assert.match(r.log, /\[unknown-app\] apps の「missing-app」/);
+  assert.match(r.log, /\[unknown-term\] terms の「missing-term」/);
 });
