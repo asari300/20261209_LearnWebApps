@@ -9,7 +9,7 @@ terms: [routing, middleware, content-negotiation, etag, conditional-request, cac
 
 # 4.2 ミニフレームワーク（下書き）
 
-状態: 下書き（S013、2026-12-10。S018 が 2026-12-17 に RFC の原文を読み直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは、記法が決まってから足す。
+状態: 下書き（S013、2026-12-10。S018 が 2026-12-17 に RFC の原文を読み直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは `content/cards/04-web-protocols/` にある（第 4 章で 60 枚）。
 
 ## この節で学ぶこと
 

@@ -94,7 +94,7 @@ Pagefind だけでは、用語の名前をそのまま入れても当たらな�
 
 `<ClientRouter />` は、ページの移動をブラウザーの代わりに受け持つ部品（[View transitions](https://docs.astro.build/en/guides/view-transitions/)、確認日 2026-12-23）。入れない理由は 3 つ。
 
-- 検索のほかのページは、今はスクリプトを 1 つも読まない。全ページに JavaScript が増える。
+- この節の時点では、検索のほかのページはスクリプトを 1 つも読まず、入れると全ページに JavaScript が増える。1.4 の島が入った今は、トップと `/lab/directives/` も JavaScript を読む。
 - まとめたスクリプトは 1 回しか動かない（同じ文書に "are only ever executed once"）。検索の画面は、移動のたびに動かす書き方に変える必要がある。
 - 今のページに、移動をまたいで残したい状態は無い。
 

@@ -9,7 +9,7 @@ terms: [socket, http-1-1, persistent-connection, chunked-transfer-coding, conten
 
 # 4.1 ソケットから HTTP/1.1（下書き）
 
-状態: 下書き（S012、2026-12-10。S018 が 2026-12-17 に RFC の原文を読み直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは、記法が決まってから足す（この節の予定は 12 枚）。
+状態: 下書き（S012、2026-12-10。S018 が 2026-12-17 に RFC の原文を読み直した。記録は `doc/research/web-proto-source-check-2026-12-17.md`）。カードは `content/cards/04-web-protocols/` にある（第 4 章で 60 枚）。
 
 ## この節で学ぶこと
 
