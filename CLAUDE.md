@@ -28,7 +28,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | 場所 | 意味 | 編集してよいか |
 | --- | --- | --- |
 | `doc/plan/` | 方針と章ごとのプラン（S001） | ○（計画を変えるときは同じコミットで直す） |
-| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md`・`glossary-review-2026-12-23.md`（第 4 章で足した 35 語）と、第 4 章の【未確認】を原文で確かめた記録 `web-proto-source-check-2026-12-17.md`） | ○ |
+| `doc/research/` | 調べものと見直しの記録（今は用語の見直し `glossary-review-2026-12-10.md`・`glossary-review-2026-12-23.md`（第 4 章で足した 35 語）と、第 4 章の【未確認】と RFC の引用を原文で確かめた記録 `web-proto-source-check-2026-12-17.md`・`web-proto-source-check-2026-12-23.md`（4.5）） | ○ |
 | `log/work/` | 作業記録（1 セッション 1 枚） | ○ |
 | `log/sessions/` | 使わない（セッション記録は push しない。7 章）。`.gitignore` 済み | ×（**コミットしない**） |
 | `log/local/` | ローカルだけのログ（フックが書く整形版と生ログ `raw/`、`redact-terms.txt`） | ×（**コミットしない**） |
@@ -38,7 +38,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 | `.git-worktree/` | 作業用の worktree | ×（コミットしない） |
 | `src/<言語>/…` | 実装。今は `src/Python/wiki-stdlib/`（契約の基準実装。`tests/test_app.py` は契約テストで見ない端の入力の単体試験）、`src/Astro/portal/`（ポータル。`kind = "static"`。content collections は `glossary`・`chapters`・`showcase`（各実装の `app.toml`）の 3 つで、章と `app.toml` の検査と集計は `src/catalog/`。トップは実装のギャラリー。サムネイル `src/assets/thumbs/<id>.png` はコミットし、`mise run portal:thumbs` で撮り直す）、`src/Python/wiki-handmade/`（第 4 章の学習用。4.1 の `steps/` と、4.2 のミニフレームワーク `handmade/`、4.3 の CORS・Cookie（`cors`・`cookie.py`・観察用の `/lab/…`。契約に無い環境変数 `HANDMADE_CORS_ORIGINS`・`HANDMADE_CORS_CREDENTIALS`）、4.4 の TLS（契約に無い環境変数 `HANDMADE_TLS_CERT`・`HANDMADE_TLS_KEY`。両方あるときだけ。証明書は `log/local/certs/` に作りコミットしない）と `lab/`（`dns_query.py`・`dns_fake.py`・`proxy.py`）。`app.toml` は `level = "L1"`。標準ライブラリだけ・`dependencies = []`）。各実装は `app.toml` を置く（契約の 13）。`src/Python/proto-lab-h2h3/`（第 4 章 4.5 の観察用。Hypercorn で h1・h2・h3。独立した uv のプロジェクト。用語集 Wiki の実装ではないので `app.toml` は置かない） | ○ |
 | `spec/wiki/` | 共通お題の契約（OpenAPI、SQLite のスキーマ、試験データ、契約テスト `tests/*.hurl`、実行器 `run.py`）。`seed.json` は用語集の全語で、ポータルのビルドの出力の写し（手で直さない。原稿を直したら `mise run glossary:seed` で作り直す。ずれると `portal:check` が落ちる） | 第 0 章のセッションだけ（L3〜L5 の章は、自分のレベルの分を足す） |
-| `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今は 98 語（S009 で 63 語、S012 で第 4 章 4.1 の 7 語、S013 で 4.2 の 7 語、S015 で 4.3 の 7 語、S017 で 4.4 の 7 語、S024 で 4.5 の 7 語）。画面は `/glossary/`（索引）と `/glossary/<slug>/`（詳細。S011。URL は `/glossary/` に揃えた。README 7.4） | ○ |
+| `content/glossary/` | 用語の原稿（`<slug>.md`）と分類 `categories.json`。書き方は [content/glossary/README.md](content/glossary/README.md)。検査は `src/Astro/portal/src/glossary/`（ビルドで落ちる）。今は 99 語（S009 で 63 語、S012 で第 4 章 4.1 の 7 語、S013 で 4.2 の 7 語、S015 で 4.3 の 7 語、S017 で 4.4 の 7 語、S024 で 4.5 の 7 語、S031 で `udp` の 1 語）。画面は `/glossary/`（索引）と `/glossary/<slug>/`（詳細。S011。URL は `/glossary/` に揃えた。README 7.4） | ○ |
 | `content/chapters/` | 章の解説の下書き（`01-astro-portal/`、`02-glossary-ontology/`、`04-web-protocols/`。各 `.md` は frontmatter `chapter`・`section`・`name`・`state`（任意で `apps`・`terms`）が要る。無いとポータルのビルドが落ちる。`04-web-protocols/` の `transcripts/` は観察の出力で、先頭に道具の版と日付を付ける）。Anki の原稿 `content/cards/` はまだ無い | ○ |
 
 全体の配置の案は [doc/plan/README.md](doc/plan/README.md) の 2.3。できたものは、この表に足す。

@@ -6,6 +6,7 @@ aliases: []
 definition: "UDP の上で、TLS を組み込んだ暗号化、独立した複数のストリーム、接続の移行を提供するトランスポートのプロトコル。"
 category: protocol
 relations:
+  requires: [udp]
   related: [tls-1-3]
   alternative: [tcp]
 chapters: [4]
