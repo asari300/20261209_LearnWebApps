@@ -1,7 +1,7 @@
 // ビルドのあと（pnpm build）に実行する。dist/ の出力を確かめる。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { globSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, globSync, readFileSync, readdirSync } from 'node:fs';
 import jsonld from 'jsonld';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -21,6 +21,25 @@ test('トップの件数は、3 つのコレクションの元のファイルの
     assert.ok(n > 0);
     assert.match(read('index.html'), new RegExp(`data-count="${name}">${n}<`));
   }
+});
+
+test('ギャラリーは全実装のカードと、章からのリンクを持ち、サムネイルがあれば画像を出す', () => {
+  const html = read('index.html');
+  const src = new URL('../../../', import.meta.url);
+  const ids = globSync('*/*/app.toml', { cwd: src }).map((f) => f.split('/').at(-2));
+  assert.equal(html.match(/<li id="app-/g).length, ids.length);
+  for (const id of ids) {
+    const card = html.match(new RegExp(`<li id="app-${id}"[\\s\\S]*?</article>`))?.[0];
+    assert.ok(card, `${id} のカードが無い`);
+    assert.ok(html.includes(`href="#app-${id}"`), `${id} へのリンクが無い`);
+    if (!existsSync(new URL(`../src/assets/thumbs/${id}.png`, import.meta.url))) assert.match(card, /画像はまだ無い/);
+    else {
+      const img = card.match(/<img[^>]*\ssrc="\/([^"]+)"/)?.[1];
+      assert.ok(img && existsSync(new URL(img, dist)), `${id} の画像が無い`);
+      assert.match(card, /<img[^>]*\salt="[^"]+"/);
+    }
+  }
+  assert.equal(html.match(/<li class="stamp /g).length, 27);
 });
 
 test('healthz は {"status":"ok"} を含む JSON', () => {

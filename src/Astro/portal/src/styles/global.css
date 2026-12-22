@@ -33,6 +33,22 @@ dl.meta, dl.relations { display: grid; grid-template-columns: max-content 1fr; g
 dl.meta dd, dl.relations dd { margin: 0; }
 dl.relations ul { margin: 0; }
 
+/* ギャラリーと進み具合。状態は文字で示し、枠の線と画像の濃さは補助 */
+ul.cards, ol.stamps { display: grid; gap: 1rem; list-style: none; padding: 0; }
+ul.cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+ol.stamps { grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; }
+.card, .stamp { border: 1px solid var(--fg); border-radius: 0.25rem; padding: 0.5rem; overflow-wrap: anywhere; }
+.card h3 { margin: 0.5rem 0; }
+.card img, .noimage { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; }
+.noimage { display: grid; place-items: center; border: 1px dashed var(--fg); box-sizing: border-box; }
+.card-planned img { filter: grayscale(1); opacity: 0.5; }
+.card-wip img { filter: grayscale(0.5); opacity: 0.75; }
+.stamp-none { border-style: dotted; }
+.stamp-wip { border-style: dashed; }
+.stamp-done { border-width: 3px; }
+.badge { border: 1px solid var(--fg); border-radius: 1rem; display: inline-block; font-size: 0.875rem; margin-right: 0.5rem; padding: 0 0.5rem; }
+progress { accent-color: var(--accent); width: 100%; }
+
 /* 近傍の図: 種類は、色・線の形・点のそばの文字の 3 つで区別する（色だけに頼らない） */
 :root {
   --rel-broader: #0b5cad; --rel-narrower: #5a32a3; --rel-related: #1a7f37; --rel-requires: #a04a00;
