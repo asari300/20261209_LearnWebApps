@@ -43,7 +43,7 @@ CLAUDE.md の章立て。GlobeMode の 7 章から、Rust の crate・MSL・Rumo
 
 スキル: start-session は GlobeMode の 61 行から「worktree を作る → `mise trust` → `mise install --locked` → 作業記録を `_TEMPLATE.md` から作る」に絞る。finish-session は「`mise run check` → 触った実装の `mise run wiki:test <dir>` → 作業記録を数字で仕上げる → ステージした差分にホームのパス・メールアドレスが 0 件 → feature ブランチにコミット」までにし、main へのマージと push はユーザーの決定を待つ（13 の問 1）。
 
-作業記録 `log/work/<YYYY-MM-DD>-sNNN-<topic>.md` の書式は GlobeMode の `_TEMPLATE.md` から「Phase」「セッション文書」「セッション記録」を削り、「章と節」「完了の定義の結果」（11 の各条件を ○・×・対象外で書く表）を足す。
+作業記録 `log/work/<YYYY-MM-DD>-sNNN-<topic>.md` の書式は GlobeMode の作業記録の雛形から「Phase」「セッション文書」「セッション記録」を削り、「章と節」「完了の定義の結果」（11 の各条件を ○・×・対象外で書く表）を足す。
 
 ### 3.2 mise とほかの道具の分担（0.2）
 
@@ -281,7 +281,7 @@ start = "python3 -I app.py"
 
 - HTML の XPath の約束（`id`・`data-*`）が、フレームワークの雛形と合わず手間になる実装がある（Django の admin 風、Phoenix の LiveView のフォーム）。L2 を通せない実装は、`app.toml` の `state` を `wip` にして理由を残す。
 - Python 3.15 は出て間もなく、Django などの依存に 3.15 用の wheel が無いことがある。その実装だけ `.python-version` を 3.14 に下げてよいとする。
-- GlobeMode の重い仕組みは今は入れない: セッションごとのスライド（解説はポータルの章ページが担う）、監査役のレビュー（契約テストが客観の検査になる）、伏せ字のセッション記録（作業記録で足りる。要るなら GlobeMode の `save_session_log.py` と試験を写すだけで 1 セッション）。
+- GlobeMode の重い仕組みは今は入れない: セッションごとのスライド（解説はポータルの章ページが担う）、監査役のレビュー（契約テストが客観の検査になる）、伏せ字のセッション記録（作業記録で足りる。要るなら GlobeMode のセッション記録のフックと試験を写すだけで 1 セッション）。
 - ユーザーに聞くこと:
   1. CI は GitHub Actions で回すか。回すなら GlobeMode と同じく main へ直接 push か、PR か。
   2. セッション記録（伏せ字にした全量のログ）を残すか。
@@ -302,4 +302,4 @@ start = "python3 -I app.py"
 - Playwright 1.65.3（PyPI）: <https://pypi.org/project/playwright/>、@playwright/test 1.65.2: <https://www.npmjs.com/package/@playwright/test>
 - Schemathesis 4.35.2: <https://pypi.org/project/schemathesis/>
 - Astro 7.4.14（第 1 章が使う版の参考）: <https://www.npmjs.com/package/astro>
-- 手本: GlobeMode の `CLAUDE.md`、`doc/web-apps.md`、`doc/adr/0003-toolchain.md`、`doc/adr/0006-incremental-ci.md`（隣のリポジトリ）
+- 手本: GlobeMode の作業ルール、複数フレームワークの比較の記録、ツールの選定と差分 CI の設計記録（隣のリポジトリ）

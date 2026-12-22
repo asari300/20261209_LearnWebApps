@@ -43,7 +43,7 @@
 ### 3.1 置き場所と設定の決まり
 
 - `src/Astro/portal/` の中身: `astro.config.mjs`、`package.json`、`src/{pages,layouts,components,islands,lib,actions,styles}/`、`scripts/`、`test/`（Node の試験）、`tests/`（Playwright。GlobeMode と同じく Python）、`README.md`。
-- 原稿の場所は環境変数 `PORTAL_CONTENT_DIR` で変えられるようにし、既定はリポジトリの根の `content/`（`new URL('../../../content/', import.meta.url)`）。無いときは `test/fixtures/content/` で動き、画面の上部に「見本のデータ」と出す（GlobeMode の `REVIEW_VARIANTS_DIR` と同じ考え方）。
+- 原稿の場所は環境変数 `PORTAL_CONTENT_DIR` で変えられるようにし、既定はリポジトリの根の `content/`（`new URL('../../../content/', import.meta.url)`）。無いときは `test/fixtures/content/` で動き、画面の上部に「見本のデータ」と出す（GlobeMode の見本データの切り替えと同じ考え方）。
 - `astro.config.mjs` は `output: 'static'`、`adapter: node({ mode: 'standalone' })`（1.6 から）、`integrations: [svelte(), react({ include: ['**/*.tsx'] })]`、`server: { port: 4321 }`、`devToolbar: { enabled: false }`。
 - `package.json` の scripts:
 
@@ -222,5 +222,5 @@ slug と日本語名（30 個）:
 - View Transitions（`<ClientRouter />`、`transition:name`・`transition:persist`）: <https://docs.astro.build/en/guides/view-transitions/>
 - Pagefind（`--site`、1.5.0 からの Component UI）: <https://pagefind.app/docs/>
 - schema.org の DefinedTerm（`inDefinedTermSet`、`termCode`）: <https://schema.org/DefinedTerm>
-- 手本: GlobeMode の `src/Astro/review/`（astro 7.4.13、@astrojs/svelte 9.1.6）と ADR-0042（島は Svelte だけ、localStorage、iframe は `sandbox="allow-scripts"`、Playwright は Python）
+- 手本: GlobeMode の Astro のレビュー画面（astro 7.4.13、@astrojs/svelte 9.1.6）と島の設計記録（島は Svelte だけ、localStorage、iframe は `sandbox="allow-scripts"`、Playwright は Python）
 - 【未確認】astro 7.4.14 の公開日（`npm view astro time.7.4.14` が値を返さなかった）、Pagefind 1.6.0 の変更点、`@astrojs/node` 11 の `mode: 'standalone'` が現行の名前であること、`astro build` の消費メモリ

@@ -178,7 +178,7 @@
 - 本番の設定の公平さ（Node は 1 プロセス、Python は 4 ワーカー、Go と Rust はランタイムが全コアを使う）は揃いきらない。`taskset` で 4 コアに絞ることで揃え、ワーカー数を表の列に出す。
 - otel-desktop-viewer は 0.x で、CLI の形が変わりうる。受け側は差し替えられるよう、検査は OTLP と file exporter の出力にも逃げ道を残す。Rust の SDK のトレースは Beta、OTel の Profiles は Development なので、プロファイルは各言語の道具で行い、OTel の Profiles は読み物だけにする。
 - ユーザーに聞くこと:
-  1. GitHub Actions のランナーでも同じ手順で測るか（測るなら手動の起動だけにし、手元の WSL2 とは別の列にする。GlobeMode の ADR-0034 と同じ扱い）。
+  1. GitHub Actions のランナーでも同じ手順で測るか（測るなら手動の起動だけにし、手元の WSL2 とは別の列にする。GlobeMode の UI の計測と同じ扱い）。
   2. 全実装の測定（約 1.5 時間、PC を占有）を、いつ・どの頻度で回すか（各章の完了時ごとか、第 26 章でまとめて 1 回か）。
   3. `perf` を使うプロファイルのために `perf_event_paranoid` を下げてよいか（sudo。下げないなら samply と cargo の flamegraph は扱わない）。
 
@@ -200,5 +200,5 @@
 - py-spy 0.4.4（2026-11-19）: <https://github.com/benfred/py-spy/releases>。samply 0.13.1（2025-02-01）: <https://github.com/mstange/samply/releases>
 - lighthouse 13.7.0: <https://www.npmjs.com/package/lighthouse>。web-vitals 6.2.3: <https://www.npmjs.com/package/web-vitals>
 - mise の registry（oha・hyperfine・tokei・k6・bombardier があり、wrk・scc・otel-tui は無い）: 手元の `mise registry`（mise 2026.10.13）
-- 手本: GlobeMode の `doc/adr/0034-ui-bench-method.md`（3 回の中央値、しきい値を置かない、手元と Actions の列を分ける。隣のリポジトリ）
+- 手本: GlobeMode の UI の計測方法の設計記録（3 回の中央値、しきい値を置かない、手元と Actions の列を分ける。隣のリポジトリ）
 - 【未確認】: oha の JSON のキー名、otel-desktop-viewer の CLI の問い合わせの書式と使用メモリ、GitHub Actions の標準ランナーの現行の仕様、WSL2 での `taskset` と物理コアの対応
