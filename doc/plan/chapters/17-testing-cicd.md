@@ -86,7 +86,7 @@ types = "uv run ty check"
 
 ### 3.5 GitHub Actions（17.5）
 
-第 0 章の `ci_plan.py` と `ci.yml`（手動起動だけ）を引き継いで仕上げる。GlobeMode の `ci_plan.py`（`FULL_TRIGGERS`・40 件の閾値・`[full-ci]`・毎週の全体検査・逆依存の閉包）を前例にする。
+第 0 章の `ci_plan.py` と `ci.yml`（手動起動だけ）を引き継いで仕上げる。GlobeMode の差分 CI の判定スクリプト（全体を回すきっかけの一覧・40 件の閾値・`[full-ci]`・毎週の全体検査・逆依存の閉包）を前例にする。
 
 - `ci_plan.py` に出力 `wiki_dirs`（JSON の配列）と `e2e`・`docs` を足す。規則: `spec/wiki/*`・`mise.toml`・`mise.lock`・`.github/*` の変更は全実装、`src/<言語>/wiki-*/` の変更はその実装だけ、`content/*` だけなら `docs` だけ、`spec/wiki/e2e/*` は `e2e` を立てて代表 2 実装。
 - `ci.yml` の `wiki` ジョブ: `strategy.matrix.dir: ${{ fromJSON(needs.plan.outputs.wiki_dirs) }}`、`fail-fast: false`、`max-parallel: 4`。手順は checkout → `jdx/mise-action@v5`（`install_args` は `app.toml` の `[ci] tools`）→ 言語ごとのキャッシュ → `mise run wiki:lint` → `[check] test` → `mise run wiki:test`。
@@ -225,4 +225,4 @@ types = "uv run ty check"
 - Dependabot の対応する ecosystem（uv はあり、mise は表に無い）: <https://docs.github.com/en/code-security/dependabot/ecosystems-supported-by-dependabot/supported-ecosystems-and-repositories>
 - matrix のジョブ数の上限（256 と記憶）: 【未確認】
 - PHP（Pest・PHPStan・Pint）、Ruby（RuboCop）、Elixir（Credo）、Go（golangci-lint）、cargo-nextest の版: 【未確認】（各言語の章が確かめる）
-- 手本: GlobeMode の `doc/adr/0006-incremental-ci.md`、`.github/workflows/ci.yml`、`.github/scripts/ci_plan.py`（隣のリポジトリ）
+- 手本: GlobeMode の差分 CI の設計記録、CI の workflow と判定スクリプト（隣のリポジトリ）

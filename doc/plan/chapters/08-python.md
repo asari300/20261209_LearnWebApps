@@ -44,7 +44,7 @@
 
 3.1 uv の構成: アプリごとに独立させる（workspace にしない）。
 
-- 理由: 1 セッション = 1 アプリで並行に進めるので、共有の `uv.lock` は衝突の元になる。Streamlit と marimo は依存が重く、Wiki の 3 つと版を揃える利点が無い。GlobeMode も独立（`fastapi_fmt`・`streamlit`）で運用できている。
+- 理由: 1 セッション = 1 アプリで並行に進めるので、共有の `uv.lock` は衝突の元になる。Streamlit と marimo は依存が重く、Wiki の 3 つと版を揃える利点が無い。GlobeMode も FastAPI と Streamlit を独立で運用できている。
 - 各アプリは `pyproject.toml`（`[tool.uv] package = false`、`requires-python = ">=3.15"`。marimo だけ `>=3.14`）、`uv.lock`（コミットする）、`.python-version`、`README.md`（起動・検査・依存の表: 名前 / 版 / ライセンス / 出典 URL / 確認日）を持つ。
 - ルートの `pyproject.toml` と `.python-version`（3.15）は触らない。共有のコードは作らない（`seed.json` の読み込みは各アプリで 20 行ほど書く。差を見せるのも教材の一部）。
 - 3.15 で実行時に失敗する依存が出たら、そのアプリの `.python-version` だけを 3.14 にし、README に理由と戻す条件を書く。
@@ -89,7 +89,7 @@
 | ダッシュボード — Streamlit | 入力のたびに上から再実行されるしくみで、用語とカードの数を眺める画面 | 分類別の件数の棒グラフ |
 | ダッシュボード — marimo | 変わったセルだけを再計算するノートブックを WASM でブラウザだけで動かす | 用語の関係図 |
 
-島: marimo だけを島にする。`uv run marimo export html-wasm dash.py -o <出力> --mode run` の出力を `src/Astro/portal/public/islands/dash-marimo/` に置き、ポータルは `iframe`（`loading="lazy"`、「起動する」ボタンを押してから `src` を入れる）で開く。起動に 10 秒以上、ブラウザの RSS が約 1 GiB かかる（GlobeMode の S102 の実測）ため、自動では起動しない。出力は生成物としてコミットせず、ポータルのビルドの前に作る。Streamlit はサーバが要るので、サムネイルと起動手順だけにする。
+島: marimo だけを島にする。`uv run marimo export html-wasm dash.py -o <出力> --mode run` の出力を `src/Astro/portal/public/islands/dash-marimo/` に置き、ポータルは `iframe`（`loading="lazy"`、「起動する」ボタンを押してから `src` を入れる）で開く。起動に 10 秒以上、ブラウザの RSS が約 1 GiB かかる（GlobeMode の実測）ため、自動では起動しない。出力は生成物としてコミットせず、ポータルのビルドの前に作る。Streamlit はサーバが要るので、サムネイルと起動手順だけにする。
 
 ## 6. 用語の候補
 
@@ -173,7 +173,7 @@ cards:
 - Django: `uv run python manage.py check` と `uv run python manage.py makemigrations --check --dry-run` が通る。
 - 8.4: `uv run granian --interface wsgi`（Flask、Django）と `--interface asgi`（FastAPI、Django）で起動し、`/healthz` が 200 を返す（`py-guide` の手順書に起動のコマンドを並べ、手で 1 回ずつ確かめる）。
 - Streamlit: `streamlit.testing.v1.AppTest` でアプリを実行し、例外が無く、用語の件数の表示が `seed.json` の件数と一致する。
-- marimo: `uv run marimo check dash.py`、`uv run python dash.py`（全セルを実行）、`uv run --python 3.14 python dash.py` が通る。`marimo export html-wasm` が成功し、検査のスクリプト（GlobeMode の `wasm_check.py` を手本にする）が Chromium で開いて、用語の件数が一致し、ブラウザの RSS の合計が 2 GiB 未満。
+- marimo: `uv run marimo check dash.py`、`uv run python dash.py`（全セルを実行）、`uv run --python 3.14 python dash.py` が通る。`marimo export html-wasm` が成功し、検査のスクリプト（GlobeMode の WASM の検査スクリプトを手本にする）が Chromium で開いて、用語の件数が一致し、ブラウザの RSS の合計が 2 GiB 未満。
 - 解説: ポータルのビルドが通り、リンク切れと用語の参照切れが 0 件。カード: 検証の ERROR が 0 件。
 
 ## 12. 他章との分担と依頼
@@ -216,4 +216,4 @@ cards:
 - Pyodide の変更履歴（314.0.0 は Python 3.14.2、Emscripten 5.0.3、sqlite3 を同梱）: <https://pyodide.org/en/stable/project/changelog.html>
 - npm の Pyodide の版（latest 314.0.8、next 315.0.0-alpha.3）: <https://registry.npmjs.org/pyodide>
 - 手元での解決の確認: uv 0.13.6 の `uv pip compile --python-version 3.15 --python-platform x86_64-manylinux_2_28 --only-binary :all:`（6 組の依存がすべて解決）
-- 手本: GlobeMode の `doc/web-apps.md`、`doc/research/marimo-wasm-2026-11-02.md`（marimo 0.25.1 の WASM の書き出し、RSS 約 1 GiB、`--offline` と CSP の実測）、`src/Python/{fastapi_fmt,streamlit,marimo}/`
+- 手本: GlobeMode の複数フレームワークの比較の記録、marimo の WASM の調査記録（marimo 0.25.1 の WASM の書き出し、RSS 約 1 GiB、`--offline` と CSP の実測）、FastAPI・Streamlit・marimo の実装

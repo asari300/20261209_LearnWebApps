@@ -164,5 +164,5 @@ GlobeMode の前例に従い、**正を 1 つ決めて各実装が写す。共�
 - axe-core 4.14.1 と @axe-core/playwright 4.14.1（`npm view`）: <https://www.npmjs.com/package/axe-core>。タグ `wcag22aa` の規則: <https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/rule-descriptions.md>
 - lighthouse 13.7.0 と engines、web-vitals 6.2.3、tailwindcss 4.3.5、@tailwindcss/cli 4.3.5、bits-ui 2.24.0、@radix-ui/themes 3.3.0（`npm view`）: <https://www.npmjs.com/package/lighthouse>
 - Python の playwright 1.65.3、axe-playwright-python 0.1.10: <https://pypi.org/project/playwright/>
-- 手本: GlobeMode の `doc/web-apps.md` 2.1（配色の変数の正を 1 つにして各アプリに写す、明・暗・OS の 3 択、コントラスト比の実測値）
+- 手本: GlobeMode の複数フレームワークの比較の記録の配色の扱い（配色の変数の正を 1 つにして各アプリに写す、明・暗・OS の 3 択、コントラスト比の実測値）
 - 【未確認】axe-core 4.14.1・lighthouse 13.7.0・web-vitals 6.2.3 の公開日（`npm view <pkg> time.<版>` が値を返さなかった）、Lighthouse が Playwright の Chromium で動くこと、CLS のページの更新日、WAI-ARIA 1.3 の現在の段階、APG の現行の版

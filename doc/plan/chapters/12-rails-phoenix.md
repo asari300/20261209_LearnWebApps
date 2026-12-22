@@ -126,7 +126,7 @@ cards:
 
 - 手元の版（2026-12-09 に確認）: Ruby 4.0.7（mise にあるが全域の既定は未設定。`ruby --version` は失敗する）、gem 4.0.20、bundler 4.0.20。Erlang/OTP 27.3.4.19、Elixir 1.18.3-otp-27、Mix 1.18.3。gcc 15.2.0、make、sqlite3 3.53.4。
 - 要件との照合: rails 8.1.4.1 と sqlite3 2.10.2 は Ruby `>= 3.2`（sqlite3 の事前ビルド版は `< 4.1.dev`）で 4.0.7 に合う。phoenix 1.8.17・phoenix_live_view 1.2.16・ecto 3.15.0 は Elixir `~> 1.15`、phx_new 1.8.17・ecto_sqlite3 0.27.0・exqlite 0.44.0 は `~> 1.17` で、手元の 1.18.3 でも動く。ただし Elixir の修正は最新の 1.20 系だけに入り、1.18 は安全の修正だけなので 1.20.5 に上げる。1.20 は OTP 27〜29 に対応するので、手元の OTP 27 のまま `1.20.5-otp-27` を使える（Elixir は事前ビルドの取得だけで済む）。
-- mise での固定: 根の `mise.toml` の `[tools]` に `ruby = "4.0.7"`、`erlang = "27.3.4.19"`、`elixir = "1.20.5-otp-27"` を足し、`mise install --locked` と `mise.lock` を更新する（12.1・12.3 の各最初のセッション）。Elixir の `-otp-NN` は erlang のメジャーと揃える（GlobeMode の `mise.toml` の注記と同じ）。
+- mise での固定: 根の `mise.toml` の `[tools]` に `ruby = "4.0.7"`、`erlang = "27.3.4.19"`、`elixir = "1.20.5-otp-27"` を足し、`mise install --locked` と `mise.lock` を更新する（12.1・12.3 の各最初のセッション）。Elixir の `-otp-NN` は erlang のメジャーと揃える（GlobeMode の mise の設定の注記と同じ）。
 - ネイティブ拡張: sqlite3 gem は事前ビルド版が選ばれるので `libsqlite3-dev` は要らない（`Gemfile.lock` の `PLATFORMS` に `x86_64-linux` があること）。bootsnap・puma・nio4r・msgpack・date などは gcc と make だけで作れる（手元にある）。注意は psych: Ruby 同梱は 5.3.1、RubyGems の最新は 5.5.2 で、新しい方が解決されると libyaml のヘッダが要る（`libyaml-dev` は無い）。exqlite は事前ビルドの NIF を取り、無ければ gcc で sqlite を作る。
 - RAM 7 GB: Rails（Puma と Solid Queue）と BEAM は各 150〜300 MB の見込み【未確認】。同時に起動するのは 1 個にし、最初の `mix compile` は単独で回す。
 - **エージェントができること**: `mise install`（Elixir の取得、mise にある Ruby・Erlang の固定）、`gem install rails`、`mix archive.install`、`bundle install`、`mix deps.get`、アプリの生成・起動・検査。
@@ -193,4 +193,4 @@ cards:
 - Ruby のリリース（4.0.10 は 2026-11-18、4.1.0-preview2 は 2026-12-08）: <https://github.com/ruby/ruby/releases>
 - npm（@hotwired/turbo 8.0.23、@hotwired/stimulus 3.2.2）: <https://registry.npmjs.org/@hotwired/turbo>、<https://registry.npmjs.org/@hotwired/stimulus>
 - 手元の確認: `mise ls`、`timeout 20 elixir --version < /dev/null`、`timeout 20 mix --version < /dev/null`、mise の Ruby 4.0.7 の `Psych::VERSION`（5.3.1）、`dpkg -s`（libyaml-dev・libssl-dev・libsqlite3-dev・inotify-tools が無い。build-essential・zlib1g-dev・libffi-dev はある）
-- 手本: GlobeMode の `src/Elixir/phoenix_fmt/`（Phoenix 1.8.16、bandit、`mix precommit`）と `mise.toml`（elixir の `-otp-NN` の注記）
+- 手本: GlobeMode の Phoenix の実装（Phoenix 1.8.16、bandit、`mix precommit`）と mise の設定（elixir の `-otp-NN` の注記）

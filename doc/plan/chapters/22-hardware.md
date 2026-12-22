@@ -177,5 +177,5 @@
 - WSL の USB 接続（usbipd-win、2026-06-02 更新）: <https://learn.microsoft.com/en-us/windows/wsl/connect-usb>。usbipd-win v5.3.0（2025-10-11）: <https://github.com/dorssel/usbipd-win/releases>
 - レジストリ: PyPI amqtt 0.12.2（2026-11-13）<https://pypi.org/project/amqtt/>、paho-mqtt 2.2.0（2026-11-04）<https://pypi.org/project/paho-mqtt/>、npm mqtt 5.17.0 <https://www.npmjs.com/package/mqtt>、npm aedes 2.0.0（2026-12-09）<https://www.npmjs.com/package/aedes>
 - Wokwi CI（無料枠 30 日で 50 分、1 回 5 分）: <https://docs.wokwi.com/wokwi-ci/getting-started>。wokwi-cli v0.29.1（2026-10-23）
-- 手本: GlobeMode `doc/adr/0019-rpi-aarch64-environment.md`（Pi の aarch64、glibc 2.36、mise の erlang の失敗）
+- 手本: GlobeMode の Raspberry Pi の環境の設計記録（Pi の aarch64、glibc 2.36、mise の erlang の失敗）
 - 【未確認】Gamepad API が安全なコンテキストを要るか（MDN の本文と互換データに記載なし）。amqtt 0.12 の WebSocket の listener の設定キー。mqtt.js 5.17 の ESM の配布物のパス。Raspberry Pi OS trixie の glibc と Python の版。Mosquitto の最新版（GitHub のタグは v2.1.4 まで見えたが、リリースの日付は未確認。この章では使わない）。
