@@ -44,7 +44,7 @@
 ### 3.1 置き場所と共通の決まり
 
 - 島はすべて第 1 章の方式に従う: `src/Astro/portal/src/islands/<slug>/` に置き、`registry.ts` に 1 行、`content/showcase/<slug>.yaml`（`kind: client`）を 1 枚。`/lab/<slug>/` は `IslandFrame.astro` が `client:only="svelte"` で描く。
-- three は島の中で `await import('three')` か `await import('three/webgpu')` で遅延して読む（GlobeMode の ADR-0043 と同じ。初回の束を増やさない）。
+- three は島の中で `await import('three')` か `await import('three/webgpu')` で遅延して読む（GlobeMode の 3D の画面と同じ。初回の束を増やさない）。
 - `src/lib/gpu.ts` に検出の関数を 1 つだけ置く: `detectGpu(): Promise<{ webgpu: { vendor, architecture, isFallbackAdapter } | null, webgl2: boolean }>`。島はこれで分岐し、最上位の要素に `data-backend="webgpu|webgl2|none"` と `data-status="ready|fallback|error"` を付ける。検査はこの属性を見る。
 - 島を離れるときは `renderer.dispose()`・geometry・material・texture を破棄する（GlobeMode と同じ）。
 - `?test=1` のときは粒子の数を 1/10 にし、自動回転を止める（ソフトウェア描画で時間が掛かるため）。
@@ -188,7 +188,7 @@
 - **第 17 章へ**: GitHub Actions のランナーにも GPU が無いので、3.3 の 2 段の検査（`--enable-unsafe-webgpu` の印）をそのまま CI に載せてほしい。
 - **第 22 章へ**: GPU のハードウェアの構造（SIMT、VRAM）はそちらで扱い、この章からリンクする。
 - **第 23 章へ**: ブラウザ内の LLM（WebLLM・transformers.js）はこの章が持つ（README 4.1）。第 23 章からはリンクだけにしてほしい。逆に、埋め込み・RAG の概念はこの章から第 23 章へリンクする。
-- **第 0 章へ**: 第三者の資産（glTF のモデル、モデルの重み）のライセンスの記録先（GlobeMode の `doc/licenses.md` に当たるもの）を決めてほしい。
+- **第 0 章へ**: 第三者の資産（glTF のモデル、モデルの重み）のライセンスの記録先（GlobeMode のライセンスの一覧に当たるもの）を決めてほしい。
 
 ## 13. リスクと未決事項
 
@@ -222,5 +222,5 @@
 - 手元での観察（Chrome for Testing 156.0.8078.4 と chrome-headless-shell、`chromium-1248`）: フラグ無しで WebGL 2 は SwiftShader、WebGPU は `null`。`--enable-unsafe-webgpu` で `isFallbackAdapter: true` のアダプタが取れ、WGSL のコンピュートの結果が正しい
 - Transformers.js（`device: 'webgpu'`、既定は WASM、`dtype` の `fp32`・`fp16`・`q8`・`q4`、ONNX Runtime）: <https://huggingface.co/docs/transformers.js/index>
 - WebLLM（WebGPU で加速、OpenAI 互換 API、Web Worker と Service Worker）: <https://github.com/mlc-ai/web-llm>
-- 手本: GlobeMode の ADR-0043（three 0.187.0 を動的 import、`dispose`、WebGL が無いときの文、headless の Chromium は SwiftShader で WebGL が動く、3D の塊は gzip 約 195 kB）
+- 手本: GlobeMode の 3D の画面の設計記録（three 0.187.0 を動的 import、`dispose`、WebGL が無いときの文、headless の Chromium は SwiftShader で WebGL が動く、3D の塊は gzip 約 195 kB）
 - 【未確認】WebGPURenderer の WebGL 2 の裏側でのコンピュート、Firefox・WebKit の Playwright での WebGPU、WebLLM が WebGPU 無しで動くか、各モデルの取得量、glTF のサンプルの各ライセンス

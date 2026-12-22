@@ -248,4 +248,4 @@ cards:
 - SKOS Reference（W3C 勧告、2009-08-18）: <https://www.w3.org/TR/skos-reference/>。OWL 2 Overview（勧告 第 2 版、2012-12-11）: <https://www.w3.org/TR/owl2-overview/>
 - W3C 標準の一覧（RDF 1.2 Concepts は Candidate、2026-11-16。RDF 1.2 Turtle は草案、2026-11-11。SPARQL 1.2 Query は草案、2026-12-01。JSON-LD 1.1 は勧告、2020-07-16）: <https://www.w3.org/TR/>、<https://www.w3.org/TR/json-ld11/>。SPARQL 1.1 Query Language（W3C 勧告、2013-03-21）: <https://www.w3.org/TR/sparql11-query/>
 - Content Security Policy Level 3（W3C 草案、2026-12-08）: <https://www.w3.org/TR/CSP3/>
-- exam のカードの記法: 隣のリポジトリ `../20260816_exam` の `exams/kihon-joho/content/cards/`（`cloze_cards.yaml`、`mcq_cards.yaml`）
+- exam のカードの記法: 隣の別リポジトリ（非公開）にあるカードの原稿
