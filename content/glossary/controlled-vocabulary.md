@@ -7,5 +7,5 @@ definition: "使ってよい語を明示して並べ、管理する一覧。同�
 category: semantics
 chapters: [2]
 sources:
-  - { title: "ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and Management of Monolingual Controlled Vocabularies (4 Definitions)", url: "https://groups.niso.org/higherlogic/ws/public/download/12591/z39-19-2005r2010.pdf", checked: 2026-12-23 }
+  - { title: "ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and Management of Monolingual Controlled Vocabularies (4 Definitions, 5.3 Principles)", url: "https://groups.niso.org/higherlogic/ws/public/download/12591/z39-19-2005r2010.pdf", checked: 2026-12-23 }
 ---

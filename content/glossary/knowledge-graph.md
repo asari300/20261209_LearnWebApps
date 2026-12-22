@@ -9,5 +9,5 @@ relations:
   related: [rdf, ontology]
 chapters: [2]
 sources:
-  - { title: "Hogan et al., Knowledge Graphs (arXiv:2003.02320)", url: "https://arxiv.org/abs/2003.02320", checked: 2026-12-23 }
+  - { title: "Hogan et al., Knowledge Graphs (arXiv:2003.02320, 1 Introduction)", url: "https://arxiv.org/abs/2003.02320", checked: 2026-12-23 }
 ---

@@ -99,6 +99,7 @@ LearnWebApps は、Web アプリのフレームワークと周辺の分野を学
 - `web-proto-source-check-2026-12-23.md`（第 4 章の【未確認】と RFC の引用を原文で確かめた記録。4.5）
 - `glossary-candidates.tsv`（各章プランの用語の候補を統合した表。S037。語を書く前に slug を引く）
 - `glossary-category-review-2026-12-23.md`（分類 11 個に収まらない語の数と案。未決定）
+- `glossary-review-2026-12-23b.md`（用語の見直し。第 2・3 章で足した 15 語と `udp`。S039）
 
 ## 3. ツールの分担
 
